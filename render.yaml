@@ -15,8 +15,6 @@ envVarGroups:
         sync: false
       - key: DATABASE_URL
         sync: false
-      - key: REDIS_URL
-        sync: false
       - key: FRONTEND_URL
         sync: false
       - key: CORS_ALLOWED_ORIGINS
@@ -49,46 +47,32 @@ envVarGroups:
         sync: false
       - key: AWS_S3_CUSTOM_DOMAIN
         sync: false
+      - key: GOOGLE_OAUTH_CLIENT_ID
+        sync: false
+      - key: GOOGLE_OAUTH_CLIENT_SECRET
+        sync: false
 
 services:
+  # 100% free setup: Render free web service + Supabase PostgreSQL (free tier).
+  # No Redis, no Celery workers (the app defines no Celery tasks; emails are
+  # sent synchronously). The cache lives in a PostgreSQL table (django_cache).
+  # Free instances have no pre-deploy step, so migrations run at startup.
   - type: web
     name: pc-paradis-api
     runtime: docker
     rootDir: .
-    plan: 0.5c-512mb
+    plan: free
     region: frankfurt
+    # CD: deploy main only after the GitHub Actions checks pass (.github/workflows/ci-cd.yml).
+    autoDeployTrigger: checksPass
     dockerfilePath: ./marketplace/backend/Dockerfile
     dockerContext: ./marketplace/backend
     dockerCommand: >-
-      sh -c 'python manage.py seed_catalogue &&
-      exec gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 3 --timeout 60'
-    preDeployCommand: >-
-      python manage.py migrate --noinput &&
-      python manage.py seed_catalogue
+      sh -c 'python manage.py migrate --noinput &&
+      python manage.py createcachetable &&
+      python manage.py seed_catalogue &&
+      exec gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000}
+      --workers ${WEB_CONCURRENCY:-2} --timeout 120'
     healthCheckPath: /api/health/
-    envVars:
-      - fromGroup: pc-paradis-production
-
-  - type: worker
-    name: pc-paradis-celery
-    runtime: docker
-    rootDir: .
-    plan: 0.5c-512mb
-    region: frankfurt
-    dockerfilePath: ./marketplace/backend/Dockerfile
-    dockerContext: ./marketplace/backend
-    dockerCommand: celery -A config.celery worker --loglevel=info
-    envVars:
-      - fromGroup: pc-paradis-production
-
-  - type: worker
-    name: pc-paradis-celery-beat
-    runtime: docker
-    rootDir: .
-    plan: 0.5c-512mb
-    region: frankfurt
-    dockerfilePath: ./marketplace/backend/Dockerfile
-    dockerContext: ./marketplace/backend
-    dockerCommand: celery -A config.celery beat --loglevel=info
     envVars:
       - fromGroup: pc-paradis-production

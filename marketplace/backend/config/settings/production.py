@@ -32,7 +32,10 @@ if DATABASE_URL:
     DATABASES["default"]["CONN_MAX_AGE"] = 60
     DATABASES["default"].setdefault("OPTIONS", {})["sslmode"] = DB_SSL_MODE
 
-# Use Redis whenever configured; Docker builds may not receive runtime env vars.
+# Cache: Redis is optional. Without REDIS_URL (the free setup) the cache lives
+# in a PostgreSQL table, shared by every gunicorn worker, so throttles and
+# cache invalidation (category tree, brands, shops) stay consistent.
+# The table is created by `python manage.py createcachetable` at startup.
 REDIS_URL = env("REDIS_URL", default="")
 if REDIS_URL:
     CACHES["default"] = {
@@ -42,8 +45,12 @@ if REDIS_URL:
     }
 else:
     CACHES["default"] = {
-        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
-        "LOCATION": "pcparadis-production-cache",
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "django_cache",
+        "KEY_PREFIX": "pcparadis",
+        # Default is 300 entries; throttle keys (one per IP and scope) would
+        # otherwise evict the category/brand/shop entries too often.
+        "OPTIONS": {"MAX_ENTRIES": 10000, "CULL_FREQUENCY": 4},
     }
 
 # Security headers & HTTPS

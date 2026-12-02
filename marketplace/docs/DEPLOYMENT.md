@@ -64,7 +64,7 @@ Cron recommandé : `0 3 * * * /srv/marketplace/infrastructure/backup.sh`
 
 ## Monitoring
 
-- **Health check applicatif** : `GET /api/health/` → vérifie backend + PostgreSQL + Redis (503 si dégradé)
+- **Health check applicatif** : `GET /api/health/` → vérifie backend + PostgreSQL + cache (503 si dégradé)
 - Docker healthchecks sur `backend`, `nginx`, `db`, `redis` (`docker compose ps`)
 - Uptime externe (UptimeRobot / Better Stack) : surveiller `https://pcparadis.ci/api/health/`
 - Logs : `docker compose logs -f backend` (erreurs Django dans `django.security.log`)
@@ -94,31 +94,49 @@ docker compose -f docker-compose.prod.yml exec backend python manage.py collects
 - [ ] Cron backup.sh actif + restauration testée
 - [ ] `/api/health/` surveillé (HTTP 200)
 
-## Déployer le backend sur Render
+## Déployer le backend sur Render (100 % gratuit)
 
-Le Blueprint à la racine du dépôt (`render.yaml`) configure l'API Django, un
-worker Celery et Celery Beat. Il réutilise PostgreSQL et Redis existants : aucun
-service de base de données ou de cache Render n'est créé. `REDIS_URL` active
-Redis pour le cache partagé et le broker Celery. Sans cette variable, Django
-utilise un cache mémoire local, ce qui permet aussi aux commandes de build
-comme `collectstatic` de s'exécuter; configurez `REDIS_URL` dans l'environnement
-Render pour que l'API utilise Redis au runtime. Les services Render utilisent
-le plan `0.5c-512mb` (services payants; Celery nécessite un worker payant).
+Le Blueprint à la racine du dépôt (`render.yaml`) crée **un seul service web
+sur le plan gratuit** de Render. Aucun service payant n'est nécessaire :
+
+| Besoin | Service gratuit |
+|---|---|
+| API Django | Render, plan `free` |
+| PostgreSQL | Supabase, offre gratuite |
+| Cache + limitation de débit | Table PostgreSQL `django_cache` (pas de Redis) |
+| Frontend | Vercel, offre Hobby |
+| Images produits | Cloudflare R2, offre gratuite (10 Go) |
+| Emails | SMTP gratuit (ex. Brevo, 300 emails/jour) |
+
+- **Pas de Redis** : sans `REDIS_URL`, le cache Django est stocké dans la table
+  PostgreSQL `django_cache`, partagée par tous les workers gunicorn (limites de
+  débit et invalidation du cache cohérentes). Pour revenir à Redis plus tard,
+  il suffit de définir `REDIS_URL`, sans changer le code.
+- **Pas de Celery** : l'application ne définit aucune tâche Celery (les emails
+  sont envoyés directement). Les workers Celery/Beat ont donc été retirés.
+- **Pas de pré-déploiement** (non disponible en gratuit) : au démarrage, le
+  conteneur exécute `migrate`, `createcachetable` puis `seed_catalogue`
+  (tous idempotents) avant gunicorn.
+
+Limites de l'offre gratuite à connaître :
+- Render met le service en veille après 15 min sans trafic ; la première
+  requête suivante prend ~1 min (démarrage + migrations).
+- Supabase met en pause un projet gratuit inactif pendant 7 jours (le
+  réactiver depuis le tableau de bord).
+- Le disque Render est éphémère : configurer R2 pour les images (étape 2).
 
 1. Dans Render, créer un Blueprint pour ce dépôt et appliquer `render.yaml`.
+   Si une ancienne variable `REDIS_URL` existe dans le groupe
+   `pc-paradis-production`, la supprimer, et supprimer les anciens services
+   `pc-paradis-celery` et `pc-paradis-celery-beat` s'ils existent encore.
 2. Renseigner les variables demandées dans le groupe `pc-paradis-production` :
-   - `DATABASE_URL` : URL PostgreSQL accessible depuis Render, avec SSL. Pour
-     Supabase, utiliser une URL de connexion ou de pooler accessible depuis
+   - `DATABASE_URL` : URL PostgreSQL Supabase accessible depuis Render, avec
+     SSL. Utiliser une URL de connexion ou de pooler accessible depuis
      l'extérieur et encoder les caractères spéciaux du mot de passe.
    - `DJANGO_ADMIN_URL` : chemin de l'interface d'administration, par exemple
      `admin/`. `DJANGO_ADMIN_USERNAME` doit être l'adresse email de connexion
      de l'administrateur; `DJANGO_ADMIN_PASSWORD` est son mot de passe.
      L'application ne crée pas automatiquement le compte.
-   - `REDIS_URL` : URL Redis/Valkey accessible depuis Render (`rediss://` si
-     TLS est requis). Elle alimente le cache Django et Celery. Configurez-la
-     comme variable secrète dans Render, jamais dans le dépôt. Sans cette
-     variable, le cache local n'est pas partagé entre les workers et les tâches
-     Celery ne disposent pas de broker Redis.
    - `FRONTEND_URL`, `CORS_ALLOWED_ORIGINS` et `CSRF_TRUSTED_ORIGINS` :
      domaines publics du frontend (les origines doivent inclure `https://`).
    - SMTP : `EMAIL_HOST`, `EMAIL_HOST_USER` et `EMAIL_HOST_PASSWORD`.
@@ -127,21 +145,20 @@ le plan `0.5c-512mb` (services payants; Celery nécessite un worker payant).
      `AWS_S3_REGION_NAME` et `AWS_S3_CUSTOM_DOMAIN`. Configurer le bucket et
      son domaine pour la lecture publique des images; ne pas utiliser le
      système de fichiers du service, qui est éphémère.
-3. Le Blueprint génère `DJANGO_SECRET_KEY` et lance les migrations puis le
-   chargement idempotent du catalogue avant le déploiement web. Le conteneur web
-   relance aussi ce chargement au démarrage, afin que les offres Render sans
-   commande de pré-déploiement disponible n'aient pas besoin d'un Shell. Le
-   service vérifie `GET /api/health/`.
-4. Dans l'environnement de build du frontend, définir `VITE_API_URL` sur
-   l'origine Render de l'API (par exemple `https://pc-paradis-api.onrender.com`,
-   sans `/api/v1`), puis reconstruire le frontend.
-5. Pour créer manuellement le compte administrateur depuis le Shell du service
-   web, mapper les variables vers les noms attendus par Django :
+   - Google : `GOOGLE_OAUTH_CLIENT_ID` et `GOOGLE_OAUTH_CLIENT_SECRET`.
+3. Le Blueprint génère `DJANGO_SECRET_KEY`. Le service vérifie
+   `GET /api/health/` (backend + PostgreSQL + cache).
+4. Dans l'environnement de build du frontend (Vercel), définir `VITE_API_URL`
+   sur l'origine Render de l'API (par exemple
+   `https://pc-paradis-api.onrender.com`, sans `/api/v1`) et
+   `VITE_GOOGLE_CLIENT_ID`, puis reconstruire le frontend.
+5. Le plan gratuit n'a pas de Shell Render : créer le compte administrateur
+   depuis votre machine, avec les réglages de production pointant vers
+   Supabase (`backend/.env` doit contenir le même `DATABASE_URL`) :
 
    ```sh
-   DJANGO_SUPERUSER_EMAIL="$DJANGO_ADMIN_USERNAME" \
-   DJANGO_SUPERUSER_PASSWORD="$DJANGO_ADMIN_PASSWORD" \
-   python manage.py createsuperuser --noinput --email "$DJANGO_ADMIN_USERNAME"
+   cd backend
+   DJANGO_SETTINGS_MODULE=config.settings.production REDIS_URL=    python manage.py createsuperuser --email admin@exemple.ci
    ```
 
 Pour un domaine API personnalisé, ajouter son nom d'hôte à `ALLOWED_HOSTS` et
