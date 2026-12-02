@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Search, ArrowRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -15,6 +15,7 @@ import {
 const HOME_STALE_TIME = 1000 * 60 * 10
 
 export default function HomePage() {
+  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const [searchInput, setSearchInput] = useState(searchParams.get('q') ?? '')
 
@@ -72,15 +73,16 @@ export default function HomePage() {
     return topLevel?.name ?? slug
   }
 
+  // The homepage has no results grid: send the query to the catalog, which
+  // reads `q` (and `cat`) from its URL and runs the filtered search.
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
-    const next = new URLSearchParams(searchParams)
-    if (searchInput.trim()) {
-      next.set('q', searchInput.trim())
-    } else {
-      next.delete('q')
-    }
-    setSearchParams(next, { replace: true })
+    const next = new URLSearchParams()
+    const query = searchInput.trim()
+    if (query) next.set('q', query)
+    if (catParam) next.set('cat', catParam)
+    const qs = next.toString()
+    navigate(qs ? `/products?${qs}` : '/products')
   }
 
   return (
