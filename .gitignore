@@ -16,3 +16,4 @@
 **/test-results/
 **/playwright-report/
 /marketplace/backend/media/
+/marketplace/backend/staticfiles/
