@@ -114,7 +114,7 @@ def test_search_ignores_only_sold(api_client, active_seller, gpu_category, gpu_b
 
 @pytest.mark.django_db
 def test_search_seller_only_own(auth_client, active_seller, gpu_category, gpu_brand, seller_factory):
-    other = seller_factory(email="autre@x.ci", email_verified=True, status="ACTIVE")
+    other = seller_factory(email="autre@x.ci", status="ACTIVE")
     make_product(active_seller, gpu_category, gpu_brand, title="Mon GPU")
     make_product(other, gpu_category, gpu_brand, title="GPU de l'autre")
     resp = auth_client.get(reverse("products:my-products"), {"q": "GPU"})

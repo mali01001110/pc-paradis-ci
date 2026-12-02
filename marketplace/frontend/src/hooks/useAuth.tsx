@@ -56,13 +56,6 @@ export function useAuth() {
     },
   })
 
-  const verifyEmailMutation = useMutation({
-    mutationFn: (token: string) => authService.verifyEmail(token),
-    onSuccess: () => {
-      navigate('/auth/login?verified=true')
-    },
-  })
-
   const isAuthenticated = !!seller
 
   return {
@@ -73,6 +66,5 @@ export function useAuth() {
     loginMutation,
     verifyMFAMutation,
     logoutMutation,
-    verifyEmailMutation,
   }
 }

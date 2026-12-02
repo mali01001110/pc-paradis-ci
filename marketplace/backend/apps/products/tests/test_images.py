@@ -77,7 +77,7 @@ def test_delete_image(auth_client, active_seller, gpu_category, gpu_brand):
 
 @pytest.mark.django_db
 def test_delete_image_requires_owner(auth_client, active_seller, seller_factory, gpu_category, gpu_brand):
-    other = seller_factory(email="autre@x.ci", email_verified=True, status="ACTIVE")
+    other = seller_factory(email="autre@x.ci", status="ACTIVE")
     p = make_product(other, gpu_category, gpu_brand)
     img = ProductImage.objects.create(product=p, image=make_png("1.png"), is_primary=True)
     resp = auth_client.delete(reverse("products:my-product-image-delete", args=[p.id, img.id]))

@@ -19,7 +19,6 @@ const SellersPage = lazy(() => import('@/pages/SellersPage'))
 const CatalogPage = lazy(() => import('@/pages/CatalogPage'))
 const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage'))
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage'))
-const VerifyEmailPage = lazy(() => import('@/pages/auth/VerifyEmailPage'))
 const PasswordResetPage = lazy(() => import('@/pages/auth/PasswordResetPage'))
 const PasswordResetConfirmPage = lazy(() => import('@/pages/auth/PasswordResetConfirmPage'))
 
@@ -101,7 +100,6 @@ export default function App() {
         <Route path="/auth/login" element={<Suspense fallback={<PageLoading />}><LoginPage /></Suspense>} />
         <Route path="/auth/password-reset" element={<Suspense fallback={<PageLoading />}><PasswordResetPage /></Suspense>} />
         <Route path="/auth/password-reset/:code" element={<Suspense fallback={<PageLoading />}><PasswordResetConfirmPage /></Suspense>} />
-        <Route path="/verify-email/:token" element={<Suspense fallback={<PageLoading />}><VerifyEmailPage /></Suspense>} />
       </Route>
 
       {/* Seller dashboard routes */}

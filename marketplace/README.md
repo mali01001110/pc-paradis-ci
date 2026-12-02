@@ -9,8 +9,8 @@ Marketplace spécialisée PC Hardware et Gaming pour la Côte d'Ivoire.
 | Frontend  | React 18 + TypeScript + Vite + Tailwind CSS |
 | Backend   | Django 5.2 + Django REST Framework |
 | Base de données | PostgreSQL 16 |
-| Cache / Broker | Redis 7 |
-| Tâches asynchrones | Celery |
+| Cache | PostgreSQL (`django_cache`) en production gratuite ; Redis 7 optionnel (`REDIS_URL`) |
+| Tâches asynchrones | Celery (configuré, aucune tâche définie ; non déployé) |
 | API | REST v1 (OpenAPI/Swagger) |
 
 ## Prérequis
@@ -86,6 +86,15 @@ marketplace/
 └── README.md
 ```
 
+## Connexion Google (OAuth)
+
+1. Google Cloud Console → *Identifiants* → ID client OAuth **Application Web**.
+2. *Origines JavaScript autorisées* : `http://localhost:5182` (dev) + l'URL du frontend en production (Vercel). Aucune URI de redirection n'est nécessaire (mode popup, `redirect_uri=postmessage`).
+3. Backend (`backend/.env` / Render) : `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`.
+4. Frontend (`frontend/.env.local` / Vercel) : `VITE_GOOGLE_CLIENT_ID` (ID public uniquement — jamais le secret).
+
+Sans ces variables, le bouton Google est masqué et l'API répond 503.
+
 ## Tests
 
 ```bash
@@ -115,9 +124,9 @@ python manage.py rebuild_search_index     # Recalcule le vector FTS (titre, desc
 ## API Endpoints (v1)
 
 ### Authentification vendeur
-- `POST /api/v1/auth/register/` — Créer un compte
-- `POST /api/v1/auth/verify-email/<token>/` — Confirmer l'email
+- `POST /api/v1/auth/register/` — Créer un compte (actif immédiatement)
 - `POST /api/v1/auth/login/` — Connexion (JWT)
+- `POST /api/v1/auth/google/` — Connexion / inscription Google (code OAuth popup échangé côté serveur ; en-tête `X-Requested-With: XMLHttpRequest` requis ; `terms_accepted: true` pour créer un compte ; MFA respectée)
 - `POST /api/v1/auth/token/refresh/` — Rafraîchir le token d'accès (rotation activée)
 - `POST /api/v1/auth/mfa/verify/` — Vérifier code MFA
 - `POST /api/v1/auth/logout/` — Déconnexion
@@ -156,7 +165,7 @@ python manage.py rebuild_search_index     # Recalcule le vector FTS (titre, desc
 - `GET /robots.txt` — Règles crawlers
 
 ### Santé
-- `GET /api/health/` — Vérification backend + PostgreSQL + Redis
+- `GET /api/health/` — Vérification backend + PostgreSQL + cache
 
 Documentation complète : http://localhost:8000/api/docs/
 

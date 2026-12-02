@@ -81,7 +81,6 @@ export interface SellerListItem {
   last_name: string
   email: string
   status: 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'BANNED'
-  email_verified: boolean
   mfa_enabled: boolean
   city: string
   commune: string

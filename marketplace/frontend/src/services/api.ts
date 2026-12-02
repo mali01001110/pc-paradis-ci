@@ -2,6 +2,8 @@ import axios, { AxiosError } from 'axios'
 import type {
   AuthTokens,
   ChangePasswordPayload,
+  GoogleAuthPayload,
+  GoogleAuthResponse,
   LoginPayload,
   MFAPayload,
   RegisterPayload,
@@ -58,14 +60,14 @@ export const authService = {
   register: (payload: RegisterPayload) =>
     apiClient.post<RegisterResponse>('/auth/register/', payload),
 
-  verifyEmail: (token: string) =>
-    apiClient.post(`/auth/verify-email/${token}/`),
-
-  resendVerification: (email: string) =>
-    apiClient.post('/auth/resend-verification/', { email }),
-
   login: (payload: LoginPayload) =>
     apiClient.post<AuthTokens>('/auth/login/', payload),
+
+  // X-Requested-With is the backend's CSRF guard for popup-mode Google codes.
+  googleLogin: (payload: GoogleAuthPayload) =>
+    apiClient.post<GoogleAuthResponse>('/auth/google/', payload, {
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    }),
 
   verifyMFA: (payload: MFAPayload) =>
     apiClient.post<AuthTokens>('/auth/mfa/verify/', payload),

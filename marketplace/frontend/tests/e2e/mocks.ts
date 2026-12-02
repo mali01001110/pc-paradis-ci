@@ -96,7 +96,6 @@ export const seller = {
   email: 'vendeur@exemple.ci',
   business_name: 'TechStore Abidjan',
   mfa_enabled: false,
-  is_verified: true,
   is_staff: true,
 }
 

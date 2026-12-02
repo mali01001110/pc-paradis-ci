@@ -2,7 +2,6 @@
 
 Custom user model for sellers only (no buyer accounts, see spec §4-§9).
 """
-import secrets
 import uuid
 
 from django.conf import settings
@@ -26,7 +25,7 @@ class SellerManager(BaseUserManager):
         if not email:
             raise ValueError("L'adresse email est obligatoire.")
         email = self.normalize_email(email)
-        extra_fields.setdefault("status", SellerStatus.PENDING)
+        extra_fields.setdefault("status", SellerStatus.ACTIVE)
         user = self.model(email=email, **extra_fields)
         user.set_password(password)
         user.save(using=self._db)
@@ -36,7 +35,6 @@ class SellerManager(BaseUserManager):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("status", SellerStatus.ACTIVE)
-        extra_fields.setdefault("email_verified", True)
         if extra_fields.get("is_staff") is not True:
             raise ValueError("Superuser doit avoir is_staff=True.")
         if extra_fields.get("is_superuser") is not True:
@@ -62,10 +60,12 @@ class Seller(AbstractBaseUser, PermissionsMixin):
     whatsapp = models.CharField("WhatsApp", max_length=20, validators=[phone_regex], blank=True)
 
     status = models.CharField(
-        "Statut", max_length=20, choices=SellerStatus.choices, default=SellerStatus.PENDING, db_index=True
+        "Statut", max_length=20, choices=SellerStatus.choices, default=SellerStatus.ACTIVE, db_index=True
     )
-    email_verified = models.BooleanField("Email vérifié", default=False)
     mfa_enabled = models.BooleanField("MFA activée", default=False)
+    google_sub = models.CharField(
+        "Identifiant Google", max_length=255, unique=True, null=True, blank=True, editable=False
+    )
     terms_accepted = models.BooleanField("CGU acceptées", default=False)
     last_login = models.DateTimeField("Dernière connexion", null=True, blank=True)
     is_staff = models.BooleanField(default=False)
@@ -90,10 +90,10 @@ class Seller(AbstractBaseUser, PermissionsMixin):
 
     @property
     def is_verified(self):
-        return self.email_verified and self.status == SellerStatus.ACTIVE
+        return self.status == SellerStatus.ACTIVE
 
     def can_login(self):
-        return self.status in (SellerStatus.ACTIVE,) and self.email_verified
+        return self.status == SellerStatus.ACTIVE
 
 
 class SellerProfile(models.Model):
@@ -116,37 +116,6 @@ class SellerProfile(models.Model):
 
     def __str__(self):
         return f"Profil de {self.seller.email}"
-
-
-class EmailVerificationToken(models.Model):
-    """Secure, one-time, expiring email verification token (spec §7).
-
-    The token value is cryptographically secure and never logged.
-    """
-
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    seller = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="email_tokens"
-    )
-    token_hash = models.CharField(max_length=128, unique=True, db_index=True)
-    expires_at = models.DateTimeField()
-    used = models.BooleanField(default=False)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        verbose_name = "Token de vérification email"
-        verbose_name_plural = "Tokens de vérification email"
-
-    def is_valid(self):
-        return not self.used and self.expires_at > timezone.now()
-
-    def __str__(self):
-        return f"Token {self.id} pour {self.seller.email}"
-
-    @staticmethod
-    def generate_raw_token():
-        """Return a raw token value. Only the hash is persisted."""
-        return secrets.token_urlsafe(48)
 
 
 class MFACode(models.Model):

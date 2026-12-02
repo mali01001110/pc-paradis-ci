@@ -75,12 +75,11 @@ class SellerSerializer(serializers.ModelSerializer):
             "phone",
             "whatsapp",
             "status",
-            "email_verified",
             "mfa_enabled",
             "created_at",
             "profile",
         )
-        read_only_fields = ("id", "email", "status", "email_verified", "created_at")
+        read_only_fields = ("id", "email", "status", "created_at")
 
 
 class LoginSerializer(serializers.Serializer):
@@ -88,6 +87,13 @@ class LoginSerializer(serializers.Serializer):
 
     email = serializers.EmailField()
     password = serializers.CharField(trim_whitespace=False)
+
+
+class GoogleAuthSerializer(serializers.Serializer):
+    """Google Sign-In: one-time authorization code from Google Identity Services."""
+
+    code = serializers.CharField(max_length=2048, trim_whitespace=True)
+    terms_accepted = serializers.BooleanField(required=False, default=False)
 
 
 class MFACodeSerializer(serializers.Serializer):

@@ -5,7 +5,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { authService, getErrorMessage } from '@/services/api'
-import type { LoginPayload, MFAPayload } from '@/types/auth'
+import GoogleSignInButton from '@/components/GoogleSignInButton'
+import type { GoogleAuthResponse, LoginPayload, MFAPayload } from '@/types/auth'
 
 const loginSchema = z.object({
   email: z.string().email('Email invalide'),
@@ -22,16 +23,16 @@ type MFAForm = z.infer<typeof mfaSchema>
 export default function LoginPage() {
   const [searchParams] = useSearchParams()
   const [showPw, setShowPw] = useState(false)
-  const [mfaEmail, setMfaEmail] = useState('')
+  const [mfaEmail, setMfaEmail] = useState(searchParams.get('email') ?? '')
   const [step, setStep] = useState<'login' | 'mfa'>(
     searchParams.get('mfa') === 'true' ? 'mfa' : 'login'
   )
   const [globalError, setGlobalError] = useState(
     searchParams.get('registered') === 'true'
-      ? 'Compte créé ! Vérifiez votre email pour activer votre compte.'
+      ? 'Compte créé ! Vous pouvez vous connecter.'
       : searchParams.get('verified') === 'true'
-      ? 'Email confirmé. Vous pouvez vous connecter.'
-      : ''
+        ? 'Compte activé. Vous pouvez vous connecter.'
+        : ''
   )
 
   const loginForm = useForm<LoginForm>({ resolver: zodResolver(loginSchema) })
@@ -67,6 +68,26 @@ export default function LoginPage() {
     } catch (err) {
       setGlobalError(getErrorMessage(err))
     }
+  }
+
+  const [needsAccount, setNeedsAccount] = useState(false)
+
+  const onGoogleSuccess = (data: GoogleAuthResponse) => {
+    setNeedsAccount(false)
+    if (data.mfa_required && data.email) {
+      setMfaEmail(data.email)
+      setStep('mfa')
+      setGlobalError('Code de sécurité envoyé par email.')
+    } else if (data.access && data.refresh) {
+      localStorage.setItem('access_token', data.access)
+      localStorage.setItem('refresh_token', data.refresh)
+      window.location.href = '/seller'
+    }
+  }
+
+  const onGoogleError = (message: string, code?: string) => {
+    setNeedsAccount(code === 'terms_required')
+    setGlobalError(code === 'terms_required' ? "Aucun espace vendeur n'est associé à ce compte Google." : message)
   }
 
   const resendCode = async () => {
@@ -116,6 +137,14 @@ export default function LoginPage() {
             <button type="submit" className="btn-primary w-full py-3" disabled={loginForm.formState.isSubmitting}>
               {loginForm.formState.isSubmitting ? 'Connexion…' : 'Se connecter'}
             </button>
+            <GoogleSignInButton termsAccepted={false} onSuccess={onGoogleSuccess} onError={onGoogleError} />
+            {needsAccount && (
+              <p className="text-center text-sm">
+                <Link to="/auth/register" className="text-primary-600 font-medium hover:underline">
+                  Créer mon espace avec Google →
+                </Link>
+              </p>
+            )}
           </form>
         ) : (
           <form onSubmit={mfaForm.handleSubmit(onMFA)} className="card p-6 space-y-4">

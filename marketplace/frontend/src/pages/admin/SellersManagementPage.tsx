@@ -147,9 +147,6 @@ export default function SellersManagementPage() {
                       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium w-fit ${STATUS_STYLES[s.status]}`}>
                         {STATUS_LABELS[s.status] ?? s.status}
                       </span>
-                      {s.email_verified && (
-                        <span className="text-[10px] text-green-600 dark:text-green-400">Email vérifié</span>
-                      )}
                     </div>
                   </td>
                   <td className="py-3 px-4">

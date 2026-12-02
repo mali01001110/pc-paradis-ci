@@ -47,5 +47,5 @@ test('login page shows welcome banner after registration', async ({ page }) => {
     route.fulfill({ json: tokens })
   )
   await page.goto('/auth/login?registered=true')
-  await expect(page.getByText('Compte créé ! Vérifiez votre email pour activer votre compte.')).toBeVisible()
+  await expect(page.getByText('Compte créé ! Vous pouvez vous connecter.')).toBeVisible()
 })

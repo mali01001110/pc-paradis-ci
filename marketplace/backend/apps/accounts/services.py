@@ -13,10 +13,7 @@ from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.utils import timezone
 
-from .models import EmailVerificationToken, MFACode, PasswordResetCode, Seller, SellerStatus
-
-AUTH_SCOPES = ("register", "resend")
-
+from .models import MFACode, PasswordResetCode, Seller, SellerStatus
 
 def _hash(value: str) -> str:
     """Return a salted SHA-256 hash of a sensitive value."""
@@ -25,58 +22,6 @@ def _hash(value: str) -> str:
 
 def _constant_time_equal(a: str, b: str) -> bool:
     return hmac.compare_digest(a, b)
-
-
-def create_email_verification_token(seller: Seller) -> EmailVerificationToken:
-    """Create and persist a one-time email verification token for a seller."""
-    raw = EmailVerificationToken.generate_raw_token()
-    EmailVerificationToken.objects.filter(seller=seller, used=False).update(used=True)
-    token = EmailVerificationToken.objects.create(
-        seller=seller,
-        token_hash=_hash(raw),
-        expires_at=timezone.now() + timedelta(hours=settings.EMAIL_VERIFICATION_TOKEN_TTL_HOURS),
-    )
-    return token, raw
-
-
-def verify_email_token(raw_token: str) -> Seller | None:
-    """Validate and consume a raw verification token. Returns seller or None."""
-    token_hash = _hash(raw_token)
-    token = (
-        EmailVerificationToken.objects.filter(token_hash=token_hash)
-        .select_related("seller")
-        .order_by("-created_at")
-        .first()
-    )
-    if token is None or not token.is_valid():
-        return None
-    token.used = True
-    token.save(update_fields=["used"])
-    seller = token.seller
-    seller.email_verified = True
-    if seller.status == SellerStatus.PENDING:
-        seller.status = SellerStatus.ACTIVE
-    seller.save(update_fields=["email_verified", "status", "updated_at"])
-    return seller
-
-
-def send_verification_email(seller: Seller, raw_token: str) -> None:
-    """Send the email verification email (spec §46)."""
-    subject = f"Bienvenue sur {settings.PLATFORM_NAME} — Confirmez votre email"
-    context = {
-        "platform_name": settings.PLATFORM_NAME,
-        "first_name": seller.first_name,
-        "verify_url": f"{settings.FRONTEND_URL}/verify-email/{raw_token}",
-        "expires_hours": settings.EMAIL_VERIFICATION_TOKEN_TTL_HOURS,
-    }
-    html = render_to_string("emails/verification.html", context)
-    send_mail(
-        subject,
-        f"Confirmez votre email : {context['verify_url']}",
-        settings.DEFAULT_FROM_EMAIL,
-        [seller.email],
-        html_message=html,
-    )
 
 
 def create_mfa_code(seller: Seller) -> str:
@@ -203,3 +148,39 @@ def send_new_login_email(seller: Seller, ip: str = "", user_agent: str = "") -> 
     }
     html = render_to_string("emails/new_login.html", context)
     send_mail(subject, "", settings.DEFAULT_FROM_EMAIL, [seller.email], html_message=html)
+
+
+def get_or_create_google_seller(identity, terms_accepted: bool):
+    """Resolve the seller for a verified Google identity.
+
+    Lookup order: linked Google account (``google_sub``), then an existing
+    account with the same (Google-verified) email, which gets linked. When
+    neither exists a new seller is created without a usable password; the
+    seller can set one later via password reset.
+
+    Returns ``(seller, created)``; ``seller`` is ``None`` when a new account
+    would be needed but the terms were not accepted.
+    """
+    seller = Seller.objects.filter(google_sub=identity.sub).first()
+    if seller is not None:
+        return seller, False
+
+    seller = Seller.objects.filter(email__iexact=identity.email).first()
+    if seller is not None:
+        if not seller.google_sub:
+            seller.google_sub = identity.sub
+            seller.save(update_fields=["google_sub", "updated_at"])
+        return seller, False
+
+    if not terms_accepted:
+        return None, False
+
+    seller = Seller.objects.create_user(
+        email=identity.email,
+        password=None,
+        first_name=identity.first_name,
+        last_name=identity.last_name,
+        google_sub=identity.sub,
+        terms_accepted=True,
+    )
+    return seller, True

@@ -7,7 +7,6 @@ export interface Seller {
   phone: string
   whatsapp: string
   status: 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'BANNED'
-  email_verified: boolean
   mfa_enabled: boolean
   is_staff: boolean
   created_at: string
@@ -48,6 +47,20 @@ export interface AuthTokens {
   mfa_required?: boolean
 }
 
+export interface GoogleAuthPayload {
+  /** One-time authorization code from Google Identity Services (popup mode). */
+  code: string
+  /** Required to create a new seller account from a Google identity. */
+  terms_accepted: boolean
+}
+
+/** Tokens when signed in, or an MFA challenge (with the account email). */
+export interface GoogleAuthResponse extends Partial<AuthTokens> {
+  mfa_required: boolean
+  email?: string
+  created?: boolean
+}
+
 export interface ApiError {
   detail?: string
   message?: string
@@ -57,10 +70,6 @@ export interface ApiError {
 export interface RegisterResponse {
   detail: string
   email: string
-}
-
-export interface VerifyEmailResponse {
-  detail: string
 }
 
 export interface MFAChallengeResponse {

@@ -5,7 +5,8 @@ import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { authService, getErrorMessage } from '@/services/api'
-import type { RegisterPayload } from '@/types/auth'
+import GoogleSignInButton from '@/components/GoogleSignInButton'
+import type { GoogleAuthResponse, RegisterPayload } from '@/types/auth'
 
 const schema = z
   .object({
@@ -52,6 +53,17 @@ export default function RegisterPage() {
       window.location.href = '/auth/login?registered=true'
     } catch (err) {
       setGlobalError(getErrorMessage(err))
+    }
+  }
+
+  const onGoogleSuccess = (data: GoogleAuthResponse) => {
+    if (data.access && data.refresh) {
+      localStorage.setItem('access_token', data.access)
+      localStorage.setItem('refresh_token', data.refresh)
+      window.location.href = '/seller'
+    } else if (data.mfa_required && data.email) {
+      // Existing account with MFA: the code was emailed; finish on the login page.
+      window.location.href = `/auth/login?mfa=true&email=${encodeURIComponent(data.email)}`
     }
   }
 
@@ -147,6 +159,16 @@ export default function RegisterPage() {
           <button type="submit" disabled={isSubmitting} className="btn-primary w-full py-3">
             {isSubmitting ? 'Création…' : 'Créer mon espace'}
           </button>
+          <GoogleSignInButton
+            termsAccepted
+            label="S'inscrire avec Google"
+            onSuccess={onGoogleSuccess}
+            onError={(message) => setGlobalError(message)}
+          />
+          <p className="text-center text-xs text-gray-500 dark:text-gray-400">
+            En continuant avec Google, vous acceptez les{' '}
+            <a href="/terms" className="text-primary-600 hover:underline">conditions d'utilisation</a>.
+          </p>
         </form>
 
         <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-6">

@@ -8,9 +8,8 @@ app_name = "accounts"
 
 urlpatterns = [
     path("auth/register/", views.RegisterView.as_view(), name="register"),
-    path("auth/verify-email/<str:token>/", views.VerifyEmailView.as_view(), name="verify-email"),
-    path("auth/resend-verification/", views.ResendVerificationView.as_view(), name="resend-verification"),
     path("auth/login/", views.LoginView.as_view(), name="login"),
+    path("auth/google/", views.GoogleLoginView.as_view(), name="google-login"),
     path("auth/token/refresh/", TokenRefreshView.as_view(), name="token-refresh"),
     path("auth/mfa/verify/", views.MFAVerifyView.as_view(), name="mfa-verify"),
     path("auth/mfa/resend/", views.MFAResendView.as_view(), name="mfa-resend"),

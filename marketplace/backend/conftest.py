@@ -36,7 +36,6 @@ def seller_factory(db):
             "phone": "+2250708091011",
             "whatsapp": "+2250708091011",
             "terms_accepted": True,
-            "email_verified": False,
         }
         defaults.update(kwargs)
         password = defaults.pop("password")
@@ -49,14 +48,14 @@ def seller_factory(db):
 @pytest.fixture
 def active_seller(seller_factory):
     """A fully verified, active seller."""
-    return seller_factory(email_verified=True, status=SellerStatus.ACTIVE)
+    return seller_factory(status=SellerStatus.ACTIVE)
 
 
 @pytest.fixture
 def staff_seller(seller_factory):
     """A staff member (moderator) account."""
     return seller_factory(
-        email="staff@example.com", email_verified=True, status="ACTIVE", is_staff=True
+        email="staff@example.com", status="ACTIVE", is_staff=True
     )
 
 

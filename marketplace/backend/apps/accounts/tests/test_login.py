@@ -5,7 +5,7 @@ from django.urls import reverse
 from rest_framework import status
 
 from apps.accounts import services
-from apps.accounts.models import MFACode, Seller
+from apps.accounts.models import MFACode, Seller, SellerStatus
 
 
 @pytest.mark.django_db
@@ -32,8 +32,8 @@ def test_login_rejects_wrong_password(api_client, active_seller):
 
 
 @pytest.mark.django_db
-def test_login_rejects_unverified_seller(api_client, seller_factory):
-    seller = seller_factory(email_verified=False)
+def test_login_rejects_inactive_seller(api_client, seller_factory):
+    seller = seller_factory(email="inactive@example.com", status=SellerStatus.PENDING)
     resp = api_client.post(
         reverse("accounts:login"),
         {"email": seller.email, "password": "S3cur3-Passw0rd!"},

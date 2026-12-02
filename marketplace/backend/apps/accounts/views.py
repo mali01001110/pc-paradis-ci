@@ -11,11 +11,12 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from . import services
+from . import google_oauth, services
 from .models import Seller, SellerProfile, SellerStatus
 from .permissions import IsSelf
 from .serializers import (
     EnableMFASerializer,
+    GoogleAuthSerializer,
     LoginSerializer,
     MFACodeSerializer,
     PasswordChangeSerializer,
@@ -25,15 +26,16 @@ from .serializers import (
     SellerProfileSerializer,
     SellerSerializer,
 )
+from .throttles import ResilientScopedRateThrottle
 
 SellerModel = get_user_model()
 
 
 class RegisterView(APIView):
-    """Create a seller account and send the email verification link (spec §6-§7)."""
+    """Create a seller account (spec §6). Account is active immediately."""
 
     permission_classes = [AllowAny]
-    throttle_classes = [ScopedRateThrottle]
+    throttle_classes = [ResilientScopedRateThrottle]
     throttle_scope = "register"
     serializer_class = RegisterSerializer
 
@@ -41,52 +43,13 @@ class RegisterView(APIView):
         serializer = RegisterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         seller = serializer.save()
-        token, raw = services.create_email_verification_token(seller)
-        services.send_verification_email(seller, raw)
         return Response(
             {
-                "detail": "Compte créé. Un email de confirmation a été envoyé.",
+                "detail": "Compte créé. Vous pouvez vous connecter.",
                 "email": seller.email,
             },
             status=status.HTTP_201_CREATED,
         )
-
-
-class VerifyEmailView(APIView):
-    """Consume a verification token and activate the account (spec §7)."""
-
-    permission_classes = [AllowAny]
-    throttle_classes = [ScopedRateThrottle]
-    throttle_scope = "email_verify"
-
-    def post(self, request, token):
-        seller = services.verify_email_token(token)
-        if seller is None:
-            return Response(
-                {"detail": "Lien de vérification invalide ou expiré."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        return Response({"detail": "Email confirmé. Votre compte est actif."})
-
-
-class ResendVerificationView(APIView):
-    """Resend the verification email (rate-limited) (spec §7)."""
-
-    permission_classes = [AllowAny]
-    throttle_classes = [ScopedRateThrottle]
-    throttle_scope = "email_verify"
-
-    def post(self, request):
-        email = request.data.get("email")
-        try:
-            seller = SellerModel.objects.get(email=email)
-        except SellerModel.DoesNotExist:
-            return Response({"detail": "Email envoyé si le compte existe."})
-        if seller.email_verified:
-            return Response({"detail": "Email déjà vérifié."})
-        token, raw = services.create_email_verification_token(seller)
-        services.send_verification_email(seller, raw)
-        return Response({"detail": "Email de confirmation renvoyé."})
 
 
 class LoginView(APIView):
@@ -120,7 +83,7 @@ class LoginView(APIView):
 
         if not seller.can_login():
             return Response(
-                {"detail": "Compte inactif ou non vérifié."}, status=status.HTTP_403_FORBIDDEN
+                {"detail": "Compte inactif."}, status=status.HTTP_403_FORBIDDEN
             )
 
         if seller.mfa_enabled:
@@ -149,6 +112,71 @@ class LoginView(APIView):
                 "mfa_required": False,
             }
         )
+
+
+class GoogleLoginView(APIView):
+    """Sign in or sign up with Google (authorization-code flow, popup mode).
+
+    The client posts the one-time code returned by Google Identity Services.
+    The code is exchanged server-side with the client secret and the ID token
+    is verified before any account lookup. An unknown Google account creates a
+    seller only when ``terms_accepted`` is true. MFA, suspension and ban rules
+    apply exactly as for password login.
+    """
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ResilientScopedRateThrottle]
+    throttle_scope = "auth"
+
+    def post(self, request):
+        if not google_oauth.is_configured():
+            return Response(
+                {"detail": "Connexion Google indisponible."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        # Google's recommended CSRF guard for popup-mode codes: only XHR callers
+        # can set this header cross-origin, and only allowed CORS origins can.
+        if request.headers.get("X-Requested-With", "").lower() != "xmlhttprequest":
+            return Response({"detail": "Requête refusée."}, status=status.HTTP_400_BAD_REQUEST)
+
+        serializer = GoogleAuthSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            identity = google_oauth.authenticate_code(serializer.validated_data["code"])
+        except google_oauth.GoogleAuthError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_401_UNAUTHORIZED)
+
+        seller, created = services.get_or_create_google_seller(
+            identity, terms_accepted=serializer.validated_data["terms_accepted"]
+        )
+        if seller is None:
+            return Response(
+                {
+                    "detail": "Aucun compte associé. Acceptez les conditions d'utilisation pour créer votre espace.",
+                    "code": "terms_required",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not seller.can_login():
+            return Response({"detail": "Compte inactif."}, status=status.HTTP_403_FORBIDDEN)
+
+        if seller.mfa_enabled:
+            code = services.create_mfa_code(seller)
+            services.send_mfa_email(seller, code)
+            return Response(
+                {
+                    "detail": "Code de sécurité envoyé par email.",
+                    "mfa_required": True,
+                    "email": seller.email,
+                },
+                status=status.HTTP_200_OK,
+            )
+
+        response = LoginView._issue_tokens(seller, request=request)
+        response.data["created"] = created
+        return response
 
 
 class MFAVerifyView(APIView):
@@ -403,7 +431,6 @@ class StaffSellerListView(generics.ListAPIView):
                 "first_name",
                 "last_name",
                 "status",
-                "email_verified",
                 "mfa_enabled",
                 "city",
                 "commune",
@@ -474,7 +501,7 @@ class SellerListView(generics.ListAPIView):
 
     def get_queryset(self):
         return (
-            Seller.objects.filter(status=SellerStatus.ACTIVE, email_verified=True)
+            Seller.objects.filter(status=SellerStatus.ACTIVE)
             .select_related("shop")
             .annotate(product_count=Count("products"))
             .order_by("-created_at")

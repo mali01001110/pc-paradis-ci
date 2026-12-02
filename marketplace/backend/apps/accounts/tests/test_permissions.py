@@ -20,8 +20,8 @@ class TestIsVerifiedSeller:
     def test_anonymous_user_denied(self):
         assert IsVerifiedSeller().has_permission(FakeRequest(AnonymousUser()), DummyView()) is False
 
-    def test_unverified_seller_denied(self, seller_factory):
-        seller = seller_factory(email_verified=False, status=SellerStatus.ACTIVE)
+    def test_inactive_seller_denied(self, seller_factory):
+        seller = seller_factory(status=SellerStatus.PENDING)
         assert IsVerifiedSeller().has_permission(FakeRequest(seller), DummyView()) is False
 
     def test_verified_seller_allowed(self, active_seller):

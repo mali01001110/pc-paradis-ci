@@ -25,7 +25,7 @@ def admin_client(db, django_user_model):
 def sellers(seller_factory):
     """A mix of sellers with different statuses (all non-staff)."""
     pending = seller_factory(email="pending@example.com", status=SellerStatus.PENDING)
-    active = seller_factory(email="active@example.com", status=SellerStatus.ACTIVE, email_verified=True)
+    active = seller_factory(email="active@example.com", status=SellerStatus.ACTIVE)
     suspended = seller_factory(email="suspended@example.com", status=SellerStatus.SUSPENDED)
     return pending, active, suspended
 

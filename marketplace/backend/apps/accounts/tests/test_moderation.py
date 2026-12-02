@@ -141,7 +141,7 @@ class TestSellerListView:
 
         gpu_category = Category.objects.get(slug="gpu")
         gpu_brand = Brand.objects.get(name="MSI")
-        seller = seller_factory(email="city@example.com", email_verified=True, status=SellerStatus.ACTIVE)
+        seller = seller_factory(email="city@example.com", status=SellerStatus.ACTIVE)
         Shop.objects.create(seller=seller, slug="city-shop-2", name="City Shop", city="Bouaké", commune="Centre")
         make_product(seller, gpu_category, gpu_brand, title="Test Product")
         resp = api_client.get(reverse("accounts:seller-list"))
@@ -165,7 +165,7 @@ class TestStaffSellerListView:
         staff = django_user_model.objects.create_superuser(
             email="admin@example.com", password="Admin-Passw0rd!"
         )
-        active = seller_factory(email="active@example.com", email_verified=True, status=SellerStatus.ACTIVE)
+        active = seller_factory(email="active@example.com", status=SellerStatus.ACTIVE)
         suspended = seller_factory(email="suspended@example.com", status=SellerStatus.SUSPENDED)
 
         api_client.force_authenticate(user=staff)

@@ -41,9 +41,10 @@ env = environ.Env(
     DEFAULT_FROM_EMAIL=(str, "PC Paradis <no-reply@pcparadis.ci>"),
     PLATFORM_NAME=(str, "PC Paradis"),
     FRONTEND_URL=(str, "http://localhost:5173"),
-    EMAIL_VERIFICATION_TOKEN_TTL_HOURS=(int, 24),
     MFA_CODE_TTL_SECONDS=(int, 300),
     MFA_MAX_ATTEMPTS=(int, 5),
+    GOOGLE_OAUTH_CLIENT_ID=(str, ""),
+    GOOGLE_OAUTH_CLIENT_SECRET=(str, ""),
 )
 
 # Read .env file (present in backend/ for local development)
@@ -215,7 +216,7 @@ REST_FRAMEWORK = {
         "auth": "10/min",
         "email_verify": "5/hour",
         "mfa": "5/min",
-        "register": "3/hour",
+        "register": "10/min",
     },
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_VERSIONING_CLASS": "rest_framework.versioning.URLPathVersioning",
@@ -269,9 +270,12 @@ CELERY_TIMEZONE = TIME_ZONE
 PLATFORM_NAME = env("PLATFORM_NAME")
 FRONTEND_URL = env("FRONTEND_URL")
 SHOW_API_DOCS = env.bool("SHOW_API_DOCS", default=True)
-EMAIL_VERIFICATION_TOKEN_TTL_HOURS = env("EMAIL_VERIFICATION_TOKEN_TTL_HOURS")
 MFA_CODE_TTL_SECONDS = env("MFA_CODE_TTL_SECONDS")
 MFA_MAX_ATTEMPTS = env("MFA_MAX_ATTEMPTS")
+
+# Google OAuth (authorization-code flow, popup mode). The secret is server-side only.
+GOOGLE_OAUTH_CLIENT_ID = env("GOOGLE_OAUTH_CLIENT_ID")
+GOOGLE_OAUTH_CLIENT_SECRET = env("GOOGLE_OAUTH_CLIENT_SECRET")
 PHONE_COUNTRY_CODE = "+225"
 
 # OpenAPI / Swagger

@@ -116,7 +116,7 @@ def test_seller_create_requires_auth(api_client, gpu_category, gpu_brand):
 
 @pytest.mark.django_db
 def test_seller_lists_only_own(auth_client, active_seller, seller_factory, gpu_category, gpu_brand):
-    other = seller_factory(email="autre@x.ci", email_verified=True, status="ACTIVE")
+    other = seller_factory(email="autre@x.ci", status="ACTIVE")
     make_product(active_seller, gpu_category, gpu_brand, title="Le mien")
     make_product(other, gpu_category, gpu_brand, title="Le sien")
     resp = auth_client.get(reverse("products:my-products"))
@@ -128,7 +128,7 @@ def test_seller_lists_only_own(auth_client, active_seller, seller_factory, gpu_c
 
 @pytest.mark.django_db
 def test_seller_cannot_update_other(auth_client, seller_factory, gpu_category, gpu_brand):
-    other = seller_factory(email="autre@x.ci", email_verified=True, status="ACTIVE")
+    other = seller_factory(email="autre@x.ci", status="ACTIVE")
     p = make_product(other, gpu_category, gpu_brand)
     resp = auth_client.patch(reverse("products:my-product-detail", args=[p.id]), {"price": 1}, format="json")
     assert resp.status_code == status.HTTP_404_NOT_FOUND
