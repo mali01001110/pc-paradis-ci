@@ -16,9 +16,11 @@ import type {
 const API_ORIGIN = import.meta.env.VITE_API_URL?.replace(/\/+$/, '') ?? ''
 const API_BASE = `${API_ORIGIN}/api/v1`
 
+// No default Content-Type: axios sets application/json for objects/arrays on
+// its own. A global JSON header makes axios serialise FormData to JSON
+// (dropping files), which the image upload endpoints reject with HTTP 415.
 export const apiClient = axios.create({
   baseURL: API_BASE,
-  headers: { 'Content-Type': 'application/json' },
   withCredentials: true,
 })
 
