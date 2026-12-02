@@ -3,6 +3,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { Moon, Sun, Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import CategoryMegaMenu from '@/components/ui/CategoryMegaMenu'
+import UserMenu from '@/components/UserMenu'
 
 export default function MainLayout() {
   const { seller, logoutMutation } = useAuth()
@@ -55,14 +56,7 @@ export default function MainLayout() {
               </button>
 
               {seller ? (
-                <div className="flex items-center gap-3">
-                  <Link to="/seller" className="btn-secondary text-sm py-2 px-4">
-                    Mon espace
-                  </Link>
-                  <button onClick={handleLogout} className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
-                    Déconnexion
-                  </button>
-                </div>
+                <UserMenu seller={seller} onLogout={handleLogout} />
               ) : (
                 <>
                   <Link to="/auth/login" className="hidden sm:inline-flex btn-primary text-sm py-2 px-4">
