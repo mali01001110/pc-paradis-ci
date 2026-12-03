@@ -87,8 +87,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={toast.id}
             role="status"
             className={cn(
-              'pointer-events-auto flex items-start gap-3 rounded-card border bg-white dark:bg-gray-900',
-              'shadow-card px-4 py-3 text-sm text-gray-800 dark:text-gray-100',
+              // Glass panel; the variant tints its outline.
+              'glass-panel pointer-events-auto flex items-start gap-3 rounded-2xl',
+              'px-4 py-3 text-sm text-gray-800 dark:text-gray-100',
               'animate-[toast-in_200ms_ease-out]',
               VARIANT_STYLES[toast.variant].className
             )}

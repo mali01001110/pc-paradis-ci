@@ -1,80 +1,42 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import {
-  CheckCircle,
-  XCircle,
-  EyeOff,
-  RotateCcw,
-  RefreshCw,
-  Loader2,
-  AlertCircle,
-  ImageIcon,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react'
+import { CheckCircle, XCircle, EyeOff, RotateCcw, RefreshCw, Loader2, CloudOff, ImageIcon } from 'lucide-react'
 import { adminService } from '@/services/adminService'
 import type { ModerationProduct } from '@/types/admin'
 import { PRODUCT_STATUS_LABELS, type ProductStatus } from '@/types/admin'
 import { formatPrice } from '@/services/productService'
+import { DashboardHeader } from '@/components/dashboard/DashboardHeader'
+import { ActionButton } from '@/components/dashboard/ActionButton'
+import { StatCard } from '@/components/ui/StatCard'
+import { FilterTabs } from '@/components/ui/FilterTabs'
+import { Badge, type BadgeProps } from '@/components/ui/Badge'
+import { LoadingState } from '@/components/ui/LoadingState'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { Pagination } from '@/components/ui/Pagination'
 
-const STATUS_TABS: { label: string; value: string }[] = [
+const STATUS_TABS = [
   { label: 'Tous', value: '' },
   { label: 'En attente', value: 'PENDING_REVIEW' },
   { label: 'Rejetés', value: 'REJECTED' },
   { label: 'Masqués', value: 'HIDDEN' },
   { label: 'En ligne', value: 'AVAILABLE' },
-]
+] as const
 
-function StatusBadge({ status }: { status: ProductStatus }) {
-  const styles: Record<ProductStatus, string> = {
-    AVAILABLE: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300',
-    SOLD: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300',
-    HIDDEN: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300',
-    PENDING_REVIEW: 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300',
-    REJECTED: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
-  }
-  return (
-    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${styles[status]}`}>
-      {PRODUCT_STATUS_LABELS[status]}
-    </span>
-  )
+// Same reading as the seller's own list (Mes produits).
+const STATUS_VARIANTS: Record<ProductStatus, BadgeProps['variant']> = {
+  AVAILABLE: 'success',
+  SOLD: 'neutral',
+  HIDDEN: 'neutral',
+  PENDING_REVIEW: 'warning',
+  REJECTED: 'danger',
 }
 
-function ActionButton({
-  label,
-  icon: Icon,
-  onClick,
-  variant,
-  loading,
-}: {
-  label: string
-  icon: typeof CheckCircle
-  onClick: () => void
-  variant: 'approve' | 'reject' | 'hide' | 'restore'
-  loading: boolean
-}) {
-  const classes = {
-    approve: 'text-green-600 hover:bg-green-50 dark:hover:bg-green-900/30',
-    reject: 'text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30',
-    hide: 'text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/30',
-    restore: 'text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30',
-  }
-  return (
-    <button
-      onClick={onClick}
-      disabled={loading}
-      className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors disabled:opacity-50 ${classes[variant]}`}
-    >
-      {loading ? <Loader2 size={12} className="animate-spin" /> : <Icon size={12} />}
-      {label}
-    </button>
-  )
-}
+type ModerationAction = 'approve' | 'reject' | 'hide' | 'restore'
 
 export default function ModerationQueuePage() {
   const queryClient = useQueryClient()
-  const [statusFilter, setStatusFilter] = useState('')
+  const [statusFilter, setStatusFilter] = useState<string>('')
   const [page, setPage] = useState(1)
   const [moderateLoading, setModerateLoading] = useState<string | null>(null)
 
@@ -94,9 +56,9 @@ export default function ModerationQueuePage() {
   })
 
   const moderateMutation = useMutation({
-    mutationFn: async ({ id, action }: { id: string; action: string }) => {
+    mutationFn: async ({ id, action }: { id: string; action: ModerationAction }) => {
       setModerateLoading(id)
-      return adminService.moderateProduct(id, { action: action as 'approve' | 'reject' | 'hide' | 'restore' })
+      return adminService.moderateProduct(id, { action })
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-moderation'] })
@@ -105,150 +67,127 @@ export default function ModerationQueuePage() {
     onSettled: () => setModerateLoading(null),
   })
 
+  const moderate = (id: string, action: ModerationAction) => moderateMutation.mutate({ id, action })
   const totalPages = Math.ceil((queueData?.count ?? 0) / 20)
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display">
-            Modération produits
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Examinez et modérez les annonces de la marketplace.
-          </p>
-        </div>
-        <button onClick={() => refetch()} className="btn-secondary">
-          <RefreshCw size={14} />
-          Actualiser
-        </button>
-      </div>
+      <DashboardHeader
+        title="Modération produits"
+        description="Examinez et modérez les annonces de la marketplace."
+        actions={
+          <button type="button" onClick={() => refetch()} className="btn-secondary py-2 text-sm">
+            <RefreshCw size={14} aria-hidden="true" />
+            Actualiser
+          </button>
+        }
+      />
 
       {/* Stats bar */}
       {statsData && (
-        <div className="grid grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3 mb-6">
-          {[
-            { label: 'Total', value: statsData.total_products, color: 'text-gray-600 dark:text-gray-300' },
-            { label: 'En ligne', value: statsData.available, color: 'text-green-600' },
-            { label: 'En attente', value: statsData.pending_review, color: 'text-orange-600' },
-            { label: 'Rejetés', value: statsData.rejected, color: 'text-red-600' },
-            { label: 'Masqués', value: statsData.hidden, color: 'text-yellow-600' },
-            { label: 'Supprimés', value: statsData.deleted, color: 'text-gray-500' },
-          ].map((s) => (
-            <div key={s.label} className="card p-3 text-center">
-              <div className={`text-xl font-bold font-display ${s.color}`}>{s.value}</div>
-              <div className="text-xs text-gray-400 mt-0.5">{s.label}</div>
-            </div>
-          ))}
+        <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
+          <StatCard size="sm" label="Total" value={statsData.total_products} tone="primary" />
+          <StatCard size="sm" label="En ligne" value={statsData.available} tone="green" />
+          <StatCard size="sm" label="En attente" value={statsData.pending_review} tone="amber" />
+          <StatCard size="sm" label="Rejetés" value={statsData.rejected} tone="red" />
+          <StatCard size="sm" label="Masqués" value={statsData.hidden} tone="gray" />
+          <StatCard size="sm" label="Supprimés" value={statsData.deleted} tone="gray" />
         </div>
       )}
 
-      {/* Status tabs */}
-      <div className="flex gap-2 mb-4 border-b border-gray-200 dark:border-gray-700 pb-3 overflow-x-auto scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
-        {STATUS_TABS.map((tab) => (
-          <button
-            key={tab.value}
-            onClick={() => { setStatusFilter(tab.value); setPage(1) }}
-            className={`shrink-0 whitespace-nowrap px-3 py-2 sm:py-1.5 rounded-lg text-sm font-medium transition-colors ${
-              statusFilter === tab.value
-                ? 'bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300'
-                : 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      <FilterTabs
+        label="Filtrer par statut"
+        options={STATUS_TABS}
+        value={statusFilter}
+        onChange={(value) => {
+          setStatusFilter(value)
+          setPage(1)
+        }}
+        className="mb-4"
+      />
 
-      {/* Table */}
       {isLoading ? (
-        <div className="flex items-center gap-2 py-20 text-gray-400">
-          <Loader2 size={18} className="animate-spin" /> Chargement…
-        </div>
+        <LoadingState />
       ) : isError ? (
-        <div className="flex items-center gap-2 py-20 text-red-500">
-          <AlertCircle size={18} /> Erreur de chargement.
-        </div>
+        <EmptyState icon={CloudOff} tone="warning" title="Erreur de chargement." description="Vérifiez votre connexion puis réessayez." />
       ) : queueData?.results.length === 0 ? (
-        <div className="card p-12 text-center text-gray-400">
-          <CheckCircle size={32} className="mx-auto mb-2 text-green-400" />
-          Aucun produit à modérer pour ce filtre.
-        </div>
+        <EmptyState icon={CheckCircle} title="Aucun produit à modérer pour ce filtre." />
       ) : (
         <>
           <div className="card overflow-x-auto">
-            <table className="w-full min-w-[36rem] text-sm">
+            <table className="data-table min-w-[36rem]">
               <thead>
-                <tr className="border-b border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
-                  <th className="text-left py-3 px-4 font-medium text-gray-500 dark:text-gray-400">Produit</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-500 dark:text-gray-400 hidden md:table-cell">Vendeur</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-500 dark:text-gray-400">Prix</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-500 dark:text-gray-400">Statut</th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-500 dark:text-gray-400 hidden lg:table-cell">Date</th>
-                  <th className="text-right py-3 px-4 font-medium text-gray-500 dark:text-gray-400">Actions</th>
+                <tr>
+                  <th scope="col">Produit</th>
+                  <th scope="col" className="hidden md:table-cell">Vendeur</th>
+                  <th scope="col">Prix</th>
+                  <th scope="col">Statut</th>
+                  <th scope="col" className="hidden lg:table-cell">Date</th>
+                  <th scope="col" className="text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {queueData?.results.map((p: ModerationProduct) => (
-                  <tr key={p.id} className="border-b border-gray-50 dark:border-gray-800/50 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-800/30">
-                    <td className="py-3 px-4">
+                  <tr key={p.id} className="hover:bg-primary-500/[0.035] dark:hover:bg-white/[0.03]">
+                    <td>
                       <div className="flex items-center gap-3">
                         {p.images?.[0]?.image ? (
                           <img
                             src={p.images[0].image}
-                            alt={p.title}
-                            className="w-10 h-10 rounded object-cover flex-shrink-0"
+                            alt=""
+                            className="size-10 flex-shrink-0 rounded-lg object-cover ring-1 ring-gray-900/[0.06] dark:ring-white/10"
                           />
                         ) : (
-                          <div className="w-10 h-10 rounded bg-gray-100 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
-                            <ImageIcon size={14} className="text-gray-400" />
+                          <div className="grid size-10 flex-shrink-0 place-items-center rounded-lg bg-gray-900/[0.04] ring-1 ring-inset ring-gray-900/[0.06] dark:bg-white/[0.06] dark:ring-white/10">
+                            <ImageIcon size={14} aria-hidden="true" className="text-gray-500 dark:text-gray-400" />
                           </div>
                         )}
                         <div className="min-w-0">
                           <Link
                             to={`/products/${p.category?.slug ?? 'cat'}/${p.slug}`}
-                            className="font-medium text-gray-900 dark:text-white hover:text-primary-600 truncate block"
+                            className="block truncate font-medium text-gray-900 hover:text-primary-700 dark:text-white dark:hover:text-primary-300"
                           >
                             {p.title}
                           </Link>
-                          <div className="text-xs text-gray-400 truncate">
+                          <div className="truncate text-xs text-gray-500 dark:text-gray-400">
                             {p.category?.name} · {p.brand?.name ?? '—'}
                           </div>
                         </div>
                       </div>
                     </td>
-                    <td className="py-3 px-4 hidden md:table-cell">
-                      <div className="text-gray-700 dark:text-gray-300">{p.seller?.business_name || p.seller?.email}</div>
+                    <td className="hidden text-gray-700 dark:text-gray-300 md:table-cell">
+                      {p.seller?.business_name || p.seller?.email}
                     </td>
-                    <td className="py-3 px-4 font-semibold text-gray-900 dark:text-white whitespace-nowrap">
-                      {formatPrice(p.price)} <span className="text-xs text-gray-400">FCFA</span>
+                    <td className="whitespace-nowrap font-semibold tabular-nums text-gray-900 dark:text-white">
+                      {formatPrice(p.price)} <span className="text-xs font-normal text-gray-500 dark:text-gray-400">FCFA</span>
                     </td>
-                    <td className="py-3 px-4"><StatusBadge status={p.status} /></td>
-                    <td className="py-3 px-4 text-gray-500 dark:text-gray-400 hidden lg:table-cell">
+                    <td>
+                      <Badge variant={STATUS_VARIANTS[p.status] ?? 'neutral'}>{PRODUCT_STATUS_LABELS[p.status]}</Badge>
+                    </td>
+                    <td className="hidden whitespace-nowrap tabular-nums text-gray-500 dark:text-gray-400 lg:table-cell">
                       {new Date(p.created_at).toLocaleDateString('fr-FR')}
                     </td>
-                    <td className="py-3 px-4">
-                      <div className="flex items-center justify-end gap-1 flex-wrap">
+                    <td>
+                      <div className="flex flex-wrap items-center justify-end gap-1 xl:flex-nowrap">
                         {moderateLoading === p.id ? (
-                          <Loader2 size={14} className="animate-spin text-gray-400" />
+                          <Loader2 size={14} aria-label="Mise à jour…" className="animate-spin text-gray-500 dark:text-gray-400" />
                         ) : (
                           <>
                             {p.status === 'PENDING_REVIEW' && (
                               <>
-                                <ActionButton label="Approuver" icon={CheckCircle} variant="approve" loading={false} onClick={() => moderateMutation.mutate({ id: p.id, action: 'approve' })} />
-                                <ActionButton label="Rejeter" icon={XCircle} variant="reject" loading={false} onClick={() => moderateMutation.mutate({ id: p.id, action: 'reject' })} />
-                                <ActionButton label="Masquer" icon={EyeOff} variant="hide" loading={false} onClick={() => moderateMutation.mutate({ id: p.id, action: 'hide' })} />
+                                <ActionButton label="Approuver" icon={CheckCircle} tone="success" onClick={() => moderate(p.id, 'approve')} />
+                                <ActionButton label="Rejeter" icon={XCircle} tone="danger" onClick={() => moderate(p.id, 'reject')} />
+                                <ActionButton label="Masquer" icon={EyeOff} tone="warning" onClick={() => moderate(p.id, 'hide')} />
                               </>
                             )}
                             {p.status === 'REJECTED' && (
-                              <ActionButton label="Réactiver" icon={RotateCcw} variant="restore" loading={false} onClick={() => moderateMutation.mutate({ id: p.id, action: 'restore' })} />
+                              <ActionButton label="Réactiver" icon={RotateCcw} tone="info" onClick={() => moderate(p.id, 'restore')} />
                             )}
                             {p.status === 'HIDDEN' && (
-                              <ActionButton label="Rétablir" icon={RotateCcw} variant="restore" loading={false} onClick={() => moderateMutation.mutate({ id: p.id, action: 'restore' })} />
+                              <ActionButton label="Rétablir" icon={RotateCcw} tone="info" onClick={() => moderate(p.id, 'restore')} />
                             )}
                             {p.status === 'AVAILABLE' && (
-                              <ActionButton label="Masquer" icon={EyeOff} variant="hide" loading={false} onClick={() => moderateMutation.mutate({ id: p.id, action: 'hide' })} />
+                              <ActionButton label="Masquer" icon={EyeOff} tone="warning" onClick={() => moderate(p.id, 'hide')} />
                             )}
                           </>
                         )}
@@ -260,31 +199,12 @@ export default function ModerationQueuePage() {
             </table>
           </div>
 
-          {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
-              <span className="text-sm text-gray-500 dark:text-gray-400">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <span className="text-sm tabular-nums text-gray-500 dark:text-gray-400">
                 {queueData?.count} produit{queueData?.count !== 1 ? 's' : ''} au total
               </span>
-              <div className="flex gap-2">
-                <button
-                  disabled={page === 1}
-                  onClick={() => setPage((p) => p - 1)}
-                  className="btn-secondary disabled:opacity-40"
-                >
-                  <ChevronLeft size={14} />
-                </button>
-                <span className="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-300">
-                  Page {page} / {totalPages}
-                </span>
-                <button
-                  disabled={page === totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                  className="btn-secondary disabled:opacity-40"
-                >
-                  <ChevronRight size={14} />
-                </button>
-              </div>
+              <Pagination page={page} totalPages={totalPages} onChange={setPage} />
             </div>
           )}
         </>

@@ -58,7 +58,7 @@ export function ProductRow({ title, viewAllTo, children, className }: ProductRow
             onClick={() => emblaApi?.scrollPrev()}
             disabled={!canPrev}
             aria-label={`Défiler ${title} vers la gauche`}
-            className="hidden sm:inline-flex rounded-full border border-gray-200 dark:border-gray-700"
+            className="hidden sm:inline-flex rounded-full border border-gray-900/10 bg-white/70 dark:border-white/10 dark:bg-white/[0.05]"
           >
             <ChevronLeft size={18} />
           </Button>
@@ -68,7 +68,7 @@ export function ProductRow({ title, viewAllTo, children, className }: ProductRow
             onClick={() => emblaApi?.scrollNext()}
             disabled={!canNext}
             aria-label={`Défiler ${title} vers la droite`}
-            className="hidden sm:inline-flex rounded-full border border-gray-200 dark:border-gray-700"
+            className="hidden sm:inline-flex rounded-full border border-gray-900/10 bg-white/70 dark:border-white/10 dark:bg-white/[0.05]"
           >
             <ChevronRight size={18} />
           </Button>

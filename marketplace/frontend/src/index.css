@@ -105,38 +105,360 @@
   ::selection {
     @apply bg-primary-200 dark:bg-primary-800 text-primary-950 dark:text-primary-100;
   }
+
+  /* Native controls (select lists, scrollbars, checkboxes) follow the theme. */
+  .dark {
+    color-scheme: dark;
+  }
+
+  .dark option {
+    background-color: #160f2b;
+  }
 }
 
 @layer components {
+  /* ── Buttons ───────────────────────────────────────────────────────── */
+
+  /* Solid violet with a lit top edge and a soft violet lift. Only colour,
+     shadow and scale move, so the press feedback stays on the compositor. */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary-600 hover:bg-primary-700
-           text-white font-semibold px-4 py-2.5 transition-all duration-200
-           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500
-           focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-4 py-2.5
+           font-semibold text-white
+           shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_2px_rgba(46,16,101,0.3),0_10px_24px_-12px_rgba(124,58,237,0.75)]
+           transition-[background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]
+           hover:bg-primary-700 active:scale-[0.98]
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2
+           dark:focus-visible:ring-offset-[#0f0a1e]
+           disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
 
+  /* Frosted secondary action: white glass on light pages, smoked glass in
+     the dark theme, readable on both. */
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-primary-300
-           dark:border-primary-700 bg-white dark:bg-white text-primary-700 dark:text-primary-300 font-semibold
-           px-4 py-2.5 transition-all duration-200 hover:bg-primary-50 dark:hover:bg-primary-950/50
-           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500
-           focus-visible:ring-offset-2;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-primary-200 bg-white/80
+           px-4 py-2.5 font-semibold text-primary-700
+           shadow-[inset_0_1px_0_#fff,0_1px_2px_rgba(16,24,40,0.05)]
+           transition-[background-color,border-color,color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]
+           hover:border-primary-300 hover:bg-primary-50 active:scale-[0.98]
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2
+           dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-primary-200
+           dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]
+           dark:hover:border-white/25 dark:hover:bg-white/[0.1] dark:focus-visible:ring-offset-[#0f0a1e]
+           disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
 
+  /* WhatsApp contact. A deeper green than the brand's #25D366, which is too
+     light for white text (2:1); this one passes AA (5:1). */
+  .btn-whatsapp {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-green-700 px-4 py-2.5
+           font-semibold text-white
+           shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_2px_rgba(5,46,22,0.3),0_10px_24px_-12px_rgba(21,128,61,0.7)]
+           transition-[background-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]
+           hover:bg-green-800 active:scale-[0.98]
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-2
+           dark:focus-visible:ring-offset-[#0f0a1e];
+  }
+
+  /* ── Fields ────────────────────────────────────────────────────────── */
+
+  /* A solid field (glass would hurt legibility while typing), slightly
+     recessed, with a wide soft focus ring. */
   .input-field {
-    @apply w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900
-           px-3.5 py-2.5 text-sm placeholder-gray-400
-           focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20
-           focus:outline-none transition-colors duration-200;
+    @apply w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900
+           shadow-[inset_0_1px_2px_rgba(16,24,40,0.05)] placeholder:text-gray-400
+           transition-[border-color,box-shadow] duration-200
+           focus:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-500/15
+           dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:placeholder:text-gray-500
+           dark:focus:border-primary-400 dark:focus:ring-primary-400/20;
   }
 
+  /* ── Surfaces ──────────────────────────────────────────────────────── */
+
+  /* The glass edge shared by every card: a bright inner top edge, a
+     violet-grey outline so the card always reads on a light page, and a
+     soft two-step shadow that lifts it off the background. */
+  .card,
+  .glass-card {
+    @apply border border-white/[0.85]
+           shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_0_0_1px_rgba(46,16,101,0.11),0_1px_2px_rgba(16,24,40,0.06),0_14px_34px_-16px_rgba(76,29,149,0.34)]
+           dark:border-white/[0.08]
+           dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_18px_40px_-24px_rgba(0,0,0,0.9)];
+  }
+
+  /* Content cards (forms, tables, product cards). Frosted but nearly
+     opaque, and the sheen stops after the first 12rem so tall cards keep
+     an even tone. No backdrop blur: the background behind them is already
+     soft, and grids of blurred cards cost a lot to scroll. */
   .card {
-    @apply bg-white dark:bg-gray-900 rounded-card border border-gray-200 dark:border-gray-800
-           shadow-card;
+    @apply rounded-2xl;
+    background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.96), rgb(255 255 255 / 0.82) 12rem);
+  }
+
+  .dark .card {
+    background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.065), rgb(255 255 255 / 0.03) 12rem);
+  }
+
+  /* Cards that are links: they rise 2px and pick up a violet outline. */
+  .card-interactive {
+    @apply transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]
+           hover:-translate-y-0.5 hover:border-primary-200
+           hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_0_0_1px_rgba(124,58,237,0.14),0_24px_44px_-22px_rgba(76,29,149,0.45)]
+           dark:hover:border-primary-400/30
+           dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_0_0_1px_rgba(167,139,250,0.12),0_24px_48px_-24px_rgba(0,0,0,0.95)];
+  }
+
+  /* Floating panels: menus, dropdowns, toasts. Real frosted glass, since
+     they sit over busy content and are few and small. */
+  .glass-panel {
+    @apply border border-white/80 bg-white/[0.86]
+           shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_0_0_1px_rgba(46,16,101,0.08),0_24px_48px_-20px_rgba(46,16,101,0.35)]
+           backdrop-blur-xl backdrop-saturate-150
+           dark:border-white/[0.1] dark:bg-[#140d26]/[0.88]
+           dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_24px_48px_-20px_rgba(0,0,0,0.8)];
   }
 
   .section-title {
-    @apply text-2xl md:text-3xl font-bold text-gray-900 dark:text-white font-display;
+    @apply font-display text-2xl font-bold tracking-[-0.02em] text-gray-900 text-balance dark:text-white md:text-3xl;
+  }
+
+  /* Small uppercase label above a heading. */
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.14em] text-primary-600 dark:text-primary-400;
+  }
+
+  /* Tables of the seller and admin spaces, inside a .card. The cells are
+     wrapped in :where() so a utility on one cell (text-right, hidden…)
+     still wins over these defaults. */
+  .data-table {
+    @apply w-full text-sm;
+  }
+  .data-table :where(thead tr) {
+    @apply border-b border-gray-900/[0.06] bg-gray-900/[0.025] dark:border-white/[0.08] dark:bg-white/[0.03];
+  }
+  .data-table :where(th) {
+    @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.06em] text-gray-500 dark:text-gray-400;
+  }
+  .data-table :where(tbody tr) {
+    @apply border-b border-gray-900/[0.05] transition-colors last:border-0 dark:border-white/[0.06];
+  }
+  .data-table :where(td) {
+    @apply px-4 py-3;
+  }
+
+  /* Soft violet light behind every page but the homepage (which has its
+     own), fixed to the viewport so cards slide over it as you scroll. */
+  .site-aurora {
+    background-image:
+      radial-gradient(46rem 30rem at 0% 0%, rgb(139 92 246 / 0.15), transparent 70%),
+      radial-gradient(40rem 28rem at 100% 10%, rgb(217 70 239 / 0.09), transparent 70%),
+      radial-gradient(50rem 32rem at 94% 100%, rgb(139 92 246 / 0.13), transparent 70%),
+      radial-gradient(42rem 30rem at 4% 96%, rgb(99 102 241 / 0.1), transparent 70%);
+  }
+
+  .dark .site-aurora {
+    background-image:
+      radial-gradient(46rem 30rem at 0% 0%, rgb(124 58 237 / 0.16), transparent 70%),
+      radial-gradient(40rem 28rem at 100% 10%, rgb(192 38 211 / 0.08), transparent 70%),
+      radial-gradient(50rem 32rem at 94% 100%, rgb(124 58 237 / 0.12), transparent 70%),
+      radial-gradient(42rem 30rem at 4% 96%, rgb(79 70 229 / 0.1), transparent 70%);
+  }
+
+  /* ── Night bands (page heroes, sign-in, footer, dashboard sidebars) ──── */
+
+  /* Violet light rising from the horizon line at the bottom of a band. */
+  .night-lights {
+    background-image:
+      radial-gradient(55% 80% at 50% 115%, rgb(124 58 237 / 0.4), transparent 70%),
+      radial-gradient(32% 60% at 8% 110%, rgb(192 38 211 / 0.16), transparent 70%),
+      radial-gradient(30% 55% at 96% -10%, rgb(99 102 241 / 0.18), transparent 70%);
+  }
+
+  /* The dashboards' sidebar: a night band standing up, lit from its top
+     corner. */
+  .night-sidebar {
+    background-color: #02000f;
+    background-image:
+      radial-gradient(120% 45% at 0% 0%, rgb(124 58 237 / 0.26), transparent 70%),
+      radial-gradient(110% 40% at 100% 100%, rgb(192 38 211 / 0.12), transparent 70%);
+  }
+
+  /* A faint grid floor fading out above the horizon, like the key art's. */
+  .night-grid {
+    background-image:
+      linear-gradient(rgb(167 139 250 / 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(167 139 250 / 0.08) 1px, transparent 1px);
+    background-size: 44px 44px;
+    background-position: center bottom;
+    -webkit-mask-image: radial-gradient(70% 100% at 50% 100%, #000, transparent 75%);
+    mask-image: radial-gradient(70% 100% at 50% 100%, #000, transparent 75%);
+  }
+
+  /* ── Homepage ──────────────────────────────────────────────────────── */
+
+  /* The hero key art is sized from the viewport height so the headline and
+     the search field stay in the first screen. Its edges are masked so it
+     melts into the night background instead of sitting in a visible box,
+     and the faded bottom of its floor (below the horizon line at ~91%)
+     slides under the headline. */
+  .home-hero-art {
+    --art-vh: 100vh;
+    --art-ratio: 2.5006; /* 1983 / 793 */
+    --art-reserve: 26rem; /* header + headline + search, below the art */
+    --art-w: min(100%, 1983px, max(30rem, calc((var(--art-vh) - var(--art-reserve)) * var(--art-ratio))));
+    --art-fade-x: 9%;
+    display: block;
+    width: var(--art-w);
+    aspect-ratio: 1983 / 793;
+    margin-inline: auto;
+    margin-bottom: calc(var(--art-w) / var(--art-ratio) * -0.07);
+    -webkit-mask-image:
+      linear-gradient(to right, transparent, #000 var(--art-fade-x), #000 calc(100% - var(--art-fade-x)), transparent),
+      linear-gradient(to bottom, #000 80%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent, #000 var(--art-fade-x), #000 calc(100% - var(--art-fade-x)), transparent),
+      linear-gradient(to bottom, #000 80%, transparent);
+    mask-composite: intersect;
+  }
+
+  @supports (height: 100svh) {
+    .home-hero-art {
+      --art-vh: 100svh;
+    }
+  }
+
+  /* Phones get the portrait crop of the art (see the <picture> source). */
+  @media (max-width: 639px) {
+    .home-hero-art {
+      --art-ratio: 0.8071; /* 640 / 793 */
+      --art-reserve: 22rem;
+      --art-w: min(100%, 26rem, max(15rem, calc((var(--art-vh) - var(--art-reserve)) * var(--art-ratio))));
+      --art-fade-x: 14%;
+      aspect-ratio: 640 / 793;
+    }
+  }
+
+  /* A thin neon line echoing the horizon on the art's floor. It marks where
+     the dark bands of the page meet the rest of it. */
+  .home-horizon {
+    @apply pointer-events-none absolute inset-x-0 h-px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(167 139 250 / 0.5) 25%,
+      rgb(221 214 254 / 0.9) 50%,
+      rgb(167 139 250 / 0.5) 75%,
+      transparent
+    );
+  }
+
+  .home-horizon::after {
+    content: '';
+    position: absolute;
+    inset: -14px 25%;
+    background: radial-gradient(50% 50% at 50% 50%, rgb(139 92 246 / 0.35), transparent);
+  }
+
+  /* ── Glass ─────────────────────────────────────────────────────────── */
+
+  /* Frosted glass on the night bands (hero search and stats, sellers).
+     Only a few large surfaces use it, so the blur runs everywhere. */
+  .glass-night {
+    @apply border border-white/[0.1] bg-gradient-to-b from-white/[0.08] to-white/[0.02]
+           shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_30px_60px_-30px_rgba(0,0,0,0.85)]
+           backdrop-blur-xl backdrop-saturate-150;
+  }
+
+  /* The homepage's showcase cards: more see-through than .card, so the
+     aurora behind them shows (their edge and shadow are shared above). */
+  .glass-card {
+    @apply bg-gradient-to-b from-white/[0.92] to-white/[0.66] dark:from-white/[0.07] dark:to-white/[0.02];
+  }
+
+  /* The blur itself only where it is cheap to run. The aurora behind the
+     cards is already soft, so phones lose nothing by skipping it. */
+  @media (hover: hover) and (pointer: fine) {
+    .glass-card {
+      @apply backdrop-blur-xl backdrop-saturate-150;
+    }
+  }
+
+  /* Soft colour behind the light sections, for the glass to pick up. */
+  .home-aurora {
+    background-image:
+      /* behind the catalogue heading, the tile grid, and the step cards */
+      radial-gradient(42rem 28rem at 5% 4%, rgb(139 92 246 / 0.2), transparent 70%),
+      radial-gradient(44rem 22rem at 55% 30%, rgb(167 139 250 / 0.18), transparent 70%),
+      radial-gradient(36rem 28rem at 98% 20%, rgb(217 70 239 / 0.14), transparent 70%),
+      radial-gradient(44rem 30rem at 6% 68%, rgb(99 102 241 / 0.15), transparent 70%),
+      radial-gradient(44rem 22rem at 58% 84%, rgb(139 92 246 / 0.15), transparent 70%),
+      radial-gradient(38rem 28rem at 96% 98%, rgb(192 132 252 / 0.16), transparent 70%);
+  }
+
+  .dark .home-aurora {
+    background-image:
+      radial-gradient(42rem 28rem at 5% 4%, rgb(124 58 237 / 0.18), transparent 70%),
+      radial-gradient(44rem 22rem at 55% 30%, rgb(139 92 246 / 0.12), transparent 70%),
+      radial-gradient(36rem 28rem at 98% 20%, rgb(192 38 211 / 0.1), transparent 70%),
+      radial-gradient(44rem 30rem at 6% 68%, rgb(79 70 229 / 0.12), transparent 70%),
+      radial-gradient(44rem 22rem at 58% 84%, rgb(124 58 237 / 0.12), transparent 70%),
+      radial-gradient(38rem 28rem at 96% 98%, rgb(147 51 234 / 0.12), transparent 70%);
+  }
+
+  /* Violet and magenta light low in the hero, under its glass stats panel. */
+  .home-hero-lights {
+    background-image:
+      radial-gradient(30% 34% at 14% 100%, rgb(124 58 237 / 0.34), transparent 70%),
+      radial-gradient(28% 30% at 86% 100%, rgb(192 38 211 / 0.2), transparent 70%);
+  }
+
+  /* Glass off for people who ask the system for less transparency. */
+  @media (prefers-reduced-transparency: reduce) {
+    .glass-night,
+    .glass-card,
+    .glass-panel {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .glass-night {
+      background-image: none;
+      background-color: #0d0a1f;
+    }
+    .glass-card,
+    .glass-panel,
+    .card {
+      background-image: none;
+      background-color: #fff;
+    }
+    .dark .glass-card,
+    .dark .glass-panel,
+    .dark .card {
+      background-color: #17112b;
+    }
+  }
+
+  /* The key art's emblem beside the sign-in forms, melting into the night
+     on every side like the homepage hero's. */
+  .auth-art {
+    -webkit-mask-image:
+      linear-gradient(to right, transparent, #000 16%, #000 84%, transparent),
+      linear-gradient(to bottom, transparent, #000 8%, #000 62%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent, #000 16%, #000 84%, transparent),
+      linear-gradient(to bottom, transparent, #000 8%, #000 62%, transparent);
+    mask-composite: intersect;
+  }
+
+  /* One-shot staggered entrance for the hero copy (compositor-only). */
+  .home-rise {
+    animation: home-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-rise {
+      animation: none;
+    }
   }
 }
 
@@ -168,12 +490,36 @@
   }
 }
 
+/* The dialog is centred with translate(-50%, -50%), so its entrance keeps
+   that translate and ends exactly on it. */
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes home-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

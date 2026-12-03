@@ -21,7 +21,7 @@ export function Drawer({ open, onOpenChange, title, children, className }: Drawe
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-[80] bg-black/50 backdrop-blur-sm animate-[fade-in_150ms_ease-out]" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[80] bg-[#02000f]/55 backdrop-blur-sm animate-[fade-in_150ms_ease-out]" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
           className={cn(
@@ -32,7 +32,7 @@ export function Drawer({ open, onOpenChange, title, children, className }: Drawe
         >
           <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
           <DialogPrimitive.Close
-            className="absolute right-3 top-3 p-2 rounded-lg text-gray-400 hover:bg-gray-500/15 hover:text-current"
+            className="absolute right-3 top-3 z-10 p-2 rounded-xl text-current opacity-60 transition-[opacity,background-color] hover:bg-gray-500/15 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
             aria-label="Fermer le menu"
           >
             <X size={20} />

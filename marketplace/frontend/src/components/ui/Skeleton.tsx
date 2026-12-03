@@ -5,5 +5,5 @@ interface SkeletonProps {
 }
 
 export function Skeleton({ className }: SkeletonProps) {
-  return <div className={cn('animate-pulse bg-gray-200 dark:bg-gray-700 rounded', className)} />
+  return <div className={cn('animate-pulse bg-gray-900/[0.07] dark:bg-white/[0.07] rounded', className)} />
 }

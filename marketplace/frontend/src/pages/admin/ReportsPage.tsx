@@ -1,23 +1,21 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import {
-  RefreshCw,
-  Loader2,
-  AlertCircle,
-  CheckCircle,
-  XCircle,
-  AlertTriangle,
-  RotateCcw,
-} from 'lucide-react'
+import { RefreshCw, Loader2, CloudOff, CheckCircle, XCircle, AlertTriangle, RotateCcw } from 'lucide-react'
 import { adminService } from '@/services/adminService'
 import type { ProductReport } from '@/types/admin'
 import { REPORT_REASON_LABELS } from '@/types/admin'
+import { DashboardHeader } from '@/components/dashboard/DashboardHeader'
+import { ActionButton } from '@/components/dashboard/ActionButton'
+import { FilterTabs } from '@/components/ui/FilterTabs'
+import { Badge, type BadgeProps } from '@/components/ui/Badge'
+import { LoadingState } from '@/components/ui/LoadingState'
+import { EmptyState } from '@/components/ui/EmptyState'
 
-const STATUS_STYLES: Record<string, string> = {
-  OPEN: 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300',
-  REVIEWED: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300',
-  DISMISSED: 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300',
+const STATUS_VARIANTS: Record<string, BadgeProps['variant']> = {
+  OPEN: 'warning',
+  REVIEWED: 'success',
+  DISMISSED: 'neutral',
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -26,6 +24,13 @@ const STATUS_LABELS: Record<string, string> = {
   DISMISSED: 'Rejeté',
 }
 
+const STATUS_TABS = [
+  { label: 'Tous', value: '' },
+  { label: STATUS_LABELS.OPEN, value: 'OPEN' },
+  { label: STATUS_LABELS.REVIEWED, value: 'REVIEWED' },
+  { label: STATUS_LABELS.DISMISSED, value: 'DISMISSED' },
+]
+
 const REASON_TABS = [
   { label: 'Tous', value: '' },
   { label: 'Fraude', value: 'FRAUD' },
@@ -33,6 +38,9 @@ const REASON_TABS = [
   { label: 'Spam', value: 'SPAM' },
   { label: 'Inapproprié', value: 'INAPPROPRIATE' },
 ]
+
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 
 export default function ReportsPage() {
   const queryClient = useQueryClient()
@@ -67,148 +75,78 @@ export default function ReportsPage() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display">
-            Signalements
-            {openCount > 0 && (
-              <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300">
-                {openCount} ouvert{openCount !== 1 ? 's' : ''}
-              </span>
-            )}
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Traitez les signalements envoyés par les visiteurs.
-          </p>
-        </div>
-        <button onClick={() => refetch()} className="btn-secondary">
-          <RefreshCw size={14} />
-          Actualiser
-        </button>
+      <DashboardHeader
+        title="Signalements"
+        badge={
+          openCount > 0 && (
+            <Badge variant="warning" className="font-sans font-semibold tracking-normal">
+              {openCount} ouvert{openCount !== 1 ? 's' : ''}
+            </Badge>
+          )
+        }
+        description="Traitez les signalements envoyés par les visiteurs."
+        actions={
+          <button type="button" onClick={() => refetch()} className="btn-secondary py-2 text-sm">
+            <RefreshCw size={14} aria-hidden="true" />
+            Actualiser
+          </button>
+        }
+      />
+
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <FilterTabs label="Filtrer par statut" options={STATUS_TABS} value={statusFilter} onChange={setStatusFilter} />
+        <FilterTabs label="Filtrer par motif" options={REASON_TABS} value={reasonFilter} onChange={setReasonFilter} />
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-4">
-        <div className="flex gap-2 flex-wrap">
-          {['', 'OPEN', 'REVIEWED', 'DISMISSED'].map((s) => (
-            <button
-              key={s || 'all'}
-              onClick={() => setStatusFilter(s)}
-              className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
-                statusFilter === s
-                  ? 'bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300'
-                  : 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
-              }`}
-            >
-              {s ? STATUS_LABELS[s] : 'Tous'}
-            </button>
-          ))}
-        </div>
-        <div className="flex gap-2 flex-wrap sm:ml-auto">
-          {REASON_TABS.map((r) => (
-            <button
-              key={r.value || 'all'}
-              onClick={() => setReasonFilter(r.value)}
-              className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
-                reasonFilter === r.value
-                  ? 'bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
-                  : 'text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800'
-              }`}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Content */}
       {isLoading ? (
-        <div className="flex items-center gap-2 py-20 text-gray-400">
-          <Loader2 size={18} className="animate-spin" /> Chargement…
-        </div>
+        <LoadingState />
       ) : isError ? (
-        <div className="flex items-center gap-2 py-20 text-red-500">
-          <AlertCircle size={18} /> Erreur de chargement.
-        </div>
+        <EmptyState icon={CloudOff} tone="warning" title="Erreur de chargement." description="Vérifiez votre connexion puis réessayez." />
       ) : reports.length === 0 ? (
-        <div className="card p-12 text-center text-gray-400">
-          <CheckCircle size={32} className="mx-auto mb-2 text-green-400" />
-          Aucun signalement à traiter.
-        </div>
+        <EmptyState icon={CheckCircle} title="Aucun signalement à traiter." />
       ) : (
-        <div className="space-y-3">
+        <ul role="list" className="space-y-3">
           {reports.map((r) => (
-            <div key={r.id} className="card p-4">
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <li key={r.id} className="card p-4 sm:p-5">
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_STYLES[r.status]}`}>
-                      {STATUS_LABELS[r.status] ?? r.status}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400">
-                      <AlertTriangle size={11} />
+                  <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                    <Badge variant={STATUS_VARIANTS[r.status] ?? 'neutral'}>{STATUS_LABELS[r.status] ?? r.status}</Badge>
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-red-700 dark:text-red-300">
+                      <AlertTriangle size={12} aria-hidden="true" />
                       {REPORT_REASON_LABELS[r.reason] ?? r.reason}
                     </span>
-                    <span className="text-xs text-gray-400">
-                      {new Date(r.created_at).toLocaleDateString('fr-FR', {
-                        day: '2-digit',
-                        month: 'short',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </span>
+                    <span className="text-xs tabular-nums text-gray-500 dark:text-gray-400">{formatDate(r.created_at)}</span>
                   </div>
                   <Link
                     to={`/products/${r.product_category_slug ?? 'cat'}/${r.product_slug}`}
-                    className="font-medium text-gray-900 dark:text-white hover:text-primary-600"
+                    className="font-display font-semibold text-gray-900 hover:text-primary-700 dark:text-white dark:hover:text-primary-300"
                   >
                     {r.product_title}
                   </Link>
                   {r.description && (
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{r.description}</p>
+                    <p className="mt-1 text-pretty text-sm text-gray-600 dark:text-gray-400">{r.description}</p>
                   )}
                   {r.reporter_email && (
-                    <p className="text-xs text-gray-400 mt-1">Signalé par : {r.reporter_email}</p>
+                    <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">Signalé par : {r.reporter_email}</p>
                   )}
                 </div>
-                <div className="flex flex-wrap items-center gap-1 flex-shrink-0">
+                <div className="flex flex-shrink-0 flex-wrap items-center gap-1">
                   {actionLoading === r.id ? (
-                    <Loader2 size={14} className="animate-spin text-gray-400" />
-                  ) : (
+                    <Loader2 size={14} aria-label="Mise à jour…" className="animate-spin text-gray-500 dark:text-gray-400" />
+                  ) : r.status === 'OPEN' ? (
                     <>
-                      {r.status === 'OPEN' && (
-                        <>
-                          <button
-                            onClick={() => updateMutation.mutate({ id: r.id, status: 'REVIEWED' })}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-green-600 hover:bg-green-50 dark:hover:bg-green-900/30"
-                          >
-                            <CheckCircle size={12} /> Traiter
-                          </button>
-                          <button
-                            onClick={() => updateMutation.mutate({ id: r.id, status: 'DISMISSED' })}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
-                          >
-                            <XCircle size={12} /> Ignorer
-                          </button>
-                        </>
-                      )}
-                      {r.status !== 'OPEN' && (
-                        <button
-                          onClick={() => updateMutation.mutate({ id: r.id, status: 'OPEN' })}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30"
-                        >
-                          <RotateCcw size={12} /> Rouvrir
-                        </button>
-                      )}
+                      <ActionButton label="Traiter" icon={CheckCircle} tone="success" onClick={() => updateMutation.mutate({ id: r.id, status: 'REVIEWED' })} />
+                      <ActionButton label="Ignorer" icon={XCircle} tone="neutral" onClick={() => updateMutation.mutate({ id: r.id, status: 'DISMISSED' })} />
                     </>
+                  ) : (
+                    <ActionButton label="Rouvrir" icon={RotateCcw} tone="info" onClick={() => updateMutation.mutate({ id: r.id, status: 'OPEN' })} />
                   )}
                 </div>
               </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   )

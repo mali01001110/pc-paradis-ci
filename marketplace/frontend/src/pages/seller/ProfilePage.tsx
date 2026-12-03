@@ -4,6 +4,9 @@ import { Check, Save, Upload } from 'lucide-react'
 import { authService, getErrorMessage } from '@/services/api'
 import { Avatar } from '@/components/ui/Avatar'
 import { useToast } from '@/components/ui/Toast'
+import { DashboardHeader } from '@/components/dashboard/DashboardHeader'
+import { LoadingState } from '@/components/ui/LoadingState'
+import { FormAlert } from '@/components/ui/FormAlert'
 
 const CITIES = ['Abidjan', 'Bouaké', 'Yamoussoukro', 'San-Pédro', 'Korhogo', 'Daloa', 'Bingerville', 'Autre']
 const COMMUNES = ['Cocody', 'Yopougon', 'Marcory', 'Treichville', 'Plateau', 'Port-Bouët', 'Abobo', 'Adjamé', 'Koumassi', 'Bingerville']
@@ -97,33 +100,36 @@ export default function ProfilePage() {
   }
 
   if (isLoading || !form) {
-    return <div className="p-8 text-gray-400">Chargement…</div>
+    return (
+      <div className="p-4 sm:p-6 lg:p-8 max-w-3xl">
+        <DashboardHeader title="Mon profil" />
+        <LoadingState />
+      </div>
+    )
   }
 
   const set = (patch: Partial<ProfileForm>) => setForm({ ...form, ...patch })
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-3xl">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display">Mon profil</h1>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-          Ces informations sont visibles par les acheteurs sur vos annonces et votre boutique.
-        </p>
-      </div>
+      <DashboardHeader
+        title="Mon profil"
+        description="Ces informations sont visibles par les acheteurs sur vos annonces et votre boutique."
+      />
 
       {error && (
-        <div className="mb-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 p-3 text-sm text-red-700 dark:text-red-400">
+        <FormAlert tone="error" className="mb-4">
           {error}
-        </div>
+        </FormAlert>
       )}
 
       {/* Logo & photo (spec §9) */}
       <div className="card p-4 sm:p-6 mb-6">
-        <h2 className="font-semibold text-gray-900 dark:text-white mb-4">Logo &amp; photo</h2>
+        <h2 className="font-display font-semibold text-gray-900 dark:text-white mb-4">Logo &amp; photo</h2>
         <div className="flex flex-col sm:flex-row gap-6">
           <div className="flex items-center gap-4 flex-1">
             {seller?.profile?.logo ? (
-              <img src={seller.profile.logo} alt="Logo" className="w-16 h-16 rounded-xl object-cover border border-gray-200 dark:border-gray-700" />
+              <img src={seller.profile.logo} alt="Logo" className="w-16 h-16 rounded-xl object-cover border border-gray-900/10 dark:border-white/10" />
             ) : (
               <Avatar name={form.business_name} size="lg" />
             )}
@@ -138,12 +144,12 @@ export default function ProfilePage() {
                 className="sr-only"
                 onChange={(e) => handleImageChange('logo', e.target.files?.[0])}
               />
-              <p className="text-xs text-gray-400 mt-1.5">PNG, JPG ou WebP — max 2 Mo</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1.5">PNG, JPG ou WebP — max 2 Mo</p>
             </div>
           </div>
           <div className="flex items-center gap-4 flex-1">
             {seller?.profile?.photo ? (
-              <img src={seller.profile.photo} alt="Photo" className="w-16 h-16 rounded-full object-cover border border-gray-200 dark:border-gray-700" />
+              <img src={seller.profile.photo} alt="Photo" className="w-16 h-16 rounded-full object-cover border border-gray-900/10 dark:border-white/10" />
             ) : (
               <Avatar name={seller?.first_name ?? '?'} size="lg" />
             )}
@@ -158,7 +164,7 @@ export default function ProfilePage() {
                 className="sr-only"
                 onChange={(e) => handleImageChange('photo', e.target.files?.[0])}
               />
-              <p className="text-xs text-gray-400 mt-1.5">Visible sur vos annonces</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1.5">Visible sur vos annonces</p>
             </div>
           </div>
         </div>
@@ -166,7 +172,7 @@ export default function ProfilePage() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="card p-4 sm:p-6 space-y-5">
-          <h2 className="font-semibold text-gray-900 dark:text-white">Identité</h2>
+          <h2 className="font-display font-semibold text-gray-900 dark:text-white">Identité</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Prénom</label>
@@ -184,7 +190,7 @@ export default function ProfilePage() {
         </div>
 
         <div className="card p-4 sm:p-6 space-y-5">
-          <h2 className="font-semibold text-gray-900 dark:text-white">Contact</h2>
+          <h2 className="font-display font-semibold text-gray-900 dark:text-white">Contact</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Téléphone</label>
@@ -198,7 +204,7 @@ export default function ProfilePage() {
         </div>
 
         <div className="card p-4 sm:p-6 space-y-5">
-          <h2 className="font-semibold text-gray-900 dark:text-white">Localisation</h2>
+          <h2 className="font-display font-semibold text-gray-900 dark:text-white">Localisation</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Ville</label>
@@ -221,7 +227,7 @@ export default function ProfilePage() {
         </div>
 
         <div className="card p-4 sm:p-6 space-y-5">
-          <h2 className="font-semibold text-gray-900 dark:text-white">Description</h2>
+          <h2 className="font-display font-semibold text-gray-900 dark:text-white">Description</h2>
           <textarea
             value={form.description}
             onChange={(e) => set({ description: e.target.value })}

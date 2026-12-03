@@ -30,12 +30,12 @@ export default function CategoryMegaMenu({ isMobile = false }: CategoryMegaMenuP
     return (
       <div>
         {headerMenu.map((btn, idx) => (
-          <div key={btn.slug} className="border-b border-gray-100 dark:border-gray-800 last:border-b-0">
+          <div key={btn.slug} className="border-b border-gray-900/[0.06] dark:border-white/[0.08] last:border-b-0">
             <button
               type="button"
               onClick={() => setMobileExpanded(mobileExpanded === idx ? null : idx)}
               aria-expanded={mobileExpanded === idx}
-              className="w-full flex items-center justify-between px-2 py-3 text-sm font-semibold text-gray-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+              className="w-full flex items-center justify-between rounded-lg px-2 py-3 text-sm font-semibold text-gray-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-300 transition-colors"
             >
               {t(btn.labelKey)}
               {mobileExpanded === idx ? (
@@ -51,7 +51,7 @@ export default function CategoryMegaMenu({ isMobile = false }: CategoryMegaMenuP
                     key={item.slug}
                     to={`/products?cat=${item.slug}`}
                     onClick={() => setMobileExpanded(null)}
-                    className="block py-2.5 px-3 text-sm text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                    className="block py-2.5 px-3 text-sm text-gray-600 dark:text-gray-300 hover:text-primary-700 dark:hover:text-white rounded-xl hover:bg-primary-500/[0.08] dark:hover:bg-white/[0.07] transition-colors"
                   >
                     {t(item.labelKey)}
                   </Link>
@@ -81,10 +81,10 @@ export default function CategoryMegaMenu({ isMobile = false }: CategoryMegaMenuP
               className={cn(
                 // px-1.5 below xl: four families must fit beside the guest
                 // buttons at 1024px without overlapping them.
-                'flex items-center gap-1 px-1.5 xl:px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors',
+                'flex items-center gap-1 px-1.5 xl:px-3 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
                 openIndex === idx
-                  ? 'text-primary-600 bg-primary-50 dark:bg-primary-950/50 dark:text-primary-400'
-                  : 'text-gray-600 dark:text-gray-300 hover:text-primary-600 hover:bg-gray-50 dark:hover:bg-gray-800 dark:hover:text-primary-400'
+                  ? 'text-primary-700 bg-primary-500/10 dark:bg-white/[0.08] dark:text-white'
+                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 hover:bg-gray-900/[0.05] dark:hover:bg-white/[0.08] dark:hover:text-white'
               )}
             >
               {t(btn.labelKey)}
@@ -96,16 +96,16 @@ export default function CategoryMegaMenu({ isMobile = false }: CategoryMegaMenuP
 
             {openIndex === idx && (
               <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2 z-50">
-                <div className="bg-white dark:bg-[#1a1030] border border-gray-100 dark:border-gray-800 rounded-xl shadow-xl shadow-black/10 dark:shadow-black/40 w-[640px] max-w-[calc(100vw-2rem)] p-5">
-                  <div className="grid grid-cols-3 gap-4">
+                <div className="glass-panel w-[640px] max-w-[calc(100vw-2rem)] rounded-2xl p-3">
+                  <div className="grid grid-cols-3 gap-1">
                     {btn.items.map((item) => (
                       <Link
                         key={item.slug}
                         to={`/products?cat=${item.slug}`}
                         onClick={() => setOpenIndex(null)}
-                        className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-gray-700 dark:text-gray-200 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50/50 dark:hover:bg-primary-950/30 transition-colors group"
+                        className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-gray-700 dark:text-gray-200 hover:text-primary-700 dark:hover:text-white hover:bg-primary-500/[0.08] dark:hover:bg-white/[0.07] transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                       >
-                        <div className="w-1.5 h-1.5 rounded-full bg-primary-200 dark:bg-primary-800 group-hover:bg-primary-500 transition-colors flex-shrink-0" />
+                        <div className="w-1.5 h-1.5 rounded-full bg-primary-300 dark:bg-primary-700 group-hover:bg-primary-500 dark:group-hover:bg-primary-300 transition-colors flex-shrink-0" />
                         {t(item.labelKey)}
                       </Link>
                     ))}

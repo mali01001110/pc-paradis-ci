@@ -50,7 +50,7 @@ export function ReportProductDialog({ productSlug }: ReportProductDialogProps) {
       <DialogTrigger asChild>
         <button
           type="button"
-          className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-red-500 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400 hover:text-red-500 transition-colors"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3.5 h-3.5">
             <path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" strokeLinecap="round" strokeLinejoin="round" />
@@ -75,7 +75,7 @@ export function ReportProductDialog({ productSlug }: ReportProductDialogProps) {
               id="report-reason"
               value={reason}
               onChange={(e) => setReason(e.target.value as ReportReason)}
-              className="w-full px-3 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="input-field"
             >
               {REASONS.map((r) => (
                 <option key={r} value={r}>
@@ -87,7 +87,7 @@ export function ReportProductDialog({ productSlug }: ReportProductDialogProps) {
 
           <div>
             <label htmlFor="report-description" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-              Détails <span className="text-gray-400">(facultatif)</span>
+              Détails <span className="text-gray-500 dark:text-gray-400">(facultatif)</span>
             </label>
             <textarea
               id="report-description"
@@ -96,13 +96,13 @@ export function ReportProductDialog({ productSlug }: ReportProductDialogProps) {
               rows={3}
               maxLength={2000}
               placeholder="Précisez la nature du problème…"
-              className="w-full px-3 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+              className="input-field resize-none"
             />
           </div>
 
           <div>
             <label htmlFor="report-email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-              Email <span className="text-gray-400">(facultatif)</span>
+              Email <span className="text-gray-500 dark:text-gray-400">(facultatif)</span>
             </label>
             <input
               id="report-email"
@@ -110,7 +110,7 @@ export function ReportProductDialog({ productSlug }: ReportProductDialogProps) {
               value={reporterEmail}
               onChange={(e) => setReporterEmail(e.target.value)}
               placeholder="vous@exemple.com"
-              className="w-full px-3 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="input-field"
             />
           </div>
 

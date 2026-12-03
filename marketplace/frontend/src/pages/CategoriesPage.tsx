@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import { CloudOff, FolderOpen } from 'lucide-react'
 import { categoryService } from '@/services/productService'
 import { getErrorMessage } from '@/services/api'
 import { CategoryShowcase, CategoryShowcaseSkeleton } from '@/components/CategoryShowcase'
 import type { FlatCategory } from '@/components/CategoryShowcase'
 import type { Category } from '@/types/product'
+import { PageHero } from '@/components/ui/PageHero'
+import { EmptyState } from '@/components/ui/EmptyState'
 
 const FAMILY_ORDER = ['Composants Internes', 'Composants Externes', 'Accessoires', 'PC Complets']
 
@@ -62,53 +65,77 @@ export default function CategoriesPage() {
   const retry = useCallback(() => refetch(), [refetch])
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
-      <header className="mb-12">
-        <h1 className="section-title mb-2">Toutes les catégories</h1>
-        <p className="text-gray-500 dark:text-gray-400">
-          Parcourez les quatre familles : composants internes, composants externes, accessoires et PC complets.
-        </p>
-      </header>
+    <>
+      <PageHero
+        eyebrow="Catalogue"
+        title="Toutes les catégories"
+        description="Parcourez les quatre familles : composants internes, composants externes, accessoires et PC complets."
+      >
+        {/* Jump links to each family below. */}
+        {families.length > 0 && (
+          <nav aria-label="Familles de produits" className="mt-7 sm:mt-8">
+            <ul role="list" className="flex flex-wrap gap-2">
+              {families.map((family) => (
+                <li key={family.slug}>
+                  <a
+                    href={`#family-${family.slug}`}
+                    className="inline-flex h-9 items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3.5 text-[13px] font-medium text-white/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors duration-150 hover:border-white/25 hover:bg-white/[0.12] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-300"
+                  >
+                    {family.name}
+                    <span className="tabular-nums text-white/45">{family.children.length}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </PageHero>
 
-      {isError ? (
-        <div className="card p-12 text-center">
-          <p className="text-red-500 mb-4">{getErrorMessage(error)}</p>
-          <button onClick={retry} className="btn-secondary text-sm">
-            Réessayer
-          </button>
-        </div>
-      ) : isLoading ? (
-        <div className="space-y-12">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <CategoryShowcaseSkeleton key={i} count={6} />
-          ))}
-        </div>
-      ) : families.length === 0 ? (
-        <div className="card p-12 text-center">
-          <p className="text-gray-500 mb-4">Aucune catégorie disponible.</p>
-        </div>
-      ) : (
-        <div className="space-y-16">
-          {families.map((family) => (
-            <section key={family.slug} aria-labelledby={`family-${family.slug}`}>
-              <div id={`family-${family.slug}`} className="mb-6">
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white font-display mb-1">
-                  {family.name}
-                </h2>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  {family.children.length > 0
-                    ? `${family.children.length} sous-catégories`
-                    : 'Aucune sous-catégorie'}
-                </p>
-              </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        {isError ? (
+          <EmptyState
+            icon={CloudOff}
+            tone="warning"
+            title="Les catégories n’ont pas pu être chargées"
+            description={getErrorMessage(error)}
+            action={
+              <button onClick={retry} className="btn-secondary text-sm">
+                Réessayer
+              </button>
+            }
+          />
+        ) : isLoading ? (
+          <div className="space-y-14">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <CategoryShowcaseSkeleton key={i} count={5} variant="tile" />
+            ))}
+          </div>
+        ) : families.length === 0 ? (
+          <EmptyState icon={FolderOpen} title="Aucune catégorie disponible." />
+        ) : (
+          <div className="space-y-14 sm:space-y-20">
+            {families.map((family) => (
+              <section key={family.slug} aria-labelledby={`family-${family.slug}`}>
+                {/* The jump links land here, clear of the sticky header. */}
+                <div id={`family-${family.slug}`} className="mb-6 scroll-mt-24 sm:mb-8">
+                  <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-gray-900 dark:text-white sm:text-3xl">
+                    {family.name}
+                  </h2>
+                  <p className="mt-1.5 text-sm text-gray-600 dark:text-gray-400">
+                    {family.children.length > 0
+                      ? `${family.children.length} sous-catégorie${family.children.length > 1 ? 's' : ''}`
+                      : 'Aucune sous-catégorie'}
+                  </p>
+                </div>
 
-              {family.children.length > 0 && (
-                <CategoryShowcase categories={family.children} />
-              )}
-            </section>
-          ))}
-        </div>
-      )}
-    </div>
+                {family.children.length > 0 && (
+                  <CategoryShowcase categories={family.children} variant="tile" />
+                )}
+              </section>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
   )
 }

@@ -20,6 +20,11 @@ function pageNumbers(current: number, total: number): (number | '…')[] {
   return pages
 }
 
+// Page buttons share the glass language: frosted on hover, the current page
+// in solid violet with a lit top edge.
+const ARROW =
+  'p-2.5 sm:p-2 rounded-xl text-gray-500 transition-colors hover:bg-white/80 hover:text-gray-900 hover:shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(46,16,101,0.1)] dark:text-gray-400 dark:hover:bg-white/[0.08] dark:hover:text-white dark:hover:shadow-none disabled:pointer-events-none disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500'
+
 export function Pagination({ page, totalPages, onChange, className }: PaginationProps) {
   if (totalPages <= 1) return null
 
@@ -28,7 +33,7 @@ export function Pagination({ page, totalPages, onChange, className }: Pagination
       <button
         onClick={() => onChange(page - 1)}
         disabled={page === 1}
-        className="p-2.5 sm:p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30 disabled:cursor-not-allowed"
+        className={ARROW}
         aria-label="Page précédente"
       >
         <ChevronLeft size={18} />
@@ -45,10 +50,10 @@ export function Pagination({ page, totalPages, onChange, className }: Pagination
             onClick={() => onChange(p)}
             aria-current={p === page ? 'page' : undefined}
             className={cn(
-              'w-10 h-10 sm:w-9 sm:h-9 rounded-lg text-sm font-medium transition-colors',
+              'w-10 h-10 sm:w-9 sm:h-9 rounded-xl text-sm font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0f0a1e]',
               p === page
-                ? 'bg-primary-600 text-white'
-                : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+                ? 'bg-primary-600 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_8px_18px_-10px_rgba(124,58,237,0.8)]'
+                : 'text-gray-600 hover:bg-white/80 hover:text-gray-900 hover:shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(46,16,101,0.1)] dark:text-gray-300 dark:hover:bg-white/[0.08] dark:hover:text-white dark:hover:shadow-none'
             )}
           >
             {p}
@@ -59,7 +64,7 @@ export function Pagination({ page, totalPages, onChange, className }: Pagination
       <button
         onClick={() => onChange(page + 1)}
         disabled={page === totalPages}
-        className="p-2.5 sm:p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30 disabled:cursor-not-allowed"
+        className={ARROW}
         aria-label="Page suivante"
       >
         <ChevronRight size={18} />

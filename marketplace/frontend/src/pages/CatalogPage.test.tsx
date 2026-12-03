@@ -144,7 +144,7 @@ describe('CatalogPage', () => {
     render(renderAt('/products'))
     expect(await screen.findByTestId('catalog-grid')).toBeInTheDocument()
     expect(await screen.findByText('RTX 4070 Super')).toBeInTheDocument()
-    expect(screen.getByText('1 produits')).toBeInTheDocument()
+    expect(screen.getByText('1 produit')).toBeInTheDocument()
   })
 
   it('sends category param from URL to listProducts', async () => {

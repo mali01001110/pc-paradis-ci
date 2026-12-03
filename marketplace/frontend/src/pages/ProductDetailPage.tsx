@@ -20,6 +20,7 @@ import { normalizePhone } from '@/lib/phone'
 import { ProductRow, ProductRowSlide } from '@/components/ProductRow'
 import ProductCard from '@/components/ProductCard'
 import { ReportProductDialog } from '@/components/ReportProductDialog'
+import { EmptyState } from '@/components/ui/EmptyState'
 import type { Product } from '@/types/product'
 
 const COND_VARIANTS: Record<Product['condition'], BadgeProps['variant']> = {
@@ -144,18 +145,25 @@ export default function ProductDetailPage() {
   if (isLoading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="animate-pulse text-gray-400">{t('product.loading')}</div>
+        <div className="animate-pulse text-gray-500 dark:text-gray-400">{t('product.loading')}</div>
       </div>
     )
   }
 
   if (error || !product) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-20 text-center">
-        <Package size={56} className="mx-auto text-gray-300 mb-4" />
-        <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{t('product.notFound')}</h1>
-        <p className="text-gray-500 text-sm mb-6">{getErrorMessage(error)}</p>
-        <Link to="/" className="btn-primary px-6">{t('product.backHome')}</Link>
+      <div className="max-w-xl mx-auto px-4 py-16 sm:py-24">
+        <EmptyState
+          icon={Package}
+          titleAs="h1"
+          title={t('product.notFound')}
+          description={getErrorMessage(error)}
+          action={
+            <Link to="/products" className="btn-primary px-6">
+              Voir les annonces
+            </Link>
+          }
+        />
       </div>
     )
   }
@@ -167,9 +175,14 @@ export default function ProductDetailPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-8">
       <button
         onClick={() => window.history.back()}
-        className="flex items-center gap-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white mb-3 sm:mb-6 py-2 text-sm"
+        className="group mb-4 inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/70 py-1.5 pl-3 pr-4 text-sm font-medium text-gray-700 shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(46,16,101,0.08)] transition-colors hover:text-gray-900 dark:border-white/10 dark:bg-white/[0.05] dark:text-gray-300 dark:shadow-none dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 sm:mb-6"
       >
-        <ArrowLeft size={16} /> {t('common.back')}
+        <ArrowLeft
+          size={16}
+          aria-hidden="true"
+          className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-0.5"
+        />
+        {t('common.back')}
       </button>
 
       {/* Phones: photos, then price/contact, then description. Desktop: photos
@@ -183,36 +196,36 @@ export default function ProductDetailPage() {
         {/* Right: Info + contact */}
         <div className="lg:col-span-2 lg:col-start-4 lg:row-start-1 lg:row-span-2 space-y-5">
           <div>
-            {p.brand_name && <div className="text-sm text-gray-400 mb-1">{p.brand_name}</div>}
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white font-display leading-tight mb-3">
+            {p.brand_name && <p className="eyebrow mb-2">{p.brand_name}</p>}
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-gray-900 dark:text-white font-display leading-tight text-balance mb-3">
               {p.title}
             </h1>
             <div className="flex items-center gap-3 flex-wrap text-sm">
               <Badge variant={COND_VARIANTS[p.condition] ?? 'neutral'}>{p.condition_display}</Badge>
-              <span className="flex items-center gap-1 text-gray-400">
-                <Eye size={13} /> {p.views_count} {t('product.views')}
+              <span className="flex items-center gap-1 tabular-nums text-gray-500 dark:text-gray-400">
+                <Eye size={13} aria-hidden="true" /> {p.views_count} {t('product.views')}
               </span>
               {p.city && (
-                <span className="flex items-center gap-1 text-gray-400">
-                  <MapPin size={13} /> {p.city}{p.commune ? `, ${p.commune}` : ''}
+                <span className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
+                  <MapPin size={13} aria-hidden="true" /> {p.city}{p.commune ? `, ${p.commune}` : ''}
                 </span>
               )}
             </div>
           </div>
 
           {isSold && (
-            <div className="rounded-card bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 px-4 py-3 text-sm font-semibold text-gray-600 dark:text-gray-300 text-center">
+            <div className="rounded-2xl bg-gray-900/[0.05] ring-1 ring-inset ring-gray-900/10 dark:bg-white/[0.06] dark:ring-white/10 px-4 py-3 text-sm font-semibold text-gray-700 dark:text-gray-200 text-center">
               {t('product.soldBanner')}
             </div>
           )}
 
           {/* Price + contact */}
-          <div ref={contactCardRef} className="card p-5">
+          <div ref={contactCardRef} className="card p-5 sm:p-6">
             <Price
               value={p.price}
               currency={p.currency}
               fcfa={p.price_fcfa}
-              className="text-2xl sm:text-3xl text-primary-600 dark:text-primary-400 font-display block mb-4"
+              className="text-3xl sm:text-[2rem] tracking-[-0.02em] tabular-nums text-primary-700 dark:text-primary-300 font-display block mb-5"
             />
 
             {isOwner ? (
@@ -223,33 +236,32 @@ export default function ProductDetailPage() {
                 >
                   <Pencil size={16} /> {t('product.editListing')}
                 </Link>
-                <p className="text-xs text-center text-gray-400">{t('product.owner')}</p>
+                <p className="text-xs text-center text-gray-500 dark:text-gray-400">{t('product.owner')}</p>
               </div>
             ) : isSold ? (
-              <p className="text-sm text-center text-gray-400">{t('product.soldBanner')}</p>
+              <p className="text-sm text-center text-gray-500 dark:text-gray-400">{t('product.soldBanner')}</p>
             ) : (
               <div className="space-y-3">
                 {p.phone && (
                   <a
                     href={`tel:${normalizePhone(p.phone)}`}
                     onClick={() => contactMutation.mutate('PHONE')}
-                    className="btn-primary w-full flex items-center justify-center gap-2"
+                    className="btn-primary w-full py-3"
                   >
-                    <Phone size={16} /> {t('product.call')} {p.phone}
+                    <Phone size={16} aria-hidden="true" /> {t('product.call')} {p.phone}
                   </a>
                 )}
                 {(p.whatsapp || p.phone) && (
                   <button
                     onClick={handleWhatsAppClick}
-                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-semibold text-white transition-colors"
-                    style={{ backgroundColor: '#25D366' }}
+                    className="btn-whatsapp w-full py-3"
                   >
-                    <MessageCircle size={16} />
+                    <MessageCircle size={16} aria-hidden="true" />
                     {t('product.whatsapp')} {p.whatsapp || p.phone}
                   </button>
                 )}
                 {!p.phone && !p.whatsapp && (
-                  <p className="text-sm text-center text-gray-400">{t('product.noContact')}</p>
+                  <p className="text-sm text-center text-gray-500 dark:text-gray-400">{t('product.noContact')}</p>
                 )}
               </div>
             )}
@@ -257,15 +269,15 @@ export default function ProductDetailPage() {
 
           {/* Dynamic attributes */}
           {p.attributes && p.attributes.length > 0 && (
-            <div className="card p-5">
-              <h2 className="font-semibold text-gray-900 dark:text-white mb-3">
+            <div className="card p-5 sm:p-6">
+              <h2 className="font-display font-semibold text-gray-900 dark:text-white mb-3">
                 {t('product.characteristics')}
               </h2>
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+              <dl className="divide-y divide-gray-900/[0.06] text-sm dark:divide-white/[0.06]">
                 {p.attributes.map((attr) => (
-                  <div key={attr.id} className="contents">
-                    <dt className="text-gray-500 dark:text-gray-400">{attr.label}</dt>
-                    <dd className="text-gray-900 dark:text-white font-medium text-right">
+                  <div key={attr.id} className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                    <dt className="text-gray-600 dark:text-gray-400">{attr.label}</dt>
+                    <dd className="text-gray-900 dark:text-white font-medium text-right tabular-nums">
                       {formatAttrValue(attr.value, t)}
                     </dd>
                   </div>
@@ -276,8 +288,8 @@ export default function ProductDetailPage() {
 
           {/* Seller card */}
           {p.seller_name && (
-            <div className="card p-5">
-              <h2 className="font-semibold text-gray-900 dark:text-white mb-3">
+            <div className="card p-5 sm:p-6">
+              <h2 className="font-display font-semibold text-gray-900 dark:text-white mb-3">
                 {t('product.seller')}
               </h2>
               <SellerCard
@@ -290,7 +302,7 @@ export default function ProductDetailPage() {
           )}
 
           {/* Meta */}
-          <div className="text-xs text-gray-400 text-center space-y-3">
+          <div className="text-xs text-gray-500 dark:text-gray-400 text-center space-y-3">
             <div>
               {t('product.publishedOn')} {new Date(p.created_at).toLocaleDateString('fr-FR', {
                 day: 'numeric', month: 'long', year: 'numeric'
@@ -305,17 +317,17 @@ export default function ProductDetailPage() {
         {/* Left, below the photos: model + description */}
         {(p.description || p.model) && (
           <div className="lg:col-span-3 lg:col-start-1 lg:row-start-2">
-            <div>
+            <div className="card p-5 sm:p-6">
               {p.model && (
-                <div className="mb-4">
-                  <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide">{t('product.model')}</span>
-                  <div className="text-gray-900 dark:text-white mt-0.5">{p.model}</div>
+                <div className="mb-5">
+                  <span className="eyebrow">{t('product.model')}</span>
+                  <div className="text-gray-900 dark:text-white mt-1.5">{p.model}</div>
                 </div>
               )}
               {p.description && (
                 <div>
-                  <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide">{t('product.description')}</span>
-                  <p className="text-gray-600 dark:text-gray-300 mt-0.5 text-sm leading-relaxed whitespace-pre-wrap">
+                  <span className="eyebrow">{t('product.description')}</span>
+                  <p className="text-gray-700 dark:text-gray-300 mt-1.5 text-[15px] leading-relaxed text-pretty whitespace-pre-wrap">
                     {p.description}
                   </p>
                 </div>
@@ -374,7 +386,7 @@ function MobileContactBar({
 
   return (
     <div
-      className={`lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 dark:border-gray-800 bg-white/95 dark:bg-[#0f0a1e]/95 backdrop-blur-md pb-safe transition-[transform,visibility] duration-200 ${
+      className={`lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-gray-900/[0.06] dark:border-white/[0.08] bg-white/80 dark:bg-[#0f0a1e]/80 shadow-[0_-10px_30px_-20px_rgba(46,16,101,0.3)] backdrop-blur-xl backdrop-saturate-150 pb-safe transition-[transform,visibility] duration-200 ${
         cardVisible ? 'translate-y-full invisible' : 'translate-y-0 visible'
       }`}
       data-testid="mobile-contact-bar"
@@ -393,8 +405,7 @@ function MobileContactBar({
           <button
             type="button"
             onClick={onWhatsApp}
-            className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-semibold text-white"
-            style={{ backgroundColor: '#25D366' }}
+            className="btn-whatsapp flex-1 py-3"
           >
             <MessageCircle size={18} aria-hidden="true" /> {t('product.whatsapp')}
           </button>

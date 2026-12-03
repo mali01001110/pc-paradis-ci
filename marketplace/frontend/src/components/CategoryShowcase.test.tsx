@@ -61,10 +61,10 @@ describe('CategoryShowcase', () => {
     expect(screen.getByRole('link', { name: /Processeurs/ })).toHaveTextContent('Processeurs')
   })
 
-  it('renders icon-only links with accessible names in the icon variant', () => {
+  it('renders tiles named by the category alone, with the active one marked', () => {
     render(
       <MemoryRouter>
-        <CategoryShowcase categories={categories} variant="icon" activeSlug="gpu" />
+        <CategoryShowcase categories={categories} variant="tile" activeSlug="gpu" />
       </MemoryRouter>
     )
 
@@ -73,6 +73,22 @@ describe('CategoryShowcase', () => {
 
     expect(cpuLink).toHaveAttribute('href', '/products?cat=cpu')
     expect(cpuLink).toHaveTextContent('Processeurs')
+    expect(cpuLink.querySelector('svg')).toBeInTheDocument()
     expect(gpuLink).toHaveAttribute('aria-current', 'page')
+    expect(cpuLink).not.toHaveAttribute('aria-current')
+  })
+
+  it('shows a spec hint under known tiles only, outside the accessible name', () => {
+    render(
+      <MemoryRouter>
+        <CategoryShowcase
+          categories={[...categories, { id: '3', name: 'Nouveautés', slug: 'nouveautes', parentName: '' }]}
+          variant="tile"
+        />
+      </MemoryRouter>
+    )
+
+    expect(screen.getByRole('link', { name: 'Processeurs' })).toHaveTextContent('Intel · AMD')
+    expect(screen.getByRole('link', { name: 'Nouveautés' })).toHaveTextContent(/^Nouveautés$/)
   })
 })

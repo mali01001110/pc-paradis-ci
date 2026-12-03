@@ -4,6 +4,9 @@ import { Store, Check, ExternalLink } from 'lucide-react'
 import { shopService } from '@/services/shopService'
 import { getErrorMessage } from '@/services/api'
 import type { ShopUpdatePayload } from '@/types/shop'
+import { DashboardHeader } from '@/components/dashboard/DashboardHeader'
+import { LoadingState } from '@/components/ui/LoadingState'
+import { FormAlert } from '@/components/ui/FormAlert'
 
 const CITIES = ['Abidjan', 'Bouaké', 'Yamoussoukro', 'San-Pédro', 'Korhogo', 'Daloa', 'Bingerville', 'Autre']
 const COMMUNES = ['Cocody', 'Yopougon', 'Marcory', 'Treichville', 'Plateau', 'Port-Bouët', 'Abobo', 'Adjamé', 'Koumassi', 'Bingerville']
@@ -50,41 +53,39 @@ export default function MyShopPage() {
   }
 
   if (isLoading) {
-    return <div className="p-8 text-gray-400">Chargement…</div>
+    return (
+      <div className="p-4 sm:p-6 lg:p-8 max-w-3xl">
+        <DashboardHeader title="Ma boutique" />
+        <LoadingState />
+      </div>
+    )
   }
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-3xl">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-8">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display">Ma boutique</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Ces informations sont visibles publiquement sur /shop/{shop?.slug}
-          </p>
-        </div>
-        {shop?.slug && (
-          <a
-            href={`/shop/${shop.slug}`}
-            target="_blank"
-            rel="noreferrer"
-            className="btn-secondary text-sm"
-          >
-            Voir la page publique <ExternalLink size={14} />
-          </a>
-        )}
-      </div>
+      <DashboardHeader
+        title="Ma boutique"
+        description={<>Ces informations sont visibles publiquement sur /shop/{shop?.slug}</>}
+        actions={
+          shop?.slug && (
+            <a href={`/shop/${shop.slug}`} target="_blank" rel="noreferrer" className="btn-secondary text-sm">
+              Voir la page publique <ExternalLink size={14} aria-hidden="true" />
+            </a>
+          )
+        }
+      />
 
       {error && (
-        <div className="mb-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 p-3 text-sm text-red-700 dark:text-red-400">
+        <FormAlert tone="error" className="mb-4">
           {error}
-        </div>
+        </FormAlert>
       )}
 
       <form onSubmit={handleSubmit} className="card p-4 sm:p-6 space-y-5">
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nom de la boutique</label>
           <div className="relative">
-            <Store size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Store size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
             <input
               value={form.name ?? ''}
               onChange={(e) => setForm({ ...form, name: e.target.value })}

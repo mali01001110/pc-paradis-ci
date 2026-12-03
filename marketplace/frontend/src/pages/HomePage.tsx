@@ -1,26 +1,36 @@
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useMemo } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Search, ArrowRight } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { ArrowRight, CloudOff } from 'lucide-react'
 import { categoryService, productService } from '@/services/productService'
 import { getErrorMessage } from '@/services/api'
+import { useAuth } from '@/hooks/useAuth'
+import { useSEO } from '@/hooks/useSEO'
 import {
   CategoryShowcase,
   CategoryShowcaseSkeleton,
   flattenCategories,
+  type FlatCategory,
 } from '@/components/CategoryShowcase'
+import { HomeHero, type HeroStat } from '@/components/home/HomeHero'
+import { HowItWorks } from '@/components/home/HowItWorks'
+import { SellerBand } from '@/components/home/SellerBand'
 
 // Homepage product/category queries stay fresh longer (10 min) to avoid
 // refetches on window focus and across the shared section/carousel queries.
 const HOME_STALE_TIME = 1000 * 60 * 10
 
-export default function HomePage() {
-  const navigate = useNavigate()
-  const [searchParams, setSearchParams] = useSearchParams()
-  const [searchInput, setSearchInput] = useState(searchParams.get('q') ?? '')
+// Other pages set their own title; restore the site's (as in index.html) on
+// the way back home.
+const HOME_TITLE = "PC Paradis — Hardware PC & Gaming en Côte d'Ivoire"
+const HOME_DESCRIPTION =
+  "PC Paradis — Achetez et vendez du matériel PC, gaming et informatique en Côte d'Ivoire. Annonces gratuites pour les vendeurs."
 
+export default function HomePage() {
+  useSEO({ title: HOME_TITLE, description: HOME_DESCRIPTION })
+  const { seller } = useAuth()
+  const [searchParams] = useSearchParams()
   const catParam = searchParams.get('cat') ?? ''
-  const queryParam = searchParams.get('q') ?? ''
 
   const {
     data: categoryTree,
@@ -34,7 +44,12 @@ export default function HomePage() {
     staleTime: HOME_STALE_TIME,
   })
 
-  const { data: productCountData, isLoading: productCountLoading } = useQuery({
+  // Only the total is shown: one listing is the smallest page the API serves.
+  const {
+    data: productCountData,
+    isLoading: productCountLoading,
+    isError: productCountError,
+  } = useQuery({
     queryKey: ['product-count'],
     queryFn: () => productService.listProducts({ page_size: '1' }),
     staleTime: HOME_STALE_TIME,
@@ -50,21 +65,18 @@ export default function HomePage() {
     [categoryTree]
   )
 
-  const internalCats = useMemo(
-    (): { id: string; name: string; slug: string; parentName: string }[] => {
-      const node =
-        (categoryTree ?? []).find((c) => c.slug === 'composants-internes') ??
-        (categoryTree ?? []).find((c) => c.name.toLowerCase().includes('composants internes'))
-      if (!node?.children?.length) return []
-      return node.children.map((child) => ({
-        id: child.id,
-        name: child.name,
-        slug: child.slug,
-        parentName: node.name,
-      }))
-    },
-    [categoryTree]
-  )
+  const internalCats = useMemo((): FlatCategory[] => {
+    const node =
+      (categoryTree ?? []).find((c) => c.slug === 'composants-internes') ??
+      (categoryTree ?? []).find((c) => c.name.toLowerCase().includes('composants internes'))
+    if (!node?.children?.length) return []
+    return node.children.map((child) => ({
+      id: child.id,
+      name: child.name,
+      slug: child.slug,
+      parentName: node.name,
+    }))
+  }, [categoryTree])
 
   const categoryName = (slug: string) => {
     const found = flatCats.find((c) => c.slug === slug)
@@ -73,164 +85,107 @@ export default function HomePage() {
     return topLevel?.name ?? slug
   }
 
-  // The homepage has no results grid: send the query to the catalog, which
-  // reads `q` (and `cat`) from its URL and runs the filtered search.
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    const next = new URLSearchParams()
-    const query = searchInput.trim()
-    if (query) next.set('q', query)
-    if (catParam) next.set('cat', catParam)
-    const qs = next.toString()
-    navigate(qs ? `/products?${qs}` : '/products')
-  }
+  const stats: HeroStat[] = [
+    {
+      label: 'Annonces',
+      // A failed request is not "0 listings": show the figure as unavailable.
+      value: productCountLoading
+        ? '…'
+        : productCountError
+          ? null
+          : (productCountData?.data.count ?? 0).toLocaleString('fr-FR'),
+    },
+    {
+      label: 'Sous-catégories de produits',
+      value: treeLoading
+        ? '…'
+        : categoryTreeError
+          ? null
+          : productSubcategoryCount.toLocaleString('fr-FR'),
+    },
+    { label: 'Gratuit', value: '100 %' },
+  ]
 
   return (
-    <div>
-      {/* 1-2. Hero + Recherche */}
-      <section className="relative overflow-hidden">
-        <picture>
-          {/* Phones: a center crop, which is all object-cover shows there anyway. */}
-          <source media="(max-width: 639px)" srcSet="/hero-mobile-ca99764fd17b.webp" width={640} height={793} />
-          <img
-            src="/hero-3c25cae9ba1e.webp"
-            alt=""
-            aria-hidden="true"
-            width={1983}
-            height={793}
-            className="absolute inset-0 w-full h-full object-cover object-center z-0"
-          />
-        </picture>
-        <div className="absolute inset-0 z-10 bg-gradient-to-b from-[#0f0a1e]/40 via-[#0f0a1e]/30 to-[#0f0a1e]/55" />
-        <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-20 md:py-28 text-center">
-          <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 text-primary-200 text-xs font-semibold px-3 py-1.5 rounded-full mb-5 sm:mb-6">
-            <span className="w-2 h-2 bg-primary-400 rounded-full animate-pulse" />
-            Marché du hardware PC en Côte d&apos;Ivoire
-          </div>
-          <h1 className="text-[2rem] leading-[1.1] sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white font-display tracking-tight sm:leading-tight mb-5 sm:mb-6 text-balance">
-            LE HARDWARE PC &amp; GAMING
-            <br />
-            <span className="text-purple-600">EN UN SEUL ENDROIT</span>
-          </h1>
-          <p className="text-base sm:text-lg md:text-xl font-bold text-gray-100 max-w-2xl mx-auto mb-8 sm:mb-10">
-            Achetez et vendez du matériel PC, gaming et informatique en Côte d&apos;Ivoire.
-            Gratuit pour les vendeurs. Sans commission.
-          </p>
+    <>
+      <HomeHero
+        stats={stats}
+        categoryName={categoryName}
+        sellerCta={
+          seller
+            ? { to: '/seller/products/new', label: 'Publier une annonce' }
+            : { to: '/auth/register', label: 'Vendre gratuitement' }
+        }
+      />
 
-          {/* 2. Recherche */}
-          <div className="max-w-2xl mx-auto mb-8 sm:mb-12">
-            <form onSubmit={handleSearch} role="search" className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} aria-hidden="true" />
-              <input
-                type="search"
-                enterKeyHint="search"
-                aria-label="Rechercher un produit"
-                placeholder={"RTX 4070, Ryzen 7800X3D, DDR5 32GB, SSD 2TB…"}
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                className="input-field pl-12 pr-16 sm:pr-36 py-4 text-base shadow-lg border-gray-200 dark:border-gray-700 w-full [&::-webkit-search-cancel-button]:hidden"
-              />
-              <button
-                type="submit"
-                aria-label="Rechercher"
-                className="absolute right-2 top-1/2 -translate-y-1/2 btn-primary py-2.5 px-3 sm:py-2 sm:px-5"
+      {/* One soft aurora behind both light sections, for their glass cards. */}
+      <div className="home-aurora">
+        <section aria-labelledby="home-categories-title" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
+          <div className="mb-8 flex flex-col gap-5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary-600 dark:text-primary-400">
+                Catalogue
+              </p>
+              <h2
+                id="home-categories-title"
+                className="mt-3 font-display text-3xl font-bold tracking-[-0.02em] text-gray-900 text-balance dark:text-white sm:text-4xl"
               >
-                <Search size={18} className="sm:hidden" aria-hidden="true" />
-                <span className="hidden sm:inline">Rechercher</span>
-              </button>
-            </form>
-          </div>
-
-          {/* Active filters */}
-          {(catParam || queryParam) && (
-            <div className="flex flex-wrap justify-center gap-2 mb-4">
-              {queryParam && (
-                <span className="text-sm bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300 px-3 py-1 rounded-full">
-                  Recherche: &quot;{queryParam}&quot;
-                  <button onClick={() => { const n = new URLSearchParams(searchParams); n.delete('q'); setSearchParams(n); }} className="ml-2 font-bold">{"×"}</button>
-                </span>
-              )}
-              {catParam && (
-                <span className="text-sm bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300 px-3 py-1 rounded-full">
-                  {"Catégorie"}: {categoryName(catParam)}
-                  <button onClick={() => { const n = new URLSearchParams(searchParams); n.delete('cat'); setSearchParams(n); }} className="ml-2 font-bold">{"×"}</button>
-                </span>
-              )}
+                Composants internes
+              </h2>
+              <p className="mt-3 text-pretty text-gray-600 dark:text-gray-400">
+                Tout pour monter ou faire évoluer votre configuration.
+              </p>
             </div>
-          )}
-
-          {/* CTA buttons */}
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
-            <Link to="/products" className="btn-primary px-8 py-3.5 text-base">
-              Explorer les annonces
-            </Link>
             <Link
-              to="/auth/register"
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary-600 text-white border border-primary-600 hover:bg-primary-700 transition-colors dark:bg-primary-600 dark:text-white dark:border-primary-600 dark:hover:bg-primary-700 px-8 py-3.5 text-base font-semibold"
+              to="/categories"
+              className="group inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg text-sm font-semibold text-primary-600 transition-colors hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:text-primary-400 dark:hover:text-primary-300 dark:focus-visible:ring-offset-[#0f0a1e] sm:self-auto"
             >
-              Vendre gratuitement
-              <ArrowRight size={16} />
+              Toutes les catégories
+              <ArrowRight
+                size={16}
+                aria-hidden="true"
+                className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5"
+              />
             </Link>
           </div>
 
-          {/* Stats */}
-          <div className="grid grid-cols-3 gap-3 sm:flex sm:flex-wrap sm:justify-center sm:gap-8 mt-10 sm:mt-14 text-xs sm:text-sm text-gray-300 max-w-md sm:max-w-none mx-auto">
-            <div className="text-center">
-              <div className="text-xl sm:text-2xl font-bold text-white font-display">
-                {productCountLoading
-                  ? '…'
-                  : productCountData?.data.count.toLocaleString('fr-FR') ?? '0'}
-              </div>
-              <div>Annonces</div>
+          {categoryTreeError ? (
+            <div className="glass-card flex flex-col items-center rounded-2xl px-6 py-10 text-center">
+              <span className="grid size-12 place-items-center rounded-2xl border border-amber-200 bg-gradient-to-b from-white to-amber-50 text-amber-600 shadow-[inset_0_1px_0_#fff] dark:border-amber-400/20 dark:from-amber-400/15 dark:to-amber-500/5 dark:text-amber-300 dark:shadow-none">
+                <CloudOff size={22} strokeWidth={1.75} aria-hidden="true" />
+              </span>
+              <p className="mt-4 font-display text-lg font-semibold text-gray-900 dark:text-white">
+                Les catégories n’ont pas pu être chargées
+              </p>
+              <p className="mt-1 max-w-md text-balance text-sm text-gray-600 dark:text-gray-400">
+                Le service ne répond pas pour le moment. Réessayez dans un instant.
+              </p>
+              {/* The technical detail, for whoever has to fix it. */}
+              <p className="mt-2 text-xs text-gray-500 dark:text-gray-500">{getErrorMessage(categoryTreeFetchError)}</p>
+              <button onClick={() => void refetchCategories()} className="btn-secondary mt-5 text-sm">
+                Réessayer
+              </button>
             </div>
-            <div className="text-center">
-              <div className="text-xl sm:text-2xl font-bold text-white font-display">
-                {treeLoading
-                  ? '…'
-                  : categoryTreeError
-                    ? 'Indisponible'
-                    : productSubcategoryCount.toLocaleString('fr-FR')}
-              </div>
-              <div className="leading-tight">Sous-catégories de produits</div>
+          ) : treeLoading ? (
+            <CategoryShowcaseSkeleton count={10} variant="tile" />
+          ) : internalCats.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-gray-300 p-8 text-center dark:border-white/[0.12]">
+              <p className="mb-4 text-gray-600 dark:text-gray-400">
+                Aucune sous-catégorie de composants internes disponible.
+              </p>
+              <button onClick={() => void refetchCategories()} className="btn-secondary text-sm">
+                Actualiser
+              </button>
             </div>
-            <div className="text-center">
-              <div className="text-xl sm:text-2xl font-bold text-white font-display">100%</div>
-              <div>Gratuit</div>
-            </div>
-          </div>
-        </div>
-      </section>
+          ) : (
+            <CategoryShowcase categories={internalCats} activeSlug={catParam} variant="tile" />
+          )}
+        </section>
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
-        <div className="flex items-center justify-between gap-3 mb-6 sm:mb-8">
-          <h2 className="section-title">Catégories</h2>
-          <Link to="/categories" className="text-sm font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 flex items-center gap-1">
-            Voir tout
-          </Link>
-        </div>
-        {categoryTreeError ? (
-          <div className="card p-8 text-center">
-            <p className="text-red-500 mb-4">{getErrorMessage(categoryTreeFetchError)}</p>
-            <button onClick={() => void refetchCategories()} className="btn-secondary text-sm">
-              Réessayer
-            </button>
-          </div>
-        ) : treeLoading ? (
-          <CategoryShowcaseSkeleton count={10} variant="icon" />
-        ) : internalCats.length === 0 ? (
-          <div className="card p-8 text-center">
-            <p className="text-gray-500 dark:text-gray-400 mb-4">
-              Aucune sous-catégorie de composants internes disponible.
-            </p>
-            <button onClick={() => void refetchCategories()} className="btn-secondary text-sm">
-              Actualiser
-            </button>
-          </div>
-        ) : (
-          <CategoryShowcase categories={internalCats} activeSlug={catParam} variant="icon" />
-        )}
-      </section>
-      {/* 14. Footer — géré par MainLayout */}
-    </div>
+        <HowItWorks />
+      </div>
+
+      <SellerBand isSeller={Boolean(seller)} />
+    </>
   )
 }

@@ -44,8 +44,8 @@ export const POSTED_WITHIN_OPTIONS = [
 /** Brands beyond this count get a search box. */
 const BRAND_SEARCH_THRESHOLD = 8
 
-const inputClass =
-  'w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-2 py-1.5 text-sm'
+// A compact .input-field for the narrow panel.
+const inputClass = 'input-field rounded-lg px-2.5 py-1.5 focus:ring-2'
 
 export function splitList(value: string | undefined): string[] {
   return value ? value.split(',').filter(Boolean) : []
@@ -77,13 +77,13 @@ function CheckOption({
         type="checkbox"
         checked={checked}
         onChange={onToggle}
-        className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500"
+        className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 accent-primary-600"
       />
       <label htmlFor={id} className="truncate flex-1 cursor-pointer">
         {label}
       </label>
       {count !== undefined && (
-        <span className="text-xs text-gray-400 tabular-nums" aria-hidden="true">
+        <span className="text-xs text-gray-500 dark:text-gray-400 tabular-nums" aria-hidden="true">
           {count}
         </span>
       )}
@@ -99,10 +99,10 @@ function Chip({ pressed, onClick, children }: { pressed: boolean; onClick: () =>
       aria-pressed={pressed}
       onClick={onClick}
       className={cn(
-        'px-2.5 py-1 rounded-full text-xs font-medium border transition-colors',
+        'px-2.5 py-1 rounded-full text-xs font-medium border transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
         pressed
-          ? 'bg-primary-600 text-white border-primary-600'
-          : 'border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-primary-400'
+          ? 'bg-primary-600 text-white border-primary-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
+          : 'border-gray-900/10 bg-white/60 text-gray-700 hover:border-primary-300 hover:text-primary-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-300 dark:hover:border-primary-400/40 dark:hover:text-white'
       )}
     >
       {children}
@@ -122,14 +122,14 @@ function Section({
 }) {
   const { t } = useT()
   return (
-    <div className="py-3 border-b border-gray-100 dark:border-gray-800 last:border-0">
+    <div className="py-3 border-b border-gray-900/[0.06] dark:border-white/[0.08] last:border-0">
       <div className="flex items-center justify-between mb-1.5">
         <span className="text-sm font-semibold text-gray-900 dark:text-white">{title}</span>
         {onClear && (
           <button
             type="button"
             onClick={onClear}
-            className="text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+            className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
           >
             {t('catalog.clear')}
           </button>
@@ -188,17 +188,17 @@ function CategoryFacet({
         aria-pressed={active}
         onClick={() => onSelect(slug)}
         className={cn(
-          'w-full flex items-center justify-between gap-2 rounded-md px-2 py-1 text-sm text-left transition-colors',
+          'w-full flex items-center justify-between gap-2 rounded-lg px-2 py-1 text-sm text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
           level === 1 && 'pl-5',
           active
-            ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 font-semibold'
-            : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800',
-          count === 0 && !active && 'text-gray-400 dark:text-gray-500'
+            ? 'bg-primary-500/10 text-primary-800 dark:bg-primary-400/10 dark:text-primary-200 font-semibold'
+            : 'text-gray-700 dark:text-gray-300 hover:bg-gray-900/[0.04] dark:hover:bg-white/[0.05]',
+          count === 0 && !active && 'text-gray-500 dark:text-gray-500'
         )}
       >
         <span className="truncate">{label}</span>
         {count !== undefined && (
-          <span className="text-xs text-gray-400 tabular-nums" aria-hidden="true">
+          <span className="text-xs text-gray-500 dark:text-gray-400 tabular-nums" aria-hidden="true">
             {count}
           </span>
         )}
@@ -242,7 +242,7 @@ function Facet({ option, selected, onToggleValue, onSetValue, onClear }: FacetPr
       title={
         <>
           {option.label}
-          {option.unit && <span className="text-gray-400 font-normal"> ({option.unit})</span>}
+          {option.unit && <span className="text-gray-500 dark:text-gray-400 font-normal"> ({option.unit})</span>}
         </>
       }
       onClear={selected ? onClear : undefined}
@@ -322,7 +322,7 @@ function BrandFacet({
           />
         ))}
         {visible.length === 0 && (
-          <p className="text-xs text-gray-400 py-1">{t('catalog.noBrand')}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400 py-1">{t('catalog.noBrand')}</p>
         )}
       </div>
     </Section>
@@ -519,7 +519,7 @@ export function FilterPanel({
         </div>
       </Section>
 
-      <div className="py-3 border-b border-gray-100 dark:border-gray-800 last:border-0">
+      <div className="py-3 border-b border-gray-900/[0.06] dark:border-white/[0.08] last:border-0">
         <CheckOption
           label={t('catalog.withPhotos')}
           checked={!!values.hasImages}

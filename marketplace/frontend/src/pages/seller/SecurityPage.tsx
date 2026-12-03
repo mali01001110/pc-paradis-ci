@@ -3,6 +3,9 @@ import { useState, type FormEvent } from 'react'
 import { Eye, EyeOff, KeyRound, ShieldCheck, ShieldOff, Check } from 'lucide-react'
 import { authService, getErrorMessage } from '@/services/api'
 import { useAuth } from '@/hooks/useAuth'
+import { DashboardHeader } from '@/components/dashboard/DashboardHeader'
+import { FormAlert } from '@/components/ui/FormAlert'
+import { Badge } from '@/components/ui/Badge'
 
 export default function SecurityPage() {
   const { seller } = useAuth()
@@ -75,33 +78,37 @@ export default function SecurityPage() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-3xl">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display">Sécurité</h1>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-          Gérez votre mot de passe et l&apos;authentification à deux facteurs.
-        </p>
-      </div>
+      <DashboardHeader
+        title="Sécurité"
+        description="Gérez votre mot de passe et l'authentification à deux facteurs."
+      />
 
       <div className="space-y-6">
         {/* Change password */}
         <form onSubmit={handlePasswordSubmit} className="card p-4 sm:p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <KeyRound size={18} className="text-primary-600" />
-            <h2 className="font-semibold text-gray-900 dark:text-white">Changer le mot de passe</h2>
+            <KeyRound size={18} aria-hidden="true" className="text-primary-600 dark:text-primary-400" />
+            <h2 className="font-display font-semibold text-gray-900 dark:text-white">Changer le mot de passe</h2>
           </div>
 
           {pwMessage && (
-            <div className={`rounded-lg p-3 text-sm ${pwMessage.type === 'success' ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-400' : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400'}`}>
+            <FormAlert tone={pwMessage.type === 'success' ? 'success' : 'error'} className="mb-0">
               {pwMessage.text}
-            </div>
+            </FormAlert>
           )}
 
           <div>
             <label htmlFor="pw-current" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Mot de passe actuel</label>
             <div className="relative">
               <input id="pw-current" type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} className="input-field pr-10" placeholder="••••••••" />
-              <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
-                {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
+              <button
+                type="button"
+                onClick={() => setShowPw(!showPw)}
+                aria-label={showPw ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                aria-pressed={showPw}
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-gray-500 transition-colors hover:text-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-gray-400 dark:hover:text-gray-200"
+              >
+                {showPw ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
               </button>
             </div>
           </div>
@@ -124,9 +131,13 @@ export default function SecurityPage() {
         <div className="card p-4 sm:p-6 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-2 min-w-0">
-              {seller?.mfa_enabled ? <ShieldCheck size={18} className="text-green-500" /> : <ShieldOff size={18} className="text-yellow-500" />}
+              {seller?.mfa_enabled ? (
+                <ShieldCheck size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-green-600 dark:text-green-400" />
+              ) : (
+                <ShieldOff size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-amber-500" />
+              )}
               <div>
-                <h2 className="font-semibold text-gray-900 dark:text-white">Authentification à deux facteurs</h2>
+                <h2 className="font-display font-semibold text-gray-900 dark:text-white">Authentification à deux facteurs</h2>
                 <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
                   {seller?.mfa_enabled
                     ? 'Activée : un code est envoyé par email à chaque connexion.'
@@ -134,15 +145,15 @@ export default function SecurityPage() {
                 </p>
               </div>
             </div>
-            <span className={`flex-shrink-0 inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full ${seller?.mfa_enabled ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400' : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400'}`}>
+            <Badge variant={seller?.mfa_enabled ? 'success' : 'warning'} className="flex-shrink-0">
               {seller?.mfa_enabled ? 'Activée' : 'Désactivée'}
-            </span>
+            </Badge>
           </div>
 
           {mfaError && (
-            <div className="rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 p-3 text-sm text-red-700 dark:text-red-400">
+            <FormAlert tone="error" className="mb-0">
               {mfaError}
-            </div>
+            </FormAlert>
           )}
 
           <div>

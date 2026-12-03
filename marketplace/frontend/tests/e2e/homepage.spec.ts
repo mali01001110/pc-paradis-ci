@@ -19,7 +19,8 @@ test('homepage displays internal subcategory icon cards without loading product 
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   const processorsCard = page.getByRole('link', { name: 'Processeurs' })
   await expect(processorsCard).toBeVisible()
-  await expect(processorsCard.locator('svg')).toBeVisible()
+  // The category icon comes first; the second svg is the arrow shown on hover.
+  await expect(processorsCard.locator('svg').first()).toBeVisible()
   await expect(page.getByRole('link', { name: 'PC Portables' })).toHaveCount(0)
   await expect(page.getByText('ASUS ROG Strix G16 RTX 4060')).toHaveCount(0)
 

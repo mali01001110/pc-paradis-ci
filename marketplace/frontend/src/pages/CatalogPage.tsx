@@ -1,7 +1,7 @@
-import { useMemo, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
-import { Package, SlidersHorizontal, X } from 'lucide-react'
+import { CloudOff, PackageSearch, SlidersHorizontal, X } from 'lucide-react'
 import { productService, categoryService } from '@/services/productService'
 import { getErrorMessage } from '@/services/api'
 import ProductCard from '@/components/ProductCard'
@@ -15,9 +15,13 @@ import {
   type FilterValues,
 } from '@/components/ui/FilterPanel'
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@/components/ui/Dialog'
+import { PageHero } from '@/components/ui/PageHero'
+import { NightSearch } from '@/components/ui/NightSearch'
+import { EmptyState } from '@/components/ui/EmptyState'
 import type { Category } from '@/types/product'
 import { useSEO } from '@/hooks/useSEO'
 import { useT } from '@/i18n'
+import { cn } from '@/lib/utils'
 
 const PAGE_SIZE = 24
 
@@ -103,8 +107,6 @@ export default function CatalogPage() {
   const values = useMemo(() => parseValues(searchParams), [searchParams])
   const cat = values.category
 
-  useSEO({ title: cat ? `${cat} — PC Paradis` : 'Catalogue — PC Paradis' })
-
   const { data: optionsData } = useQuery({
     queryKey: ['filter-options', cat],
     queryFn: () => categoryService.getFilterOptions(cat!).then((r) => r.data),
@@ -115,6 +117,17 @@ export default function CatalogPage() {
     queryKey: ['category-tree'],
     queryFn: async () => (await categoryService.getTree()).data,
   })
+
+  // The category's display name once the tree is in (never the raw slug).
+  const catName = cat && categoryTree ? findCategoryName(categoryTree, cat) : undefined
+  useSEO({ title: catName ? `${catName} — PC Paradis` : 'Catalogue — PC Paradis' })
+
+  // The search field in the header edits `q`; it follows the URL (back and
+  // forward, a new search from the homepage).
+  const [query, setQuery] = useState(q ?? '')
+  useEffect(() => {
+    setQuery(q ?? '')
+  }, [q])
 
   const { data: facets } = useQuery({
     queryKey: ['product-facets', cat ?? null],
@@ -249,198 +262,236 @@ export default function CatalogPage() {
     facets,
   }
 
+  // French takes the singular below two (« 0 produit », « 1 produit »).
+  const resultCount = products
+    ? `${products.count.toLocaleString('fr-FR')} ${products.count < 2 ? 'produit' : t('catalog.results')}`
+    : t('common.loading')
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
-      <header className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-6">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white font-display">
-            {t('catalog.title')}
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            {products ? `${products.count} ${t('catalog.results')}` : t('common.loading')}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          {/* Mobile: filter drawer */}
-          <Dialog>
-            <DialogTrigger asChild>
-              <button
-                type="button"
-                className="lg:hidden btn-secondary px-4 py-2 text-sm"
-                aria-label={t('catalog.filters')}
-              >
-                <SlidersHorizontal size={16} />
-                {t('catalog.filters')}
+    <>
+      <PageHero
+        eyebrow={cat ? (activeFamily && activeFamily.slug !== cat ? activeFamily.name : t('catalog.title')) : undefined}
+        title={catName ?? t('catalog.title')}
+        description={cat ? undefined : 'Toutes les annonces de matériel PC, gaming et informatique.'}
+      >
+        <NightSearch
+          id="catalog-search"
+          label="Rechercher dans le catalogue"
+          value={query}
+          onChange={setQuery}
+          onSubmit={() => updateParams({ q: query.trim() || null })}
+          className="mt-6 max-w-2xl sm:mt-8"
+        />
+      </PageHero>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+        <div className="flex gap-6 lg:gap-8">
+          {/* Desktop: sidebar */}
+          <aside className="hidden lg:block w-64 flex-shrink-0">
+            <div className="card p-4 sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto overscroll-contain">
+              <div className="flex items-center justify-between mb-2">
+                <h2 className="text-sm font-bold text-gray-900 dark:text-white">
+                  {t('catalog.filters')}
+                </h2>
                 {activeFilters.length > 0 && (
-                  <span className="ml-1 rounded-full bg-primary-600 text-white text-xs px-1.5 min-w-5 text-center">
-                    {activeFilters.length}
-                  </span>
-                )}
-              </button>
-            </DialogTrigger>
-            <DialogContent title={t('catalog.filters')} className="pb-0 sm:pb-0">
-              <FilterPanel {...panelProps} />
-              {/* Stays in view at the bottom of the scrolling dialog. */}
-              <div className="sticky bottom-0 -mx-5 px-5 pb-5 sm:-mx-6 sm:px-6 sm:pb-6 mt-4 pt-3 bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800 flex gap-2">
-                {activeFilters.length > 0 && (
-                  <button type="button" onClick={clearAll} className="btn-secondary py-2.5 text-sm">
+                  <button
+                    type="button"
+                    onClick={clearAll}
+                    className="rounded text-xs font-medium text-primary-700 dark:text-primary-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                  >
                     {t('catalog.clearAll')}
                   </button>
                 )}
-                <DialogClose asChild>
-                  <button type="button" className="btn-primary flex-1 py-2.5 text-sm">
-                    {t('catalog.showResults')}
-                    {products ? ` (${products.count})` : ''}
-                  </button>
-                </DialogClose>
               </div>
-            </DialogContent>
-          </Dialog>
+              <FilterPanel {...panelProps} />
+            </div>
+          </aside>
 
-          <label htmlFor="catalog-ordering" className="sr-only">{t('catalog.orderBy')}</label>
-          <select
-            id="catalog-ordering"
-            value={ordering}
-            onChange={(e) => updateParams({ ordering: e.target.value })}
-            className="rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm max-w-[11rem] sm:max-w-none"
-          >
-            {ORDERING_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {t(o.labelKey)}
-              </option>
-            ))}
-          </select>
-        </div>
-      </header>
+          {/* Results */}
+          <section aria-label="Résultats" className="flex-1 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <p className="text-sm font-medium tabular-nums text-gray-600 dark:text-gray-400" aria-live="polite">
+                {resultCount}
+              </p>
+              <div className="flex items-center gap-2">
+                {/* Mobile: filter drawer */}
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <button
+                      type="button"
+                      className="lg:hidden btn-secondary px-4 py-2 text-sm"
+                      aria-label={t('catalog.filters')}
+                    >
+                      <SlidersHorizontal size={16} aria-hidden="true" />
+                      {t('catalog.filters')}
+                      {activeFilters.length > 0 && (
+                        <span className="ml-1 rounded-full bg-primary-600 text-white text-xs px-1.5 min-w-5 text-center tabular-nums">
+                          {activeFilters.length}
+                        </span>
+                      )}
+                    </button>
+                  </DialogTrigger>
+                  <DialogContent title={t('catalog.filters')} className="pb-0 sm:pb-0">
+                    <FilterPanel {...panelProps} />
+                    {/* Stays in view at the bottom of the scrolling dialog. */}
+                    <div className="sticky bottom-0 -mx-5 px-5 pb-5 sm:-mx-6 sm:px-6 sm:pb-6 mt-4 pt-3 bg-white dark:bg-[#140d26] border-t border-gray-900/[0.06] dark:border-white/[0.08] flex gap-2">
+                      {activeFilters.length > 0 && (
+                        <button type="button" onClick={clearAll} className="btn-secondary py-2.5 text-sm">
+                          {t('catalog.clearAll')}
+                        </button>
+                      )}
+                      <DialogClose asChild>
+                        <button type="button" className="btn-primary flex-1 py-2.5 text-sm">
+                          {t('catalog.showResults')}
+                          {products ? ` (${products.count})` : ''}
+                        </button>
+                      </DialogClose>
+                    </div>
+                  </DialogContent>
+                </Dialog>
 
-      <div className="flex gap-6">
-        {/* Desktop: sidebar */}
-        <aside className="hidden lg:block w-64 flex-shrink-0">
-          <div className="card p-4 sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
-            <div className="flex items-center justify-between mb-2">
-              <h2 className="text-sm font-bold text-gray-900 dark:text-white">
-                {t('catalog.filters')}
-              </h2>
-              {activeFilters.length > 0 && (
+                <label htmlFor="catalog-ordering" className="sr-only">{t('catalog.orderBy')}</label>
+                <select
+                  id="catalog-ordering"
+                  value={ordering}
+                  onChange={(e) => updateParams({ ordering: e.target.value })}
+                  className="input-field w-auto max-w-[11rem] py-2 sm:max-w-none"
+                >
+                  {ORDERING_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {t(o.labelKey)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {categoryChips.length > 0 && (
+              <nav
+                aria-label="Sous-catégories"
+                className="flex gap-2 overflow-x-auto overscroll-x-contain scrollbar-none pt-1 pb-3 mb-2 -mx-4 px-4 sm:-mx-1 sm:px-1"
+                data-testid="subcategory-chips"
+              >
+                {categoryChips.map((c) => {
+                  const active = cat === c.slug
+                  return (
+                    <button
+                      key={c.slug}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => change({ category: active && !activeFamily ? undefined : c.slug, attrs: {} })}
+                      className={cn(
+                        'shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-full text-sm font-medium whitespace-nowrap border transition-[background-color,border-color,color] duration-200',
+                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0f0a1e]',
+                        active
+                          ? 'bg-primary-600 text-white border-primary-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_6px_14px_-8px_rgba(124,58,237,0.8)]'
+                          : 'border-white/80 bg-white/70 text-gray-700 shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(46,16,101,0.09)] hover:border-primary-200 hover:text-primary-700 dark:border-white/10 dark:bg-white/[0.05] dark:text-gray-300 dark:shadow-none dark:hover:border-primary-400/40 dark:hover:text-white'
+                      )}
+                    >
+                      {c.label}
+                      {c.count !== undefined && (
+                        <span className={cn('text-xs tabular-nums', active ? 'text-primary-100' : 'text-gray-500 dark:text-gray-400')}>
+                          {c.count}
+                        </span>
+                      )}
+                    </button>
+                  )
+                })}
+              </nav>
+            )}
+            {activeFilters.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 mb-5" data-testid="active-filters">
+                {activeFilters.map((f) => (
+                  <span
+                    key={f.key}
+                    className="inline-flex items-center gap-1 rounded-full bg-primary-500/10 py-1 pl-3 pr-1 text-xs font-medium text-primary-800 ring-1 ring-inset ring-primary-500/20 dark:bg-primary-400/10 dark:text-primary-200 dark:ring-primary-400/25"
+                  >
+                    {f.label}
+                    <button
+                      type="button"
+                      onClick={f.remove}
+                      aria-label={`Retirer le filtre ${typeof f.label === 'string' ? f.label : ''}`.trim()}
+                      className="p-1 -my-0.5 rounded-full transition-colors hover:bg-primary-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                    >
+                      <X size={14} aria-hidden="true" />
+                    </button>
+                  </span>
+                ))}
                 <button
                   type="button"
                   onClick={clearAll}
-                  className="text-xs text-primary-600 dark:text-primary-400 hover:underline"
+                  className="rounded text-xs text-gray-600 underline underline-offset-2 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                 >
                   {t('catalog.clearAll')}
                 </button>
-              )}
-            </div>
-            <FilterPanel {...panelProps} />
-          </div>
-        </aside>
-
-        {/* Results */}
-        <section className="flex-1 min-w-0">
-          {categoryChips.length > 0 && (
-            <nav
-              aria-label="Sous-catégories"
-              className="flex gap-2 overflow-x-auto overscroll-x-contain scrollbar-none pb-2 mb-3 -mx-4 px-4 sm:-mx-1 sm:px-1"
-              data-testid="subcategory-chips"
-            >
-              {categoryChips.map((c) => {
-                const active = cat === c.slug
-                return (
-                  <button
-                    key={c.slug}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => change({ category: active && !activeFamily ? undefined : c.slug, attrs: {} })}
-                    className={
-                      'shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-full text-sm whitespace-nowrap border transition-colors ' +
-                      (active
-                        ? 'bg-primary-600 text-white border-primary-600'
-                        : 'border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-primary-400')
-                    }
-                  >
-                    {c.label}
-                    {c.count !== undefined && (
-                      <span className={active ? 'text-primary-100 text-xs' : 'text-gray-400 text-xs'}>{c.count}</span>
-                    )}
-                  </button>
-                )
-              })}
-            </nav>
-          )}
-          {activeFilters.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 mb-4" data-testid="active-filters">
-              {activeFilters.map((f) => (
-                <span
-                  key={f.key}
-                  className="inline-flex items-center gap-1 text-xs bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300 pl-2.5 pr-1 py-1 rounded-full"
-                >
-                  {f.label}
-                  <button
-                    type="button"
-                    onClick={f.remove}
-                    aria-label={`Retirer le filtre ${typeof f.label === 'string' ? f.label : ''}`.trim()}
-                    className="p-1 -my-0.5 rounded-full hover:bg-primary-200 dark:hover:bg-primary-800"
-                  >
-                    <X size={14} />
-                  </button>
-                </span>
-              ))}
-              <button
-                type="button"
-                onClick={clearAll}
-                className="text-xs text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 underline"
-              >
-                {t('catalog.clearAll')}
-              </button>
-            </div>
-          )}
-          {error ? (
-            <div className="card p-10 text-center text-sm text-gray-500 dark:text-gray-400">
-              {getErrorMessage(error)}
-            </div>
-          ) : isLoading ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-              {[...Array(8)].map((_, i) => (
-                <div key={i} className="card overflow-hidden animate-pulse">
-                  <div className="aspect-[4/3] bg-gray-200 dark:bg-gray-700" />
-                  <div className="p-3 space-y-2">
-                    <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-2/3" />
-                    <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-4/5" />
+              </div>
+            )}
+            {error ? (
+              <EmptyState
+                icon={CloudOff}
+                tone="warning"
+                title="Les annonces n’ont pas pu être chargées"
+                description={getErrorMessage(error)}
+              />
+            ) : isLoading ? (
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4" aria-hidden="true">
+                {[...Array(8)].map((_, i) => (
+                  <div key={i} className="card overflow-hidden">
+                    <div className="aspect-[4/3] animate-pulse bg-gray-900/[0.06] dark:bg-white/[0.06]" />
+                    <div className="p-3.5 space-y-2">
+                      <div className="h-3 w-2/3 animate-pulse rounded bg-gray-900/[0.06] dark:bg-white/[0.06]" />
+                      <div className="h-4 w-4/5 animate-pulse rounded bg-gray-900/[0.06] dark:bg-white/[0.06]" />
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          ) : !products || products.results.length === 0 ? (
-            <div className="card p-10 text-center" data-testid="catalog-empty">
-              <Package size={48} className="mx-auto text-gray-300 mb-3" />
-              <p className="text-gray-500 dark:text-gray-400 text-sm">{t('catalog.empty')}</p>
-            </div>
-          ) : (
-            <>
-              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4" data-testid="catalog-grid">
-                {products.results.map((product) => (
-                  <ProductCard key={product.id} product={product} />
                 ))}
               </div>
-              <Pagination
-                page={page}
-                totalPages={totalPages}
-                onChange={(p) => updateParams({ page: p === 1 ? null : String(p) }, false)}
-                className="mt-8"
+            ) : !products || products.results.length === 0 ? (
+              <EmptyState
+                data-testid="catalog-empty"
+                icon={PackageSearch}
+                title={t('catalog.empty')}
+                description={
+                  activeFilters.length > 0
+                    ? 'Retirez un filtre ou élargissez la recherche.'
+                    : q
+                      ? 'Essayez un autre terme de recherche.'
+                      : undefined
+                }
+                action={
+                  activeFilters.length > 0 ? (
+                    <button type="button" onClick={clearAll} className="btn-secondary text-sm">
+                      {t('catalog.clearAll')}
+                    </button>
+                  ) : undefined
+                }
               />
-            </>
-          )}
+            ) : (
+              <>
+                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4" data-testid="catalog-grid">
+                  {products.results.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+                <Pagination
+                  page={page}
+                  totalPages={totalPages}
+                  onChange={(p) => updateParams({ page: p === 1 ? null : String(p) }, false)}
+                  className="mt-10"
+                />
+              </>
+            )}
 
-          {cat && (
-            <p className="mt-6 text-xs text-gray-400 text-center">
-              {t('catalog.filteredBy')}{' '}
-              <Link to="/products" className="text-primary-600 dark:text-primary-400 underline">
-                {t('catalog.clearCategory')}
-              </Link>
-            </p>
-          )}
-        </section>
+            {cat && (
+              <p className="mt-8 text-xs text-gray-500 dark:text-gray-400 text-center">
+                {t('catalog.filteredBy')}{' '}
+                <Link to="/products" className="text-primary-700 dark:text-primary-300 underline underline-offset-2">
+                  {t('catalog.clearCategory')}
+                </Link>
+              </p>
+            )}
+          </section>
+        </div>
       </div>
-    </div>
+    </>
   )
 }

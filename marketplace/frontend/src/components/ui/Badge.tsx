@@ -3,16 +3,16 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const badgeVariants = cva(
-  'inline-flex items-center gap-1 text-xs font-medium px-2.5 py-0.5 rounded-full',
+  'inline-flex items-center gap-1 whitespace-nowrap text-xs font-medium px-2.5 py-0.5 rounded-full ring-1 ring-inset',
   {
     variants: {
       variant: {
-        neutral: 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400',
-        success: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400',
-        warning: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400',
-        danger: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400',
-        info: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400',
-        primary: 'bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300',
+        neutral: 'bg-gray-900/[0.04] text-gray-700 ring-gray-900/10 dark:bg-white/[0.06] dark:text-gray-300 dark:ring-white/10',
+        success: 'bg-green-50 text-green-700 ring-green-600/20 dark:bg-green-400/10 dark:text-green-300 dark:ring-green-400/25',
+        warning: 'bg-amber-50 text-amber-800 ring-amber-600/20 dark:bg-amber-400/10 dark:text-amber-300 dark:ring-amber-400/25',
+        danger: 'bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-400/10 dark:text-red-300 dark:ring-red-400/25',
+        info: 'bg-sky-50 text-sky-700 ring-sky-600/20 dark:bg-sky-400/10 dark:text-sky-300 dark:ring-sky-400/25',
+        primary: 'bg-primary-50 text-primary-700 ring-primary-600/20 dark:bg-primary-400/10 dark:text-primary-200 dark:ring-primary-400/25',
       },
     },
     defaultVariants: {

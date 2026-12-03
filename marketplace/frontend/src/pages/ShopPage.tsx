@@ -2,10 +2,14 @@ import { useParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { shopService } from '@/services/shopService'
 import { productService } from '@/services/productService'
-import { Phone, MessageCircle, MapPin, Package } from 'lucide-react'
+import { Phone, MessageCircle, MapPin, Package, PackageOpen } from 'lucide-react'
 import { getErrorMessage } from '@/services/api'
 import { normalizePhone } from '@/lib/phone'
 import ProductCard from '@/components/ProductCard'
+import { PageHero } from '@/components/ui/PageHero'
+import { EmptyState } from '@/components/ui/EmptyState'
+
+const SKELETON_ON_NIGHT = 'animate-pulse rounded-lg bg-white/10'
 
 export default function ShopPage() {
   const { slug } = useParams<{ slug: string }>()
@@ -26,22 +30,45 @@ export default function ShopPage() {
     enabled: !!slug,
   })
 
+  // The night band is already there while the shop loads, so the page does
+  // not jump (and the header does not flip) when it arrives.
   if (isLoading) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="animate-pulse text-gray-400">Chargement de la boutique…</div>
-      </div>
+      <PageHero
+        eyebrow="Boutique"
+        containerClassName="max-w-5xl"
+        media={<div aria-hidden="true" className={`size-20 rounded-2xl ${SKELETON_ON_NIGHT}`} />}
+        title={
+          <>
+            <span className="sr-only">Chargement de la boutique…</span>
+            <span aria-hidden="true" className={`block h-10 w-64 max-w-full ${SKELETON_ON_NIGHT}`} />
+          </>
+        }
+        description={<span aria-hidden="true" className={`block h-4 w-48 ${SKELETON_ON_NIGHT}`} />}
+      />
     )
   }
 
   if (error) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-20 text-center">
-        <Package size={56} className="mx-auto text-gray-300 mb-4" />
-        <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Boutique introuvable</h1>
-        <p className="text-gray-500 text-sm mb-6">{getErrorMessage(error)}</p>
-        <Link to="/" className="btn-primary px-6">Retour à l'accueil</Link>
-      </div>
+      <PageHero
+        eyebrow="Boutique"
+        title="Boutique introuvable"
+        description={getErrorMessage(error)}
+        containerClassName="max-w-5xl"
+      >
+        <div className="mt-7 flex flex-wrap gap-3">
+          <Link to="/sellers" className="btn-primary px-6">
+            Voir les vendeurs
+          </Link>
+          <Link
+            to="/"
+            className="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/[0.07] px-5 py-2.5 font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-colors hover:border-white/30 hover:bg-white/[0.13] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-300"
+          >
+            Retour à l'accueil
+          </Link>
+        </div>
+      </PageHero>
     )
   }
 
@@ -49,95 +76,99 @@ export default function ShopPage() {
   const tel = normalizePhone(shop.phone)
   const wa = normalizePhone(shop.whatsapp || shop.phone)
   const shopProducts = products?.results ?? []
+  const productCount = products?.count ?? shop.product_count
+
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
-      {/* Shop header */}
-      <div className="card p-6 md:p-8 mb-8">
-        <div className="flex flex-col sm:flex-row items-start gap-6">
-          {/* Logo */}
-          <div className="w-20 h-20 rounded-2xl bg-primary-100 dark:bg-primary-900/40 flex items-center justify-center flex-shrink-0 overflow-hidden">
+    <>
+      <PageHero
+        eyebrow="Boutique"
+        title={shop.name}
+        containerClassName="max-w-5xl"
+        media={
+          <div className="grid size-20 place-items-center overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-b from-primary-400/25 to-primary-600/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_18px_40px_-18px_rgba(124,58,237,0.8)]">
             {shop.logo ? (
-              <img src={shop.logo} alt={shop.name} className="w-full h-full object-cover" />
+              <img src={shop.logo} alt={shop.name} className="size-full object-cover" />
             ) : (
-              <span className="text-2xl font-bold text-primary-600 font-display">
+              <span aria-hidden="true" className="font-display text-3xl font-bold text-primary-200">
                 {shop.name.charAt(0).toUpperCase()}
               </span>
             )}
           </div>
-          <div className="flex-1 min-w-0">
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white font-display">
-              {shop.name}
-            </h1>
-            <div className="flex flex-wrap items-center gap-3 mt-2 text-sm text-gray-500 dark:text-gray-400">
+        }
+        description={
+          <>
+            <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/70 sm:text-base">
               {shop.location && (
-                <span className="flex items-center gap-1">
-                  <MapPin size={14} /> {shop.location}
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin size={15} aria-hidden="true" /> {shop.location}
                 </span>
               )}
-              <span className="inline-flex items-center gap-1">
-                <Package size={14} /> {shop.product_count} produits
+              <span className="inline-flex items-center gap-1.5 tabular-nums">
+                <Package size={15} aria-hidden="true" /> {productCount} produit{productCount !== 1 ? 's' : ''}
               </span>
-            </div>
+            </span>
             {shop.description && (
-              <p className="text-gray-600 dark:text-gray-300 mt-3 text-sm leading-relaxed">
-                {shop.description}
-              </p>
+              <span className="mt-3 block text-sm leading-relaxed text-white/70 sm:text-base">{shop.description}</span>
             )}
-          </div>
-        </div>
-
-        {/* CTAs */}
-        <div className="flex flex-wrap gap-3 mt-6">
-          {shop.phone && (
-            <a href={`tel:${tel}`} className="btn-primary flex-1 min-w-40">
-              <Phone size={16} />
-              Appeler
-            </a>
-          )}
-          {(shop.whatsapp || shop.phone) && (
-            <a
-              href={`https://wa.me/${wa.replace('+', '')}?text=${encodeURIComponent(`Bonjour, je suis intéressé par les produits de ${shop.name} sur PC Paradis.`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-secondary flex-1"
-              style={{ borderColor: '#25D366', color: '#128C7E' }}
-            >
-              <MessageCircle size={16} />
-              WhatsApp
-            </a>
-          )}
-        </div>
-      </div>
+          </>
+        }
+        aside={
+          (shop.phone || shop.whatsapp) && (
+            <div className="flex flex-wrap gap-3">
+              {shop.phone && (
+                <a href={`tel:${tel}`} className="btn-primary min-w-36 flex-1 py-3 lg:flex-none">
+                  <Phone size={16} aria-hidden="true" />
+                  Appeler
+                </a>
+              )}
+              {(shop.whatsapp || shop.phone) && (
+                <a
+                  href={`https://wa.me/${wa.replace('+', '')}?text=${encodeURIComponent(`Bonjour, je suis intéressé par les produits de ${shop.name} sur PC Paradis.`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-whatsapp min-w-36 flex-1 py-3 lg:flex-none"
+                >
+                  <MessageCircle size={16} aria-hidden="true" />
+                  WhatsApp
+                </a>
+              )}
+            </div>
+          )
+        }
+      />
 
       {/* Products */}
-      <section>
-        <h2 className="section-title mb-4">
-          Produits <span className="text-gray-400 text-base">({products?.count ?? shop.product_count})</span>
-        </h2>
+      <section aria-labelledby="shop-products-title" className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+        <div className="mb-6 flex items-end justify-between gap-4">
+          <div>
+            <p className="eyebrow">Annonces</p>
+            <h2 id="shop-products-title" className="section-title mt-2">
+              Produits <span className="text-base font-medium tabular-nums text-gray-500 dark:text-gray-400">({productCount})</span>
+            </h2>
+          </div>
+        </div>
         {!products ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4" aria-hidden="true">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="card overflow-hidden animate-pulse">
-                <div className="aspect-[4/3] bg-gray-200 dark:bg-gray-700" />
-                <div className="p-3 space-y-2">
-                  <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-2/3" />
-                  <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-4/5" />
+              <div key={i} className="card overflow-hidden">
+                <div className="aspect-[4/3] animate-pulse bg-gray-900/[0.06] dark:bg-white/[0.06]" />
+                <div className="p-3.5 space-y-2">
+                  <div className="h-3 w-2/3 animate-pulse rounded bg-gray-900/[0.06] dark:bg-white/[0.06]" />
+                  <div className="h-4 w-4/5 animate-pulse rounded bg-gray-900/[0.06] dark:bg-white/[0.06]" />
                 </div>
               </div>
             ))}
           </div>
         ) : shopProducts.length === 0 ? (
-          <div className="card p-10 text-center text-sm text-gray-500 dark:text-gray-400">
-            {"Cette boutique n'a pas encore de produits publiés."}
-          </div>
+          <EmptyState icon={PackageOpen} title="Cette boutique n'a pas encore de produits publiés." />
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
             {shopProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
         )}
       </section>
-    </div>
+    </>
   )
 }

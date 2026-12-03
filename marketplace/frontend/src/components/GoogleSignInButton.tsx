@@ -89,16 +89,16 @@ export default function GoogleSignInButton({
   return (
     <div>
       <div className="relative my-2 flex items-center" aria-hidden="true">
-        <div className="flex-grow border-t border-gray-200 dark:border-gray-700" />
-        <span className="mx-3 text-xs uppercase text-gray-400">ou</span>
-        <div className="flex-grow border-t border-gray-200 dark:border-gray-700" />
+        <div className="flex-grow border-t border-gray-900/10 dark:border-white/10" />
+        <span className="mx-3 text-xs font-medium uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400">ou</span>
+        <div className="flex-grow border-t border-gray-900/10 dark:border-white/10" />
       </div>
       <button
         type="button"
         onClick={handleClick}
         disabled={!ready || pending}
         aria-busy={pending}
-        className="w-full inline-flex items-center justify-center gap-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-4 py-3 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+        className="w-full inline-flex items-center justify-center gap-3 rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-700 shadow-[inset_0_1px_0_#fff,0_1px_2px_rgba(16,24,40,0.05)] transition-[background-color,border-color,transform] duration-200 hover:bg-gray-50 active:scale-[0.98] dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-gray-100 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:bg-white/[0.09] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0f0a1e] disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100"
       >
         <GoogleLogo />
         {pending ? 'Connexion à Google…' : label}

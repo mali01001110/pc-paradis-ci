@@ -6,6 +6,9 @@ import { productService, categoryService } from '@/services/productService'
 import { getErrorMessage } from '@/services/api'
 import ImageUploadZone from '@/components/ImageUploadZone'
 import type { AttributeDefinition, Category, ProductCreatePayload, ProductImage } from '@/types/product'
+import { DashboardHeader } from '@/components/dashboard/DashboardHeader'
+import { LoadingState } from '@/components/ui/LoadingState'
+import { FormAlert } from '@/components/ui/FormAlert'
 
 const CONDITIONS = [
   { value: 'NEUF', label: 'Neuf' },
@@ -287,7 +290,7 @@ export default function ProductFormPage() {
             type="checkbox"
             checked={value === true}
             onChange={(e) => setAttrValues({ ...attrValues, [def.id]: e.target.checked })}
-            className="w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+            className="size-4 rounded accent-primary-600"
           />
           {attrLabel(def)}
         </label>
@@ -296,25 +299,25 @@ export default function ProductFormPage() {
     if (def.value_type === 'multiselect') {
       const selected = Array.isArray(value) ? (value as string[]) : []
       return (
-        <div key={def.id}>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-            {attrLabel(def)} {def.required && <span className="text-red-500">*</span>}
-          </label>
+        <fieldset key={def.id}>
+          <legend className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            {attrLabel(def)} {def.required && <span aria-hidden="true" className="text-red-600 dark:text-red-400">*</span>}
+          </legend>
           <div className="flex flex-wrap gap-2">
             {(def.options ?? []).map((opt) => {
               const checked = (Array.isArray(value) ? value : []).includes(opt)
               return (
                 <label
                   key={opt}
-                  className={`px-3 py-1.5 rounded-full text-sm border cursor-pointer transition-colors ${
+                  className={`px-3 py-1.5 rounded-full text-sm font-medium border cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-500 has-[:focus-visible]:ring-offset-2 dark:has-[:focus-visible]:ring-offset-[#0f0a1e] ${
                     checked
-                      ? 'bg-primary-600 text-white border-primary-600'
-                      : 'border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-primary-400'
+                      ? 'bg-primary-600 text-white border-primary-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
+                      : 'border-gray-900/10 bg-white/70 text-gray-700 hover:border-primary-300 hover:bg-primary-50 dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-gray-300 dark:hover:border-primary-400/40 dark:hover:bg-white/[0.08]'
                   }`}
                 >
                   <input
                     type="checkbox"
-                    className="hidden"
+                    className="sr-only"
                     checked={checked}
                     onChange={(e) => {
                       const current = Array.isArray(attrValues[def.id])
@@ -333,16 +336,17 @@ export default function ProductFormPage() {
               )
             })}
           </div>
-        </div>
+        </fieldset>
       )
     }
     if (def.value_type === 'select') {
       return (
         <div key={def.id}>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            {attrLabel(def)} {def.required && <span className="text-red-500">*</span>}
+          <label htmlFor={`attr-${def.id}`} className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            {attrLabel(def)} {def.required && <span aria-hidden="true" className="text-red-600 dark:text-red-400">*</span>}
           </label>
           <select
+            id={`attr-${def.id}`}
             value={typeof value === 'string' ? value : ''}
             onChange={(e) => setAttrValues({ ...attrValues, [def.id]: e.target.value })}
             className="input-field"
@@ -359,10 +363,11 @@ export default function ProductFormPage() {
     }
     return (
       <div key={def.id}>
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-          {attrLabel(def)} {def.required && <span className="text-red-500">*</span>}
+        <label htmlFor={`attr-${def.id}`} className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          {attrLabel(def)} {def.required && <span aria-hidden="true" className="text-red-600 dark:text-red-400">*</span>}
         </label>
         <input
+          id={`attr-${def.id}`}
           type={def.value_type === 'number' ? 'number' : 'text'}
           value={typeof value === 'string' || typeof value === 'number' ? String(value) : ''}
           onChange={(e) => setAttrValues({ ...attrValues, [def.id]: e.target.value })}
@@ -373,41 +378,41 @@ export default function ProductFormPage() {
   }
 
   if (isEdit && !product) {
-    return <div className="p-8 text-gray-400">Chargement...</div>
+    return (
+      <div className="p-4 sm:p-6 lg:p-8 max-w-3xl">
+        <LoadingState />
+      </div>
+    )
   }
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-3xl">
-      <div className="flex items-center gap-3 mb-8">
-        <Link
-          to="/seller/products"
-          className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
-        >
-          <ArrowLeft size={20} />
-        </Link>
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display">
-            {isEdit ? 'Modifier le produit' : 'Ajouter un produit'}
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-            Annonce gratuite, visible sur votre boutique.
-          </p>
-        </div>
-      </div>
+      <Link
+        to="/seller/products"
+        className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-gray-900/[0.08] bg-white/70 px-3 py-1.5 text-sm font-medium text-gray-600 shadow-[inset_0_1px_0_#fff] backdrop-blur transition-colors hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-white/10 dark:bg-white/[0.05] dark:text-gray-300 dark:shadow-none dark:hover:text-white"
+      >
+        <ArrowLeft size={15} aria-hidden="true" />
+        Retour à mes produits
+      </Link>
+      <DashboardHeader
+        title={isEdit ? 'Modifier le produit' : 'Ajouter un produit'}
+        description="Annonce gratuite, visible sur votre boutique."
+      />
 
       {error && (
-        <div className="mb-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 p-3 text-sm text-red-700 dark:text-red-400">
+        <FormAlert tone="error" className="mb-4">
           {error}
-        </div>
+        </FormAlert>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="card p-4 sm:p-6 space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Titre de l&apos;annonce <span className="text-red-500">*</span>
+            <label htmlFor="pf-title" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Titre de l&apos;annonce <span aria-hidden="true" className="text-red-600 dark:text-red-400">*</span>
             </label>
             <input
+              id="pf-title"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               className="input-field"
@@ -418,11 +423,12 @@ export default function ProductFormPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                {"Catégorie"} <span className="text-red-500">*</span>
+              <label htmlFor="pf-category" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                {"Catégorie"} <span aria-hidden="true" className="text-red-600 dark:text-red-400">*</span>
               </label>
               <select
-                value={form.category_id}
+                id="pf-category"
+              value={form.category_id}
                 onChange={(e) => handleCategoryChange(e.target.value)}
                 className="input-field"
               >
@@ -438,11 +444,12 @@ export default function ProductFormPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label htmlFor="pf-brand" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 Marque
               </label>
               <select
-                value={form.brand_id}
+                id="pf-brand"
+              value={form.brand_id}
                 onChange={(e) => setForm({ ...form, brand_id: e.target.value })}
                 className="input-field"
               >
@@ -461,15 +468,17 @@ export default function ProductFormPage() {
                   onChange={(e) => setCustomBrand(e.target.value)}
                   className="input-field mt-2"
                   placeholder="Nom de la marque"
+                  aria-label="Nom de la marque"
                 />
               )}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label htmlFor="pf-model" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 {"Modèle"}
               </label>
               <input
-                value={form.model}
+                id="pf-model"
+              value={form.model}
                 onChange={(e) => setForm({ ...form, model: e.target.value })}
                 className="input-field"
                 placeholder="RTX 4070 Gaming X Trio"
@@ -478,10 +487,11 @@ export default function ProductFormPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label htmlFor="pf-description" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Description
             </label>
             <textarea
+              id="pf-description"
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               rows={5}
@@ -492,24 +502,26 @@ export default function ProductFormPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Prix (FCFA) <span className="text-red-500">*</span>
+              <label htmlFor="pf-price" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Prix (FCFA) <span aria-hidden="true" className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="number"
                 min={1}
-                value={form.price}
+                id="pf-price"
+              value={form.price}
                 onChange={(e) => setForm({ ...form, price: e.target.value })}
                 className="input-field"
                 placeholder="450000"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label htmlFor="pf-condition" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                 {"État"}
               </label>
               <select
-                value={form.condition}
+                id="pf-condition"
+              value={form.condition}
                 onChange={(e) => setForm({ ...form, condition: e.target.value })}
                 className="input-field"
               >
@@ -524,15 +536,15 @@ export default function ProductFormPage() {
         </div>
 
         <div className="card p-4 sm:p-6">
-          <h2 className="font-semibold text-gray-900 dark:text-white mb-4">
+          <h2 className="font-display font-semibold text-gray-900 dark:text-white mb-4">
             {"Caractéristiques"}
           </h2>
           {!categorySlug ? (
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               {"Choisissez une catégorie pour voir les champs spécifiques."}
             </p>
           ) : attributes && attributes.length === 0 ? (
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               {"Aucune caractéristique définie pour cette catégorie."}
             </p>
           ) : (
@@ -541,8 +553,8 @@ export default function ProductFormPage() {
         </div>
 
         <div className="card p-4 sm:p-6">
-          <h2 className="font-semibold text-gray-900 dark:text-white mb-1">Photos</h2>
-          <p className="text-sm text-gray-400 mb-3">
+          <h2 className="font-display font-semibold text-gray-900 dark:text-white mb-1">Photos</h2>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
             {"Jusqu'à"} {MAX_IMAGES} images (JPG, PNG, WebP). La première image est la photo principale.
           </p>
           <ImageUploadZone
@@ -558,11 +570,13 @@ export default function ProductFormPage() {
         </div>
 
         <div className="card p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <h2 className="font-display font-semibold text-gray-900 dark:text-white sm:col-span-2">Contact et localisation</h2>
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label htmlFor="pf-phone" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               {"Téléphone"}
             </label>
             <input
+              id="pf-phone"
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
               className="input-field"
@@ -570,10 +584,11 @@ export default function ProductFormPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label htmlFor="pf-whatsapp" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               WhatsApp
             </label>
             <input
+              id="pf-whatsapp"
               value={form.whatsapp}
               onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
               className="input-field"
@@ -581,10 +596,11 @@ export default function ProductFormPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label htmlFor="pf-city" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Ville
             </label>
             <input
+              id="pf-city"
               value={form.city}
               onChange={(e) => setForm({ ...form, city: e.target.value })}
               className="input-field"
@@ -592,10 +608,11 @@ export default function ProductFormPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label htmlFor="pf-commune" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Commune
             </label>
             <input
+              id="pf-commune"
               value={form.commune}
               onChange={(e) => setForm({ ...form, commune: e.target.value })}
               className="input-field"
@@ -608,7 +625,7 @@ export default function ProductFormPage() {
           <button type="submit" className="btn-primary px-8 inline-flex items-center gap-2 py-3 sm:py-2.5" disabled={submitMutation.isPending}>
             {submitMutation.isPending ? (
               <>
-                <Loader2 size={16} className="animate-spin" /> Publication...
+                <Loader2 size={16} aria-hidden="true" className="animate-spin" /> Publication…
               </>
             ) : (
               'Publier le produit'

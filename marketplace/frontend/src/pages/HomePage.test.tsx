@@ -108,7 +108,9 @@ describe('HomePage', () => {
 
   it('renders the hero headline', () => {
     renderWithProviders(<HomePage />)
-    expect(screen.getByText('LE HARDWARE PC & GAMING')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      /Le hardware PC & gaming\s*en un seul endroit/
+    )
   })
 
   it('renders the seller CTA link', () => {

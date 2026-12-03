@@ -16,7 +16,7 @@ export function sellerDisplayName(seller: Seller): string {
 }
 
 const ITEM_CLASS =
-  'flex w-full items-center gap-2.5 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 focus:bg-gray-100 dark:focus:bg-gray-800 focus:outline-none rounded-lg'
+  'flex w-full items-center gap-2.5 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-900/[0.05] dark:hover:bg-white/[0.07] focus:bg-gray-900/[0.05] dark:focus:bg-white/[0.07] focus:outline-none rounded-xl'
 
 export default function UserMenu({ seller, onLogout }: UserMenuProps) {
   const [open, setOpen] = useState(false)
@@ -58,7 +58,7 @@ export default function UserMenu({ seller, onLogout }: UserMenuProps) {
         aria-controls={open ? menuId : undefined}
         aria-label={`Compte de ${name}`}
         title={name}
-        className="flex items-center gap-1 rounded-full p-0.5 pr-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+        className="flex items-center gap-1 rounded-full p-0.5 pr-1.5 hover:bg-gray-900/[0.05] dark:hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
       >
         <Avatar src={photo} name={name} size="sm" className="ring-2 ring-primary-100 dark:ring-primary-900/60" />
         <ChevronDown
@@ -73,9 +73,9 @@ export default function UserMenu({ seller, onLogout }: UserMenuProps) {
           id={menuId}
           role="menu"
           aria-label="Menu du compte"
-          className="absolute right-0 mt-2 w-64 rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-[#160f2b] shadow-lg p-1.5 z-50"
+          className="glass-panel absolute right-0 mt-2 w-64 rounded-2xl p-1.5 z-50"
         >
-          <div className="flex items-center gap-3 px-3 py-2.5 mb-1 border-b border-gray-100 dark:border-gray-800">
+          <div className="flex items-center gap-3 px-3 py-2.5 mb-1 border-b border-gray-900/[0.06] dark:border-white/[0.08]">
             <Avatar src={photo} name={name} size="md" />
             <div className="min-w-0">
               <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{name}</p>

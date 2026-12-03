@@ -1,22 +1,44 @@
 import { useQuery } from '@tanstack/react-query'
-import { Phone, MessageCircle, Users, Loader2 } from 'lucide-react'
+import { Phone, MessageCircle, Users, Eye, CloudOff, Inbox } from 'lucide-react'
 import { contactService, type ContactEvent, type ContactStat } from '@/services/productService'
+import { DashboardHeader } from '@/components/dashboard/DashboardHeader'
+import { StatCard } from '@/components/ui/StatCard'
+import { Badge } from '@/components/ui/Badge'
+import { LoadingState } from '@/components/ui/LoadingState'
+import { EmptyState } from '@/components/ui/EmptyState'
+
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 
 export default function ContactsPage() {
-  const { data: stats, isLoading: statsLoading } = useQuery({
+  const { data: stats, isLoading: statsLoading, isError: statsError } = useQuery({
     queryKey: ['contact-stats'],
     queryFn: async () => (await contactService.getStats()).data,
   })
 
-  const { data: events, isLoading: eventsLoading } = useQuery({
+  const { data: events, isLoading: eventsLoading, isError: eventsError } = useQuery({
     queryKey: ['contacts'],
     queryFn: async () => (await contactService.getContacts()).data,
   })
 
+  const header = (
+    <DashboardHeader title="Contacts" description="Suivi des contacts reçus sur vos annonces (appels et WhatsApp)." />
+  )
+
   if (statsLoading || eventsLoading) {
     return (
-      <div className="p-8 text-gray-400 flex items-center gap-2">
-        <Loader2 size={18} className="animate-spin" /> Chargement…
+      <div className="p-4 sm:p-6 lg:p-8">
+        {header}
+        <LoadingState />
+      </div>
+    )
+  }
+
+  if (statsError || eventsError) {
+    return (
+      <div className="p-4 sm:p-6 lg:p-8">
+        {header}
+        <EmptyState icon={CloudOff} tone="warning" title="Impossible de charger vos contacts." description="Vérifiez votre connexion puis rechargez la page." />
       </div>
     )
   }
@@ -26,99 +48,84 @@ export default function ContactsPage() {
   const totalViews = (stats ?? []).reduce((sum, s) => sum + s.views_count, 0)
   const totalContacts = (stats ?? []).reduce((sum, s) => sum + s.total_contacts, 0)
 
-  const statsCards = [
-    { label: 'Contacts totaux', value: totalContacts, icon: Users, color: 'text-primary-600 bg-primary-50 dark:bg-primary-900/20' },
-    { label: 'Appels (téléphone)', value: totalPhone, icon: Phone, color: 'text-green-600 bg-green-50 dark:bg-green-900/20' },
-    { label: 'Messages WhatsApp', value: totalWhatsapp, icon: MessageCircle, color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20' },
-    { label: 'Vues produits', value: totalViews, icon: Users, color: 'text-blue-600 bg-blue-50 dark:bg-blue-900/20' },
-  ]
-
-  const formatDate = (iso: string) =>
-    new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-
   return (
     <div className="p-4 sm:p-6 lg:p-8">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display">Contacts</h1>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-          Suivi des contacts reçus sur vos annonces (appels et WhatsApp).
-        </p>
-      </div>
+      {header}
 
-      {/* Stats cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
-        {statsCards.map((card) => {
-          const Icon = card.icon
-          return (
-            <div key={card.label} className="card p-4 sm:p-5">
-              <div className={`w-10 h-10 rounded-lg flex items-center justify-center mb-3 ${card.color}`}>
-                <Icon size={20} />
-              </div>
-              <div className="text-2xl font-bold text-gray-900 dark:text-white">{card.value}</div>
-              <div className="text-sm text-gray-500 dark:text-gray-400">{card.label}</div>
-            </div>
-          )
-        })}
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <StatCard label="Contacts totaux" value={totalContacts.toLocaleString('fr-FR')} icon={Users} tone="primary" />
+        <StatCard label="Appels (téléphone)" value={totalPhone.toLocaleString('fr-FR')} icon={Phone} tone="violet" />
+        <StatCard label="Messages WhatsApp" value={totalWhatsapp.toLocaleString('fr-FR')} icon={MessageCircle} tone="emerald" />
+        <StatCard label="Vues produits" value={totalViews.toLocaleString('fr-FR')} icon={Eye} tone="sky" />
       </div>
 
       {/* Per-product stats */}
       {(stats ?? []).length > 0 && (
-        <div className="card p-4 sm:p-6 mb-8">
-          <h2 className="font-semibold text-gray-900 dark:text-white mb-4">Performance par produit</h2>
-          <div className="space-y-3">
+        <section aria-labelledby="contacts-per-product" className="card mb-8 p-4 sm:p-6">
+          <h2 id="contacts-per-product" className="mb-4 font-display font-semibold text-gray-900 dark:text-white">
+            Performance par produit
+          </h2>
+          <ul role="list" className="divide-y divide-gray-900/[0.06] dark:divide-white/[0.08]">
             {stats?.map((s: ContactStat) => (
-              <div key={s.id} className="flex items-center justify-between gap-3 sm:gap-4 py-2 border-b border-gray-100 dark:border-gray-800 last:border-0">
+              <li key={s.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0 sm:gap-4">
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium text-gray-900 dark:text-white truncate">{s.title}</div>
-                  <div className="text-xs text-gray-400">{s.views_count} vues</div>
+                  <div className="truncate text-sm font-medium text-gray-900 dark:text-white">{s.title}</div>
+                  <div className="text-xs tabular-nums text-gray-500 dark:text-gray-400">{s.views_count} vues</div>
                 </div>
-                <div className="flex items-center gap-3 sm:gap-4 text-sm flex-shrink-0">
-                  <span className="inline-flex items-center gap-1 text-green-600 dark:text-green-400">
-                    <Phone size={13} /> {s.phone_contacts}
+                <div className="flex flex-shrink-0 items-center gap-3 text-sm tabular-nums text-gray-600 dark:text-gray-400 sm:gap-4">
+                  <span className="inline-flex items-center gap-1">
+                    <Phone size={13} aria-hidden="true" /> {s.phone_contacts}
+                    <span className="sr-only">appels</span>
                   </span>
-                  <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                    <MessageCircle size={13} /> {s.whatsapp_contacts}
+                  <span className="inline-flex items-center gap-1">
+                    <MessageCircle size={13} aria-hidden="true" /> {s.whatsapp_contacts}
+                    <span className="sr-only">messages WhatsApp</span>
                   </span>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+        </section>
       )}
 
       {/* Contact history */}
-      <div className="card p-4 sm:p-6">
-        <h2 className="font-semibold text-gray-900 dark:text-white mb-4">Historique des contacts</h2>
+      <section aria-labelledby="contacts-history" className="card overflow-hidden">
+        <h2 id="contacts-history" className="px-4 pt-4 font-display font-semibold text-gray-900 dark:text-white sm:px-6 sm:pt-6">
+          Historique des contacts
+        </h2>
         {(events ?? []).length === 0 ? (
-          <p className="text-sm text-gray-400">Aucun contact pour le moment.</p>
+          <div className="flex flex-col items-center px-6 py-10 text-center">
+            <Inbox size={28} strokeWidth={1.75} aria-hidden="true" className="text-gray-400 dark:text-gray-500" />
+            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">Aucun contact pour le moment.</p>
+          </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[28rem] text-sm">
+          <div className="mt-4 overflow-x-auto">
+            <table className="data-table min-w-[28rem]">
               <thead>
-                <tr className="text-left text-gray-400 border-b border-gray-200 dark:border-gray-700">
-                  <th className="pb-3 pr-4 font-medium">Produit</th>
-                  <th className="pb-3 pr-4 font-medium">Type</th>
-                  <th className="pb-3 font-medium">Date</th>
+                <tr>
+                  <th scope="col" className="sm:pl-6">Produit</th>
+                  <th scope="col">Type</th>
+                  <th scope="col" className="sm:pr-6">Date</th>
                 </tr>
               </thead>
               <tbody>
                 {(events ?? []).map((evt: ContactEvent) => (
-                  <tr key={evt.id} className="border-b border-gray-100 dark:border-gray-800 last:border-0">
-                    <td className="py-3 pr-4 text-gray-900 dark:text-white">{evt.product_title}</td>
-                    <td className="py-3 pr-4">
-                      <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${evt.contact_type === 'PHONE' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400'}`}>
-                        {evt.contact_type === 'PHONE' ? <Phone size={11} /> : <MessageCircle size={11} />}
+                  <tr key={evt.id}>
+                    <td className="text-gray-900 dark:text-white sm:pl-6">{evt.product_title}</td>
+                    <td>
+                      <Badge variant={evt.contact_type === 'PHONE' ? 'primary' : 'success'}>
+                        {evt.contact_type === 'PHONE' ? <Phone size={11} aria-hidden="true" /> : <MessageCircle size={11} aria-hidden="true" />}
                         {evt.contact_type === 'PHONE' ? 'Appel' : 'WhatsApp'}
-                      </span>
+                      </Badge>
                     </td>
-                    <td className="py-3 text-gray-500 dark:text-gray-400">{formatDate(evt.created_at)}</td>
+                    <td className="whitespace-nowrap tabular-nums text-gray-500 dark:text-gray-400 sm:pr-6">{formatDate(evt.created_at)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
-      </div>
+      </section>
     </div>
   )
 }

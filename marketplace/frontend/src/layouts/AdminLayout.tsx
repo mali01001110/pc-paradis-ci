@@ -1,19 +1,10 @@
-import { useEffect, useState } from 'react'
-import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
-import {
-  Package,
-  Users,
-  AlertTriangle,
-  BarChart3,
-  ArrowLeft,
-  LogOut,
-  Shield,
-  Menu,
-} from 'lucide-react'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Package, Users, AlertTriangle, BarChart3, ArrowLeft, LogOut, Shield } from 'lucide-react'
+import { useMutation } from '@tanstack/react-query'
 import { useAuth } from '@/hooks/useAuth'
 import { authService, clearTokens } from '@/services/api'
-import { useMutation } from '@tanstack/react-query'
-import { Drawer } from '@/components/ui/Drawer'
+import { Avatar } from '@/components/ui/Avatar'
+import { DashboardFrame, DashboardLogo, SidebarLink, SidebarLogout } from '@/components/dashboard/DashboardFrame'
 
 const ADMIN_NAV = [
   { to: '/admin/products', icon: Package, label: 'Modération produits' },
@@ -22,100 +13,58 @@ const ADMIN_NAV = [
   { to: '/admin/analytics', icon: BarChart3, label: 'Statistiques' },
 ]
 
-function Logo() {
-  return (
-    <Link to="/" className="flex items-center gap-2.5">
-      <div className="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center">
-        <Shield size={16} className="text-white" />
-      </div>
-      <div>
-        <span className="font-display font-bold text-sm text-white whitespace-nowrap">
-          PC<span className="text-primary-400">Paradis</span>
-        </span>
-        <div className="text-[10px] text-primary-400 font-medium">Administration</div>
-      </div>
-    </Link>
-  )
-}
-
 function SidebarContent({ onLogout }: { onLogout: () => void }) {
   const location = useLocation()
   const { seller } = useAuth()
+  const name = seller?.business_name || seller?.email || ''
 
   return (
     <>
-      {/* Logo */}
-      <div className="p-5 border-b border-gray-800">
-        <Logo />
+      <div className="px-5 pb-4 pt-5">
+        <DashboardLogo label="Administration" />
       </div>
 
       {/* Admin info */}
-      <div className="p-4 border-b border-gray-800">
-        <div className="text-sm font-semibold text-white truncate">
-          {seller?.business_name || seller?.email}
-        </div>
-        <div className="text-xs text-gray-500 truncate">{seller?.email}</div>
-        <div className="mt-2">
-          <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-primary-900/60 text-primary-300 border border-primary-700">
-            <Shield size={10} />
+      <div className="px-3">
+        <div className="glass-night rounded-2xl p-3">
+          <div className="flex items-center gap-3">
+            <Avatar name={name} size="md" />
+            <div className="min-w-0">
+              <div className="truncate text-sm font-semibold text-white">{name}</div>
+              <div className="truncate text-xs text-white/50">{seller?.email}</div>
+            </div>
+          </div>
+          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-primary-400/15 px-2 py-0.5 text-xs font-medium text-primary-200 ring-1 ring-inset ring-primary-400/30">
+            <Shield size={11} aria-hidden="true" />
             Administrateur
           </span>
         </div>
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 p-4 space-y-1" aria-label="Administration">
-        {ADMIN_NAV.map((item) => {
-          const Icon = item.icon
-          const isActive = location.pathname.startsWith(item.to)
-          return (
-            <Link
-              key={item.to}
-              to={item.to}
-              aria-current={isActive ? 'page' : undefined}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                isActive
-                  ? 'bg-primary-600 text-white'
-                  : 'text-gray-400 hover:bg-gray-800 hover:text-white'
-              }`}
-            >
-              <Icon size={16} />
-              {item.label}
-            </Link>
-          )
-        })}
+      <nav className="flex-1 space-y-0.5 p-3" aria-label="Administration">
+        {ADMIN_NAV.map((item) => (
+          <SidebarLink
+            key={item.to}
+            to={item.to}
+            icon={item.icon}
+            label={item.label}
+            active={location.pathname.startsWith(item.to)}
+          />
+        ))}
       </nav>
 
       {/* Footer */}
-      <div className="p-4 border-t border-gray-800 space-y-1">
-        <Link
-          to="/seller"
-          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition-colors"
-        >
-          <ArrowLeft size={16} />
-          Espace vendeur
-        </Link>
-        <button
-          onClick={onLogout}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-400 hover:bg-gray-800 transition-colors"
-        >
-          <LogOut size={16} />
-          Déconnexion
-        </button>
+      <div className="space-y-0.5 border-t border-white/[0.08] p-3">
+        <SidebarLink to="/seller" icon={ArrowLeft} label="Espace vendeur" />
+        <SidebarLogout onLogout={onLogout} icon={LogOut} />
       </div>
     </>
   )
 }
 
 export default function AdminLayout() {
-  const location = useLocation()
   const navigate = useNavigate()
-  const [drawerOpen, setDrawerOpen] = useState(false)
-
-  // Close the mobile drawer whenever the route changes.
-  useEffect(() => {
-    setDrawerOpen(false)
-  }, [location.pathname])
 
   const logoutMutation = useMutation({
     mutationFn: (refresh: string) => authService.logout(refresh),
@@ -132,39 +81,12 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-[#0a0515] lg:flex">
-      {/* Desktop sidebar */}
-      <aside className="w-64 flex-shrink-0 bg-gray-900 hidden lg:flex flex-col lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
-        <SidebarContent onLogout={handleLogout} />
-      </aside>
-
-      {/* Mobile top bar */}
-      <header className="lg:hidden sticky top-0 z-40 flex items-center gap-2 h-14 px-2 sm:px-4 bg-gray-900 border-b border-gray-800">
-        <button
-          type="button"
-          onClick={() => setDrawerOpen(true)}
-          aria-label="Ouvrir le menu"
-          aria-expanded={drawerOpen}
-          className="p-2.5 rounded-lg text-gray-300 hover:bg-gray-800"
-        >
-          <Menu size={20} />
-        </button>
-        <Logo />
-      </header>
-
-      <Drawer
-        open={drawerOpen}
-        onOpenChange={setDrawerOpen}
-        title="Navigation administration"
-        className="bg-gray-900"
-      >
-        <SidebarContent onLogout={handleLogout} />
-      </Drawer>
-
-      {/* Main */}
-      <div className="flex-1 min-w-0">
-        <Outlet />
-      </div>
-    </div>
+    <DashboardFrame
+      sidebar={<SidebarContent onLogout={handleLogout} />}
+      drawerTitle="Navigation administration"
+      logoLabel="Administration"
+    >
+      <Outlet />
+    </DashboardFrame>
   )
 }

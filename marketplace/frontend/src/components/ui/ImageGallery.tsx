@@ -53,8 +53,8 @@ export function ImageGallery({ images, alt = '', className }: ImageGalleryProps)
 
   if (images.length === 0) {
     return (
-      <div className={cn('aspect-[4/3] rounded-card bg-gray-100 dark:bg-gray-800 flex items-center justify-center', className)}>
-        <span className="text-gray-300 dark:text-gray-600 text-sm">Pas de photo</span>
+      <div className={cn('aspect-[4/3] rounded-2xl bg-white/70 dark:bg-white/[0.04] ring-1 ring-gray-900/[0.06] shadow-[0_18px_40px_-22px_rgba(76,29,149,0.35)] dark:ring-white/[0.08] dark:shadow-[0_18px_40px_-22px_rgba(0,0,0,0.9)] flex items-center justify-center', className)}>
+        <span className="text-gray-400 dark:text-gray-500 text-sm">Pas de photo</span>
       </div>
     )
   }
@@ -63,7 +63,7 @@ export function ImageGallery({ images, alt = '', className }: ImageGalleryProps)
     <div className={cn('space-y-3', className)}>
       {/* Main image */}
       <div
-        className="relative aspect-[4/3] rounded-card overflow-hidden bg-gray-100 dark:bg-gray-800 touch-pan-y"
+        className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-white/70 dark:bg-white/[0.04] ring-1 ring-gray-900/[0.06] shadow-[0_18px_40px_-22px_rgba(76,29,149,0.35)] dark:ring-white/[0.08] dark:shadow-[0_18px_40px_-22px_rgba(0,0,0,0.9)] touch-pan-y"
         {...swipeHandlers}
       >
         <img
@@ -98,13 +98,13 @@ export function ImageGallery({ images, alt = '', className }: ImageGalleryProps)
 
       {/* Thumbnails */}
       {images.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+        <div className="flex gap-2 overflow-x-auto p-1 -m-1 scrollbar-none">
           {images.map((img, i) => (
             <button
               key={img.id}
               onClick={() => setActive(i)}
               className={cn(
-                'w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 border-2 transition-colors',
+                'w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 border-2 transition-[border-color,opacity] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0f0a1e]',
                 i === active
                   ? 'border-primary-500'
                   : 'border-transparent opacity-70 hover:opacity-100'
