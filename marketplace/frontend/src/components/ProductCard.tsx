@@ -70,17 +70,16 @@ export default function ProductCard({ product, className }: Props) {
             fcfa={product.price_fcfa}
             className="text-base text-primary-600 dark:text-primary-400 font-display mb-2"
           />
-          <div className="flex items-center justify-between">
-            <Badge variant={COND_VARIANTS[product.condition] ?? 'neutral'}>
+          <div className="flex items-center justify-between gap-2">
+            <Badge variant={COND_VARIANTS[product.condition] ?? 'neutral'} className="flex-shrink-0">
               {product.condition_display ?? product.condition}
             </Badge>
-            <div className="flex items-center gap-1 text-xs text-gray-400">
-              {product.city && (
-                <span className="flex items-center gap-0.5">
-                  <MapPin size={11} /> {product.city}
-                </span>
-              )}
-            </div>
+            {product.city && (
+              <span className="flex items-center gap-0.5 min-w-0 text-xs text-gray-400">
+                <MapPin size={11} className="flex-shrink-0" aria-hidden="true" />
+                <span className="truncate">{product.city}</span>
+              </span>
+            )}
           </div>
         </div>
       </Link>
@@ -90,9 +89,12 @@ export default function ProductCard({ product, className }: Props) {
             <a
               href={`tel:${normalizePhone(phone)}`}
               onClick={() => void productService.logContact(product.slug, 'PHONE').catch(() => {})}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-primary-300 dark:hover:border-primary-700 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+              aria-label={`Appeler le vendeur de ${product.title}`}
+              title="Appeler"
+              className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 px-2 py-2 sm:py-1.5 rounded-lg text-xs font-medium border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-primary-300 dark:hover:border-primary-700 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
             >
-              <Phone size={12} /> Appeler
+              <Phone size={14} className="sm:w-3 sm:h-3" aria-hidden="true" />
+              <span className="hidden sm:inline">Appeler</span>
             </a>
           )}
           {waHref && (
@@ -101,9 +103,12 @@ export default function ProductCard({ product, className }: Props) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => void productService.logContact(product.slug, 'WHATSAPP').catch(() => {})}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/50 transition-colors"
+              aria-label={`Contacter le vendeur de ${product.title} sur WhatsApp`}
+              title="WhatsApp"
+              className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 px-2 py-2 sm:py-1.5 rounded-lg text-xs font-medium bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/50 transition-colors"
             >
-              <MessageCircle size={12} /> WhatsApp
+              <MessageCircle size={14} className="sm:w-3 sm:h-3" aria-hidden="true" />
+              <span className="hidden sm:inline">WhatsApp</span>
             </a>
           )}
         </div>

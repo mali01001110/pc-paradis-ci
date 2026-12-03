@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, type TouchEvent } from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -11,16 +11,44 @@ interface ImageGalleryProps {
 export function ImageGallery({ images, alt = '', className }: ImageGalleryProps) {
   const [active, setActive] = useState(0)
   const [lightbox, setLightbox] = useState(false)
+  const touchStart = useRef<{ x: number; y: number } | null>(null)
+
+  const prev = () => setActive((a) => (a - 1 + images.length) % images.length)
+  const next = () => setActive((a) => (a + 1) % images.length)
+
+  // Horizontal swipe changes photo; a tap or a vertical scroll is left alone.
+  const swipeHandlers = {
+    onTouchStart: (e: TouchEvent) => {
+      const t = e.touches[0]
+      touchStart.current = { x: t.clientX, y: t.clientY }
+    },
+    onTouchEnd: (e: TouchEvent) => {
+      const start = touchStart.current
+      touchStart.current = null
+      if (!start || images.length < 2) return
+      const t = e.changedTouches[0]
+      const dx = t.clientX - start.x
+      const dy = t.clientY - start.y
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return
+      if (dx < 0) next()
+      else prev()
+    },
+  }
 
   useEffect(() => {
     if (!lightbox) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setLightbox(false)
       if (e.key === 'ArrowRight') setActive((a) => (a + 1) % images.length)
       if (e.key === 'ArrowLeft') setActive((a) => (a - 1 + images.length) % images.length)
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = previousOverflow
+    }
   }, [lightbox, images.length])
 
   if (images.length === 0) {
@@ -34,7 +62,10 @@ export function ImageGallery({ images, alt = '', className }: ImageGalleryProps)
   return (
     <div className={cn('space-y-3', className)}>
       {/* Main image */}
-      <div className="relative aspect-[4/3] rounded-card overflow-hidden bg-gray-100 dark:bg-gray-800">
+      <div
+        className="relative aspect-[4/3] rounded-card overflow-hidden bg-gray-100 dark:bg-gray-800 touch-pan-y"
+        {...swipeHandlers}
+      >
         <img
           src={images[active].image}
           alt={alt}
@@ -45,15 +76,15 @@ export function ImageGallery({ images, alt = '', className }: ImageGalleryProps)
         {images.length > 1 && (
           <>
             <button
-              onClick={() => setActive((a) => (a - 1 + images.length) % images.length)}
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/80 dark:bg-black/60 flex items-center justify-center text-gray-700 dark:text-gray-200 hover:bg-white dark:hover:bg-black/80 transition-colors"
+              onClick={prev}
+              className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/80 dark:bg-black/60 flex items-center justify-center text-gray-700 dark:text-gray-200 hover:bg-white dark:hover:bg-black/80 transition-colors"
               aria-label="Image précédente"
             >
               <ChevronLeft size={18} />
             </button>
             <button
-              onClick={() => setActive((a) => (a + 1) % images.length)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/80 dark:bg-black/60 flex items-center justify-center text-gray-700 dark:text-gray-200 hover:bg-white dark:hover:bg-black/80 transition-colors"
+              onClick={next}
+              className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/80 dark:bg-black/60 flex items-center justify-center text-gray-700 dark:text-gray-200 hover:bg-white dark:hover:bg-black/80 transition-colors"
               aria-label="Image suivante"
             >
               <ChevronRight size={18} />
@@ -67,7 +98,7 @@ export function ImageGallery({ images, alt = '', className }: ImageGalleryProps)
 
       {/* Thumbnails */}
       {images.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
           {images.map((img, i) => (
             <button
               key={img.id}
@@ -89,13 +120,15 @@ export function ImageGallery({ images, alt = '', className }: ImageGalleryProps)
       {/* Lightbox */}
       {lightbox && (
         <div
-          className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4"
+          className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4 touch-pan-y"
           onClick={() => setLightbox(false)}
           role="dialog"
           aria-modal="true"
+          aria-label={alt || 'Photo'}
+          {...swipeHandlers}
         >
           <button
-            className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20"
+            className="absolute top-4 right-4 z-10 w-11 h-11 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20"
             aria-label="Fermer"
           >
             <X size={20} />
@@ -105,9 +138,9 @@ export function ImageGallery({ images, alt = '', className }: ImageGalleryProps)
               <button
                 onClick={(e) => {
                   e.stopPropagation()
-                  setActive((a) => (a - 1 + images.length) % images.length)
+                  prev()
                 }}
-                className="absolute left-4 w-11 h-11 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20"
+                className="absolute left-2 sm:left-4 z-10 w-11 h-11 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20"
                 aria-label="Précédent"
               >
                 <ChevronLeft size={22} />
@@ -115,9 +148,9 @@ export function ImageGallery({ images, alt = '', className }: ImageGalleryProps)
               <button
                 onClick={(e) => {
                   e.stopPropagation()
-                  setActive((a) => (a + 1) % images.length)
+                  next()
                 }}
-                className="absolute right-4 w-11 h-11 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20"
+                className="absolute right-2 sm:right-4 z-10 w-11 h-11 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20"
                 aria-label="Suivant"
               >
                 <ChevronRight size={22} />

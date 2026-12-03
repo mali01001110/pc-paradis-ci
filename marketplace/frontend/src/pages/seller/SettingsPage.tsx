@@ -5,7 +5,7 @@ export default function SettingsPage() {
   const { seller } = useAuth()
 
   return (
-    <div className="p-6 lg:p-8 max-w-2xl">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-2xl">
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display">
           Paramètres
@@ -17,7 +17,7 @@ export default function SettingsPage() {
 
       <div className="space-y-6">
         {/* Account info */}
-        <div className="card p-6">
+        <div className="card p-4 sm:p-6">
           <div className="flex items-center gap-2 mb-4">
             <User size={18} className="text-primary-600" />
             <h2 className="font-semibold text-gray-900 dark:text-white">Compte</h2>

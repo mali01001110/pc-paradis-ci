@@ -26,10 +26,10 @@ export default function DashboardHome() {
   }
 
   return (
-    <div className="p-6 lg:p-8 max-w-5xl">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-5xl">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-8">
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display">
             Vue générale
           </h1>
@@ -44,7 +44,7 @@ export default function DashboardHome() {
       </div>
 
       {/* Stats (spec §36: actifs, vendus, vues, clics téléphone, clics WhatsApp) */}
-      <div className="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-8">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 mb-8">
         {[
           { label: 'En ligne', value: values.active, icon: CheckCircle, color: 'text-green-600 bg-green-50 dark:bg-green-900/30' },
           { label: 'Vendus', value: values.sold, icon: Package, color: 'text-blue-600 bg-blue-50 dark:bg-blue-900/30' },
@@ -55,7 +55,7 @@ export default function DashboardHome() {
         ].map((stat) => {
           const Icon = stat.icon
           return (
-            <div key={stat.label} className="card p-5">
+            <div key={stat.label} className="card p-4 sm:p-5">
               <div className="flex items-start justify-between mb-3">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${stat.color}`}>
                   <Icon size={20} />
@@ -72,7 +72,7 @@ export default function DashboardHome() {
 
       {/* Top products */}
       {stats && stats.length > 0 && (
-        <div className="card p-6 mb-8">
+        <div className="card p-4 sm:p-6 mb-8">
           <h2 className="font-semibold text-gray-900 dark:text-white mb-4">Performances par produit</h2>
           <div className="space-y-2">
             {stats.slice(0, 5).map((s) => (
@@ -80,10 +80,10 @@ export default function DashboardHome() {
                 key={s.id}
                 className="flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-800 last:border-0 text-sm"
               >
-                <span className="font-medium text-gray-900 dark:text-white truncate flex-1 mr-4">
+                <span className="font-medium text-gray-900 dark:text-white truncate flex-1 min-w-0 mr-3 sm:mr-4">
                   {s.title}
                 </span>
-                <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400 flex-shrink-0">
+                <div className="flex items-center gap-3 sm:gap-4 text-xs text-gray-500 dark:text-gray-400 flex-shrink-0">
                   <span className="inline-flex items-center gap-1">
                     <Eye size={12} /> {s.views_count}
                   </span>
@@ -131,7 +131,7 @@ export default function DashboardHome() {
 
       {/* Empty state / getting started */}
       {totalProducts === 0 && (
-        <div className="card p-10 text-center">
+        <div className="card p-4 sm:p-6 sm:p-10 text-center">
           <div className="w-16 h-16 rounded-2xl bg-primary-50 dark:bg-primary-900/30 flex items-center justify-center mx-auto mb-4">
             <Package size={32} className="text-primary-600" />
           </div>

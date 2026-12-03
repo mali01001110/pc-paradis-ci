@@ -32,8 +32,10 @@ export default function CategoryMegaMenu({ isMobile = false }: CategoryMegaMenuP
         {headerMenu.map((btn, idx) => (
           <div key={btn.slug} className="border-b border-gray-100 dark:border-gray-800 last:border-b-0">
             <button
+              type="button"
               onClick={() => setMobileExpanded(mobileExpanded === idx ? null : idx)}
-              className="w-full flex items-center justify-between py-3 text-sm font-semibold text-gray-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+              aria-expanded={mobileExpanded === idx}
+              className="w-full flex items-center justify-between px-2 py-3 text-sm font-semibold text-gray-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
             >
               {t(btn.labelKey)}
               {mobileExpanded === idx ? (
@@ -49,7 +51,7 @@ export default function CategoryMegaMenu({ isMobile = false }: CategoryMegaMenuP
                     key={item.slug}
                     to={`/products?cat=${item.slug}`}
                     onClick={() => setMobileExpanded(null)}
-                    className="block py-2 px-3 text-sm text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                    className="block py-2.5 px-3 text-sm text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                   >
                     {t(item.labelKey)}
                   </Link>
@@ -63,12 +65,13 @@ export default function CategoryMegaMenu({ isMobile = false }: CategoryMegaMenuP
   }
 
   return (
-    <div ref={containerRef} className="relative">
-      <nav className="hidden md:flex items-center gap-1">
+    <div ref={containerRef} className="hidden lg:block min-w-0">
+      {/* The nav (not each item) is the positioning context, so every dropdown
+          opens centred under the whole menu and stays inside the viewport. */}
+      <nav className="relative flex items-center gap-0.5 xl:gap-1">
         {headerMenu.map((btn, idx) => (
           <div
             key={btn.slug}
-            className="relative"
             onMouseEnter={() => setOpenIndex(idx)}
             onMouseLeave={() => setOpenIndex(null)}
           >
@@ -76,7 +79,7 @@ export default function CategoryMegaMenu({ isMobile = false }: CategoryMegaMenuP
               to={`/products?cat=${btn.slug}`}
               onClick={() => setOpenIndex(null)}
               className={cn(
-                'flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+                'flex items-center gap-1 px-2.5 xl:px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors',
                 openIndex === idx
                   ? 'text-primary-600 bg-primary-50 dark:bg-primary-950/50 dark:text-primary-400'
                   : 'text-gray-600 dark:text-gray-300 hover:text-primary-600 hover:bg-gray-50 dark:hover:bg-gray-800 dark:hover:text-primary-400'
@@ -90,8 +93,8 @@ export default function CategoryMegaMenu({ isMobile = false }: CategoryMegaMenuP
             </Link>
 
             {openIndex === idx && (
-              <div className="absolute left-0 top-full pt-2 z-50">
-                <div className="bg-white dark:bg-[#1a1030] border border-gray-100 dark:border-gray-800 rounded-xl shadow-xl shadow-black/10 dark:shadow-black/40 w-[640px] p-5">
+              <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2 z-50">
+                <div className="bg-white dark:bg-[#1a1030] border border-gray-100 dark:border-gray-800 rounded-xl shadow-xl shadow-black/10 dark:shadow-black/40 w-[640px] max-w-[calc(100vw-2rem)] p-5">
                   <div className="grid grid-cols-3 gap-4">
                     {btn.items.map((item) => (
                       <Link

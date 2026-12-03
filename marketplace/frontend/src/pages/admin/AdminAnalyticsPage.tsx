@@ -47,7 +47,7 @@ export default function AdminAnalyticsPage() {
   const maxSearchCount = Math.max(1, ...data.top_searches.map((s) => s.search_count))
 
   return (
-    <div className="p-6 lg:p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display">
@@ -78,7 +78,7 @@ export default function AdminAnalyticsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* By category */}
-        <div className="card p-6">
+        <div className="card p-4 sm:p-6">
           <h2 className="font-semibold text-gray-900 dark:text-white mb-4">
             Vues par catégorie
           </h2>
@@ -110,7 +110,7 @@ export default function AdminAnalyticsPage() {
         </div>
 
         {/* Top searches */}
-        <div className="card p-6">
+        <div className="card p-4 sm:p-6">
           <h2 className="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
             <Search size={16} className="text-gray-400" />
             Recherches populaires

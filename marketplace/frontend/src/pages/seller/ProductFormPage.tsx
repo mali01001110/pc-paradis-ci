@@ -377,7 +377,7 @@ export default function ProductFormPage() {
   }
 
   return (
-    <div className="p-6 lg:p-8 max-w-3xl">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-3xl">
       <div className="flex items-center gap-3 mb-8">
         <Link
           to="/seller/products"
@@ -402,7 +402,7 @@ export default function ProductFormPage() {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="card p-6 space-y-5">
+        <div className="card p-4 sm:p-6 space-y-5">
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Titre de l&apos;annonce <span className="text-red-500">*</span>
@@ -523,7 +523,7 @@ export default function ProductFormPage() {
           </div>
         </div>
 
-        <div className="card p-6">
+        <div className="card p-4 sm:p-6">
           <h2 className="font-semibold text-gray-900 dark:text-white mb-4">
             {"Caractéristiques"}
           </h2>
@@ -540,7 +540,7 @@ export default function ProductFormPage() {
           )}
         </div>
 
-        <div className="card p-6">
+        <div className="card p-4 sm:p-6">
           <h2 className="font-semibold text-gray-900 dark:text-white mb-1">Photos</h2>
           <p className="text-sm text-gray-400 mb-3">
             {"Jusqu'à"} {MAX_IMAGES} images (JPG, PNG, WebP). La première image est la photo principale.
@@ -557,7 +557,7 @@ export default function ProductFormPage() {
           />
         </div>
 
-        <div className="card p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="card p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               {"Téléphone"}
@@ -604,8 +604,8 @@ export default function ProductFormPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <button type="submit" className="btn-primary px-8 inline-flex items-center gap-2" disabled={submitMutation.isPending}>
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-3">
+          <button type="submit" className="btn-primary px-8 inline-flex items-center gap-2 py-3 sm:py-2.5" disabled={submitMutation.isPending}>
             {submitMutation.isPending ? (
               <>
                 <Loader2 size={16} className="animate-spin" /> Publication...

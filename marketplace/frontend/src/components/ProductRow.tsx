@@ -41,7 +41,7 @@ export function ProductRow({ title, viewAllTo, children, className }: ProductRow
 
   return (
     <section className={cn('py-8', className)}>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between gap-3 mb-4 sm:mb-6">
         <h2 className="section-title">{title}</h2>
         <div className="flex items-center gap-2">
           {viewAllTo && (
@@ -58,7 +58,7 @@ export function ProductRow({ title, viewAllTo, children, className }: ProductRow
             onClick={() => emblaApi?.scrollPrev()}
             disabled={!canPrev}
             aria-label={`Défiler ${title} vers la gauche`}
-            className="rounded-full border border-gray-200 dark:border-gray-700"
+            className="hidden sm:inline-flex rounded-full border border-gray-200 dark:border-gray-700"
           >
             <ChevronLeft size={18} />
           </Button>
@@ -68,7 +68,7 @@ export function ProductRow({ title, viewAllTo, children, className }: ProductRow
             onClick={() => emblaApi?.scrollNext()}
             disabled={!canNext}
             aria-label={`Défiler ${title} vers la droite`}
-            className="rounded-full border border-gray-200 dark:border-gray-700"
+            className="hidden sm:inline-flex rounded-full border border-gray-200 dark:border-gray-700"
           >
             <ChevronRight size={18} />
           </Button>

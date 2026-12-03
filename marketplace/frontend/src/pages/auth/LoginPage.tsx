@@ -100,7 +100,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-64px)] flex items-center justify-center px-4 py-12 bg-gray-50 dark:bg-[#0f0a1e]">
+    <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center px-4 py-8 sm:py-12 bg-gray-50 dark:bg-[#0f0a1e]">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display">
@@ -118,7 +118,7 @@ export default function LoginPage() {
         )}
 
         {step === 'login' ? (
-          <form onSubmit={loginForm.handleSubmit(onLogin)} className="card p-6 space-y-4">
+          <form onSubmit={loginForm.handleSubmit(onLogin)} className="card p-5 sm:p-6 space-y-4">
             <div>
               <label htmlFor="login-email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
               <input id="login-email" {...loginForm.register('email')} type="email" className="input-field" placeholder="vendeur@exemple.ci" />
@@ -147,7 +147,7 @@ export default function LoginPage() {
             )}
           </form>
         ) : (
-          <form onSubmit={mfaForm.handleSubmit(onMFA)} className="card p-6 space-y-4">
+          <form onSubmit={mfaForm.handleSubmit(onMFA)} className="card p-5 sm:p-6 space-y-4">
             <div>
               <label htmlFor="mfa-code" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Code à 6 chiffres</label>
               <input id="mfa-code" {...mfaForm.register('code')} className="input-field text-center text-2xl tracking-widest font-mono" placeholder="000000" maxLength={6} />

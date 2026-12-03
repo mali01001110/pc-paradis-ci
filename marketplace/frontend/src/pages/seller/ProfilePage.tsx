@@ -103,7 +103,7 @@ export default function ProfilePage() {
   const set = (patch: Partial<ProfileForm>) => setForm({ ...form, ...patch })
 
   return (
-    <div className="p-6 lg:p-8 max-w-3xl">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-3xl">
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display">Mon profil</h1>
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -118,7 +118,7 @@ export default function ProfilePage() {
       )}
 
       {/* Logo & photo (spec §9) */}
-      <div className="card p-6 mb-6">
+      <div className="card p-4 sm:p-6 mb-6">
         <h2 className="font-semibold text-gray-900 dark:text-white mb-4">Logo &amp; photo</h2>
         <div className="flex flex-col sm:flex-row gap-6">
           <div className="flex items-center gap-4 flex-1">
@@ -165,7 +165,7 @@ export default function ProfilePage() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="card p-6 space-y-5">
+        <div className="card p-4 sm:p-6 space-y-5">
           <h2 className="font-semibold text-gray-900 dark:text-white">Identité</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -183,7 +183,7 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <div className="card p-6 space-y-5">
+        <div className="card p-4 sm:p-6 space-y-5">
           <h2 className="font-semibold text-gray-900 dark:text-white">Contact</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -197,7 +197,7 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <div className="card p-6 space-y-5">
+        <div className="card p-4 sm:p-6 space-y-5">
           <h2 className="font-semibold text-gray-900 dark:text-white">Localisation</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -220,7 +220,7 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <div className="card p-6 space-y-5">
+        <div className="card p-4 sm:p-6 space-y-5">
           <h2 className="font-semibold text-gray-900 dark:text-white">Description</h2>
           <textarea
             value={form.description}
@@ -232,8 +232,8 @@ export default function ProfilePage() {
           />
         </div>
 
-        <div className="flex items-center gap-3">
-          <button type="submit" className="btn-primary px-8 inline-flex items-center gap-2" disabled={updateMutation.isPending}>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+          <button type="submit" className="btn-primary px-8 inline-flex items-center gap-2 py-3 sm:py-2.5" disabled={updateMutation.isPending}>
             {updateMutation.isPending ? (
               'Enregistrement…'
             ) : saved ? (

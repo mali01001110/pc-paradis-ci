@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import {
   ArrowLeft, Phone, MessageCircle, MapPin, Eye, Package,
@@ -71,6 +71,8 @@ export default function ProductDetailPage() {
       window.open(waUrl, '_blank', 'noopener,noreferrer')
     }
   }
+
+  const contactCardRef = useRef<HTMLDivElement>(null)
 
   const product: Product | undefined = data
   const images = product?.images ?? []
@@ -162,44 +164,27 @@ export default function ProductDetailPage() {
   const isOwner = !!me?.id && me.id === p.seller_id
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-8">
       <button
         onClick={() => window.history.back()}
-        className="flex items-center gap-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white mb-6 text-sm"
+        className="flex items-center gap-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white mb-3 sm:mb-6 py-2 text-sm"
       >
         <ArrowLeft size={16} /> {t('common.back')}
       </button>
 
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-        {/* Left: Images + description */}
-        <div className="lg:col-span-3">
+      {/* Phones: photos, then price/contact, then description. Desktop: photos
+          and description on the left, info column on the right. */}
+      <div className="grid grid-cols-1 lg:grid-cols-5 lg:grid-rows-[auto_1fr] gap-6 lg:gap-8">
+        {/* Left: Images */}
+        <div className="lg:col-span-3 lg:col-start-1 lg:row-start-1">
           <ImageGallery images={images.map((img) => ({ id: img.id, image: img.image }))} alt={p.title} />
-
-          {(p.description || p.model) && (
-            <div className="mt-8">
-              {p.model && (
-                <div className="mb-4">
-                  <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide">{t('product.model')}</span>
-                  <div className="text-gray-900 dark:text-white mt-0.5">{p.model}</div>
-                </div>
-              )}
-              {p.description && (
-                <div>
-                  <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide">{t('product.description')}</span>
-                  <p className="text-gray-600 dark:text-gray-300 mt-0.5 text-sm leading-relaxed whitespace-pre-wrap">
-                    {p.description}
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
         </div>
 
         {/* Right: Info + contact */}
-        <div className="lg:col-span-2 space-y-5">
+        <div className="lg:col-span-2 lg:col-start-4 lg:row-start-1 lg:row-span-2 space-y-5">
           <div>
             {p.brand_name && <div className="text-sm text-gray-400 mb-1">{p.brand_name}</div>}
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display leading-tight mb-3">
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white font-display leading-tight mb-3">
               {p.title}
             </h1>
             <div className="flex items-center gap-3 flex-wrap text-sm">
@@ -222,12 +207,12 @@ export default function ProductDetailPage() {
           )}
 
           {/* Price + contact */}
-          <div className="card p-5">
+          <div ref={contactCardRef} className="card p-5">
             <Price
               value={p.price}
               currency={p.currency}
               fcfa={p.price_fcfa}
-              className="text-3xl text-primary-600 dark:text-primary-400 font-display block mb-4"
+              className="text-2xl sm:text-3xl text-primary-600 dark:text-primary-400 font-display block mb-4"
             />
 
             {isOwner ? (
@@ -316,9 +301,105 @@ export default function ProductDetailPage() {
             </div>
           </div>
         </div>
+
+        {/* Left, below the photos: model + description */}
+        {(p.description || p.model) && (
+          <div className="lg:col-span-3 lg:col-start-1 lg:row-start-2">
+            <div>
+              {p.model && (
+                <div className="mb-4">
+                  <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide">{t('product.model')}</span>
+                  <div className="text-gray-900 dark:text-white mt-0.5">{p.model}</div>
+                </div>
+              )}
+              {p.description && (
+                <div>
+                  <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide">{t('product.description')}</span>
+                  <p className="text-gray-600 dark:text-gray-300 mt-0.5 text-sm leading-relaxed whitespace-pre-wrap">
+                    {p.description}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       <SimilarProducts categorySlug={p.category_slug} excludeId={p.id} />
+
+      {!isOwner && !isSold && (p.phone || p.whatsapp) && (
+        <MobileContactBar
+          watchRef={contactCardRef}
+          phone={p.phone}
+          hasWhatsApp={!!(p.whatsapp || p.phone)}
+          onCall={() => contactMutation.mutate('PHONE')}
+          onWhatsApp={handleWhatsAppClick}
+        />
+      )}
+    </div>
+  )
+}
+
+/* Fixed call / WhatsApp bar on phones and tablets, so the seller stays one tap
+   away while scrolling photos, description and similar products. It slides in
+   once the inline contact card (watchRef) has left the screen. */
+function MobileContactBar({
+  watchRef,
+  phone,
+  hasWhatsApp,
+  onCall,
+  onWhatsApp,
+}: {
+  watchRef: RefObject<HTMLElement>
+  phone?: string
+  hasWhatsApp: boolean
+  onCall: () => void
+  onWhatsApp: () => void
+}) {
+  const { t } = useT()
+  const [cardVisible, setCardVisible] = useState(true)
+
+  useEffect(() => {
+    document.body.classList.add('has-mobile-action-bar')
+    return () => document.body.classList.remove('has-mobile-action-bar')
+  }, [])
+
+  useEffect(() => {
+    const el = watchRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(([entry]) => setCardVisible(entry.isIntersecting))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [watchRef])
+
+  return (
+    <div
+      className={`lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 dark:border-gray-800 bg-white/95 dark:bg-[#0f0a1e]/95 backdrop-blur-md pb-safe transition-[transform,visibility] duration-200 ${
+        cardVisible ? 'translate-y-full invisible' : 'translate-y-0 visible'
+      }`}
+      data-testid="mobile-contact-bar"
+    >
+      <div className="max-w-7xl mx-auto flex gap-2 px-4 py-2.5">
+        {phone && (
+          <a
+            href={`tel:${normalizePhone(phone)}`}
+            onClick={onCall}
+            className="btn-primary flex-1 py-3"
+          >
+            <Phone size={18} aria-hidden="true" /> {t('product.call')}
+          </a>
+        )}
+        {hasWhatsApp && (
+          <button
+            type="button"
+            onClick={onWhatsApp}
+            className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-semibold text-white"
+            style={{ backgroundColor: '#25D366' }}
+          >
+            <MessageCircle size={18} aria-hidden="true" /> {t('product.whatsapp')}
+          </button>
+        )}
+      </div>
     </div>
   )
 }

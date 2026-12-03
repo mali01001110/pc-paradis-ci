@@ -50,7 +50,7 @@ export default function MyProductsPage() {
   const products = data?.results ?? []
 
   return (
-    <div className="p-6 lg:p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display">Mes produits</h1>
@@ -79,10 +79,10 @@ export default function MyProductsPage() {
           {products.map((product) => (
             <div
               key={product.id}
-              className="card p-4 flex flex-col sm:flex-row sm:items-center gap-4"
+              className="card p-3 sm:p-4 flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4"
             >
               {/* Image */}
-              <div className="w-full sm:w-20 h-20 rounded-lg bg-gray-100 dark:bg-gray-800 flex-shrink-0 overflow-hidden flex items-center justify-center">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg bg-gray-100 dark:bg-gray-800 flex-shrink-0 overflow-hidden flex items-center justify-center">
                 {product.image ? (
                   <img src={product.image} alt={product.title} className="w-full h-full object-cover" />
                 ) : (
@@ -93,7 +93,7 @@ export default function MyProductsPage() {
               {/* Info */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="font-semibold text-gray-900 dark:text-white truncate">
+                  <h3 className="font-semibold text-gray-900 dark:text-white truncate min-w-0 max-w-full">
                     {product.title}
                   </h3>
                   <Badge variant={STATUS_VARIANTS[product.status] ?? 'neutral'}>
@@ -107,17 +107,17 @@ export default function MyProductsPage() {
                 </div>
               </div>
 
-              {/* Actions */}
-              <div className="flex items-center gap-2">
+              {/* Actions: full-width row under the product on phones */}
+              <div className="flex items-center gap-2 w-full sm:w-auto">
                 <Link
                   to={`/seller/products/${product.id}/edit`}
-                  className="btn-secondary text-sm inline-flex items-center gap-1.5"
+                  className="btn-secondary text-sm inline-flex items-center gap-1.5 flex-1 sm:flex-none"
                 >
                   <Pencil size={14} /> Modifier
                 </Link>
                 <button
                   onClick={() => setPendingDelete(product)}
-                  className="text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg px-3 py-2 transition-colors inline-flex items-center gap-1.5"
+                  className="text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 border border-red-200 dark:border-red-900/50 sm:border-transparent rounded-lg px-3 py-2.5 transition-colors inline-flex items-center justify-center gap-1.5 flex-1 sm:flex-none"
                 >
                   <Trash2 size={15} /> Supprimer
                 </button>
@@ -138,7 +138,7 @@ export default function MyProductsPage() {
           title="Supprimer le produit"
           description={`« ${pendingDelete?.title ?? ''} » sera retiré de la vente. Cette action est irréversible.`}
         >
-          <div className="flex justify-end gap-3 mt-6">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 mt-6">
             <Button variant="ghost" onClick={() => setPendingDelete(null)}>
               Annuler
             </Button>

@@ -37,7 +37,7 @@ export default function ContactsPage() {
     new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 
   return (
-    <div className="p-6 lg:p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display">Contacts</h1>
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -46,11 +46,11 @@ export default function ContactsPage() {
       </div>
 
       {/* Stats cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
         {statsCards.map((card) => {
           const Icon = card.icon
           return (
-            <div key={card.label} className="card p-5">
+            <div key={card.label} className="card p-4 sm:p-5">
               <div className={`w-10 h-10 rounded-lg flex items-center justify-center mb-3 ${card.color}`}>
                 <Icon size={20} />
               </div>
@@ -63,16 +63,16 @@ export default function ContactsPage() {
 
       {/* Per-product stats */}
       {(stats ?? []).length > 0 && (
-        <div className="card p-6 mb-8">
+        <div className="card p-4 sm:p-6 mb-8">
           <h2 className="font-semibold text-gray-900 dark:text-white mb-4">Performance par produit</h2>
           <div className="space-y-3">
             {stats?.map((s: ContactStat) => (
-              <div key={s.id} className="flex items-center justify-between gap-4 py-2 border-b border-gray-100 dark:border-gray-800 last:border-0">
+              <div key={s.id} className="flex items-center justify-between gap-3 sm:gap-4 py-2 border-b border-gray-100 dark:border-gray-800 last:border-0">
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-medium text-gray-900 dark:text-white truncate">{s.title}</div>
                   <div className="text-xs text-gray-400">{s.views_count} vues</div>
                 </div>
-                <div className="flex items-center gap-4 text-sm">
+                <div className="flex items-center gap-3 sm:gap-4 text-sm flex-shrink-0">
                   <span className="inline-flex items-center gap-1 text-green-600 dark:text-green-400">
                     <Phone size={13} /> {s.phone_contacts}
                   </span>
@@ -87,13 +87,13 @@ export default function ContactsPage() {
       )}
 
       {/* Contact history */}
-      <div className="card p-6">
+      <div className="card p-4 sm:p-6">
         <h2 className="font-semibold text-gray-900 dark:text-white mb-4">Historique des contacts</h2>
         {(events ?? []).length === 0 ? (
           <p className="text-sm text-gray-400">Aucun contact pour le moment.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[28rem] text-sm">
               <thead>
                 <tr className="text-left text-gray-400 border-b border-gray-200 dark:border-gray-700">
                   <th className="pb-3 pr-4 font-medium">Produit</th>

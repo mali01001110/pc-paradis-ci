@@ -33,9 +33,9 @@ export default function PasswordResetPage() {
 
   if (sent) {
     return (
-      <div className="min-h-[calc(100vh-64px)] flex items-center justify-center px-4 py-12 bg-gray-50 dark:bg-[#0f0a1e]">
+      <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center px-4 py-8 sm:py-12 bg-gray-50 dark:bg-[#0f0a1e]">
         <div className="w-full max-w-md">
-          <div className="card p-8 text-center">
+          <div className="card p-6 sm:p-8 text-center">
             <CheckCircle2 size={40} className="mx-auto text-green-500 mb-4" />
             <h1 className="text-xl font-bold text-gray-900 dark:text-white font-display mb-2">
               Vérifiez votre email
@@ -54,7 +54,7 @@ export default function PasswordResetPage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-64px)] flex items-center justify-center px-4 py-12 bg-gray-50 dark:bg-[#0f0a1e]">
+    <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center px-4 py-8 sm:py-12 bg-gray-50 dark:bg-[#0f0a1e]">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display">
@@ -71,7 +71,7 @@ export default function PasswordResetPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} className="card p-6 space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="card p-5 sm:p-6 space-y-4">
           <div>
             <label htmlFor="reset-email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Email

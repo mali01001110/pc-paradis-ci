@@ -24,11 +24,11 @@ export function Pagination({ page, totalPages, onChange, className }: Pagination
   if (totalPages <= 1) return null
 
   return (
-    <nav className={cn('flex items-center justify-center gap-1.5', className)} aria-label="Pagination">
+    <nav className={cn('flex flex-wrap items-center justify-center gap-1 sm:gap-1.5', className)} aria-label="Pagination">
       <button
         onClick={() => onChange(page - 1)}
         disabled={page === 1}
-        className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30 disabled:cursor-not-allowed"
+        className="p-2.5 sm:p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30 disabled:cursor-not-allowed"
         aria-label="Page précédente"
       >
         <ChevronLeft size={18} />
@@ -36,7 +36,7 @@ export function Pagination({ page, totalPages, onChange, className }: Pagination
 
       {pageNumbers(page, totalPages).map((p, i) =>
         p === '…' ? (
-          <span key={`dots-${i}`} className="px-2 text-gray-400">
+          <span key={`dots-${i}`} className="px-1 sm:px-2 text-gray-400">
             …
           </span>
         ) : (
@@ -45,7 +45,7 @@ export function Pagination({ page, totalPages, onChange, className }: Pagination
             onClick={() => onChange(p)}
             aria-current={p === page ? 'page' : undefined}
             className={cn(
-              'w-9 h-9 rounded-lg text-sm font-medium transition-colors',
+              'w-10 h-10 sm:w-9 sm:h-9 rounded-lg text-sm font-medium transition-colors',
               p === page
                 ? 'bg-primary-600 text-white'
                 : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
@@ -59,7 +59,7 @@ export function Pagination({ page, totalPages, onChange, className }: Pagination
       <button
         onClick={() => onChange(page + 1)}
         disabled={page === totalPages}
-        className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30 disabled:cursor-not-allowed"
+        className="p-2.5 sm:p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30 disabled:cursor-not-allowed"
         aria-label="Page suivante"
       >
         <ChevronRight size={18} />

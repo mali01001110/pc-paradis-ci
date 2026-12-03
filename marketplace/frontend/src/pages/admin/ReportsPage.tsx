@@ -66,10 +66,10 @@ export default function ReportsPage() {
   const openCount = reports.filter((r) => r.status === 'OPEN').length
 
   return (
-    <div className="p-6 lg:p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display">
             Signalements
             {openCount > 0 && (
@@ -173,7 +173,7 @@ export default function ReportsPage() {
                     <p className="text-xs text-gray-400 mt-1">Signalé par : {r.reporter_email}</p>
                   )}
                 </div>
-                <div className="flex items-center gap-1 flex-shrink-0">
+                <div className="flex flex-wrap items-center gap-1 flex-shrink-0">
                   {actionLoading === r.id ? (
                     <Loader2 size={14} className="animate-spin text-gray-400" />
                   ) : (

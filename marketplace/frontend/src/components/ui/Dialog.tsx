@@ -21,7 +21,8 @@ export function DialogContent({ title, description, children, className }: Dialo
       <DialogPrimitive.Content
         className={cn(
           'fixed z-[95] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] max-w-md',
-          'bg-white dark:bg-gray-900 rounded-card border border-gray-200 dark:border-gray-800 shadow-card p-6 focus:outline-none',
+          'max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain',
+          'bg-white dark:bg-gray-900 rounded-card border border-gray-200 dark:border-gray-800 shadow-card p-5 sm:p-6 focus:outline-none',
           className
         )}
       >
@@ -37,7 +38,7 @@ export function DialogContent({ title, description, children, className }: Dialo
             )}
           </div>
           <DialogPrimitive.Close
-            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
+            className="p-2 -m-1 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
             aria-label="Fermer"
           >
             <X size={18} />

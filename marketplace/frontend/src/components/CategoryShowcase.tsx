@@ -213,7 +213,7 @@ function CategoryIcon({ cat, activeSlug, onSelect }: { cat: FlatCategory; active
       aria-current={isActive ? 'page' : undefined}
       title={cat.name}
       className={cn(
-        'card min-w-20 h-auto flex flex-col items-center justify-center gap-2 text-primary-500 hover:border-primary-300 dark:hover:border-primary-700 hover:shadow-glow transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900',
+        'card min-w-20 px-3 py-3 flex flex-col items-center justify-center gap-2 text-primary-500 hover:border-primary-300 dark:hover:border-primary-700 hover:shadow-glow transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900',
         isActive && 'border-primary-500 dark:border-primary-500'
       )}
     >

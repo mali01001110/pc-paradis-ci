@@ -89,43 +89,54 @@ export default function HomePage() {
     <div>
       {/* 1-2. Hero + Recherche */}
       <section className="relative overflow-hidden">
-        <img
-          src="/hero-3c25cae9ba1e.webp"
-          alt=""
-          aria-hidden="true"
-          width={1983}
-          height={793}
-          className="absolute inset-0 w-full h-full object-cover object-center z-0"
-        />
+        <picture>
+          {/* Phones: a center crop, which is all object-cover shows there anyway. */}
+          <source media="(max-width: 639px)" srcSet="/hero-mobile-ca99764fd17b.webp" width={640} height={793} />
+          <img
+            src="/hero-3c25cae9ba1e.webp"
+            alt=""
+            aria-hidden="true"
+            width={1983}
+            height={793}
+            className="absolute inset-0 w-full h-full object-cover object-center z-0"
+          />
+        </picture>
         <div className="absolute inset-0 z-10 bg-gradient-to-b from-[#0f0a1e]/40 via-[#0f0a1e]/30 to-[#0f0a1e]/55" />
-        <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 py-20 md:py-28 text-center">
-          <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 text-primary-200 text-xs font-semibold px-3 py-1.5 rounded-full mb-6">
+        <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-20 md:py-28 text-center">
+          <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 text-primary-200 text-xs font-semibold px-3 py-1.5 rounded-full mb-5 sm:mb-6">
             <span className="w-2 h-2 bg-primary-400 rounded-full animate-pulse" />
             Marché du hardware PC en Côte d&apos;Ivoire
           </div>
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white font-display tracking-tight leading-tight mb-6">
+          <h1 className="text-[2rem] leading-[1.1] sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white font-display tracking-tight sm:leading-tight mb-5 sm:mb-6 text-balance">
             LE HARDWARE PC &amp; GAMING
             <br />
             <span className="text-purple-600">EN UN SEUL ENDROIT</span>
           </h1>
-          <p className="text-lg md:text-xl font-bold text-gray-100 max-w-2xl mx-auto mb-10">
+          <p className="text-base sm:text-lg md:text-xl font-bold text-gray-100 max-w-2xl mx-auto mb-8 sm:mb-10">
             Achetez et vendez du matériel PC, gaming et informatique en Côte d&apos;Ivoire.
             Gratuit pour les vendeurs. Sans commission.
           </p>
 
           {/* 2. Recherche */}
-          <div className="max-w-2xl mx-auto mb-12">
-            <form onSubmit={handleSearch} className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+          <div className="max-w-2xl mx-auto mb-8 sm:mb-12">
+            <form onSubmit={handleSearch} role="search" className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} aria-hidden="true" />
               <input
-                type="text"
+                type="search"
+                enterKeyHint="search"
+                aria-label="Rechercher un produit"
                 placeholder={"RTX 4070, Ryzen 7800X3D, DDR5 32GB, SSD 2TB…"}
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                className="input-field pl-12 pr-32 py-4 text-base shadow-lg border-gray-200 dark:border-gray-700 w-full"
+                className="input-field pl-12 pr-16 sm:pr-36 py-4 text-base shadow-lg border-gray-200 dark:border-gray-700 w-full [&::-webkit-search-cancel-button]:hidden"
               />
-              <button type="submit" className="absolute right-2 top-1/2 -translate-y-1/2 btn-primary py-2 px-5">
-                Rechercher
+              <button
+                type="submit"
+                aria-label="Rechercher"
+                className="absolute right-2 top-1/2 -translate-y-1/2 btn-primary py-2.5 px-3 sm:py-2 sm:px-5"
+              >
+                <Search size={18} className="sm:hidden" aria-hidden="true" />
+                <span className="hidden sm:inline">Rechercher</span>
               </button>
             </form>
           </div>
@@ -149,7 +160,7 @@ export default function HomePage() {
           )}
 
           {/* CTA buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
             <Link to="/products" className="btn-primary px-8 py-3.5 text-base">
               Explorer les annonces
             </Link>
@@ -163,9 +174,9 @@ export default function HomePage() {
           </div>
 
           {/* Stats */}
-          <div className="flex flex-wrap justify-center gap-8 mt-14 text-sm text-gray-300">
+          <div className="grid grid-cols-3 gap-3 sm:flex sm:flex-wrap sm:justify-center sm:gap-8 mt-10 sm:mt-14 text-xs sm:text-sm text-gray-300 max-w-md sm:max-w-none mx-auto">
             <div className="text-center">
-              <div className="text-2xl font-bold text-white font-display">
+              <div className="text-xl sm:text-2xl font-bold text-white font-display">
                 {productCountLoading
                   ? '…'
                   : productCountData?.data.count.toLocaleString('fr-FR') ?? '0'}
@@ -173,25 +184,25 @@ export default function HomePage() {
               <div>Annonces</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-white font-display">
+              <div className="text-xl sm:text-2xl font-bold text-white font-display">
                 {treeLoading
                   ? '…'
                   : categoryTreeError
                     ? 'Indisponible'
                     : productSubcategoryCount.toLocaleString('fr-FR')}
               </div>
-              <div>Sous-catégories de produits</div>
+              <div className="leading-tight">Sous-catégories de produits</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-white font-display">100%</div>
+              <div className="text-xl sm:text-2xl font-bold text-white font-display">100%</div>
               <div>Gratuit</div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
-        <div className="flex items-center justify-between mb-8">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+        <div className="flex items-center justify-between gap-3 mb-6 sm:mb-8">
           <h2 className="section-title">Catégories</h2>
           <Link to="/categories" className="text-sm font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 flex items-center gap-1">
             Voir tout

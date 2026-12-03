@@ -108,10 +108,10 @@ export default function ModerationQueuePage() {
   const totalPages = Math.ceil((queueData?.count ?? 0) / 20)
 
   return (
-    <div className="p-6 lg:p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display">
             Modération produits
           </h1>
@@ -127,7 +127,7 @@ export default function ModerationQueuePage() {
 
       {/* Stats bar */}
       {statsData && (
-        <div className="grid grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+        <div className="grid grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3 mb-6">
           {[
             { label: 'Total', value: statsData.total_products, color: 'text-gray-600 dark:text-gray-300' },
             { label: 'En ligne', value: statsData.available, color: 'text-green-600' },
@@ -145,12 +145,12 @@ export default function ModerationQueuePage() {
       )}
 
       {/* Status tabs */}
-      <div className="flex gap-2 mb-4 border-b border-gray-200 dark:border-gray-700 pb-3">
+      <div className="flex gap-2 mb-4 border-b border-gray-200 dark:border-gray-700 pb-3 overflow-x-auto scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
         {STATUS_TABS.map((tab) => (
           <button
             key={tab.value}
             onClick={() => { setStatusFilter(tab.value); setPage(1) }}
-            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+            className={`shrink-0 whitespace-nowrap px-3 py-2 sm:py-1.5 rounded-lg text-sm font-medium transition-colors ${
               statusFilter === tab.value
                 ? 'bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300'
                 : 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
@@ -177,8 +177,8 @@ export default function ModerationQueuePage() {
         </div>
       ) : (
         <>
-          <div className="card overflow-hidden">
-            <table className="w-full text-sm">
+          <div className="card overflow-x-auto">
+            <table className="w-full min-w-[36rem] text-sm">
               <thead>
                 <tr className="border-b border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
                   <th className="text-left py-3 px-4 font-medium text-gray-500 dark:text-gray-400">Produit</th>
@@ -221,7 +221,7 @@ export default function ModerationQueuePage() {
                     <td className="py-3 px-4 hidden md:table-cell">
                       <div className="text-gray-700 dark:text-gray-300">{p.seller?.business_name || p.seller?.email}</div>
                     </td>
-                    <td className="py-3 px-4 font-semibold text-gray-900 dark:text-white">
+                    <td className="py-3 px-4 font-semibold text-gray-900 dark:text-white whitespace-nowrap">
                       {formatPrice(p.price)} <span className="text-xs text-gray-400">FCFA</span>
                     </td>
                     <td className="py-3 px-4"><StatusBadge status={p.status} /></td>
@@ -262,7 +262,7 @@ export default function ModerationQueuePage() {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between mt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
               <span className="text-sm text-gray-500 dark:text-gray-400">
                 {queueData?.count} produit{queueData?.count !== 1 ? 's' : ''} au total
               </span>

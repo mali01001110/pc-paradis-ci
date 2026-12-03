@@ -74,7 +74,7 @@ export default function SecurityPage() {
   const mfaBusy = enableMFAMutation.isPending || disableMFAMutation.isPending
 
   return (
-    <div className="p-6 lg:p-8 max-w-3xl">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-3xl">
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display">Sécurité</h1>
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -84,7 +84,7 @@ export default function SecurityPage() {
 
       <div className="space-y-6">
         {/* Change password */}
-        <form onSubmit={handlePasswordSubmit} className="card p-6 space-y-4">
+        <form onSubmit={handlePasswordSubmit} className="card p-4 sm:p-6 space-y-4">
           <div className="flex items-center gap-2">
             <KeyRound size={18} className="text-primary-600" />
             <h2 className="font-semibold text-gray-900 dark:text-white">Changer le mot de passe</h2>
@@ -115,15 +115,15 @@ export default function SecurityPage() {
               <input id="pw-confirm" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="input-field" placeholder="Confirmez" />
             </div>
           </div>
-          <button type="submit" className="btn-primary px-8" disabled={changePasswordMutation.isPending}>
+          <button type="submit" className="btn-primary px-8 w-full sm:w-auto" disabled={changePasswordMutation.isPending}>
             {changePasswordMutation.isPending ? 'Modification…' : 'Changer le mot de passe'}
           </button>
         </form>
 
         {/* MFA */}
-        <div className="card p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
+        <div className="card p-4 sm:p-6 space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-2 min-w-0">
               {seller?.mfa_enabled ? <ShieldCheck size={18} className="text-green-500" /> : <ShieldOff size={18} className="text-yellow-500" />}
               <div>
                 <h2 className="font-semibold text-gray-900 dark:text-white">Authentification à deux facteurs</h2>
@@ -134,7 +134,7 @@ export default function SecurityPage() {
                 </p>
               </div>
             </div>
-            <span className={`inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full ${seller?.mfa_enabled ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400' : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400'}`}>
+            <span className={`flex-shrink-0 inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full ${seller?.mfa_enabled ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400' : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400'}`}>
               {seller?.mfa_enabled ? 'Activée' : 'Désactivée'}
             </span>
           </div>
@@ -149,7 +149,7 @@ export default function SecurityPage() {
             <label htmlFor="mfa-password" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Mot de passe pour confirmer
             </label>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
               <input id="mfa-password" type="password" value={mfaPassword} onChange={(e) => setMfaPassword(e.target.value)} className="input-field flex-1" placeholder="Votre mot de passe actuel" />
               <button
                 type="button"

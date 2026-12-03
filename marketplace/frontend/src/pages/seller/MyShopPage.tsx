@@ -54,8 +54,8 @@ export default function MyShopPage() {
   }
 
   return (
-    <div className="p-6 lg:p-8 max-w-3xl">
-      <div className="flex items-center justify-between mb-8">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-3xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-8">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display">Ma boutique</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -80,7 +80,7 @@ export default function MyShopPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="card p-6 space-y-5">
+      <form onSubmit={handleSubmit} className="card p-4 sm:p-6 space-y-5">
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nom de la boutique</label>
           <div className="relative">

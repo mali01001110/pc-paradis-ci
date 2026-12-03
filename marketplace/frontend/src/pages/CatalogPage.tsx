@@ -250,8 +250,8 @@ export default function CatalogPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-      <header className="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
+      <header className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-6">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white font-display">
             {t('catalog.title')}
@@ -278,14 +278,22 @@ export default function CatalogPage() {
                 )}
               </button>
             </DialogTrigger>
-            <DialogContent title={t('catalog.filters')} className="max-h-[85vh] overflow-y-auto">
+            <DialogContent title={t('catalog.filters')} className="pb-0 sm:pb-0">
               <FilterPanel {...panelProps} />
-              <DialogClose asChild>
-                <button type="button" className="btn-primary w-full mt-4 py-2.5 text-sm">
-                  {t('catalog.showResults')}
-                  {products ? ` (${products.count})` : ''}
-                </button>
-              </DialogClose>
+              {/* Stays in view at the bottom of the scrolling dialog. */}
+              <div className="sticky bottom-0 -mx-5 px-5 pb-5 sm:-mx-6 sm:px-6 sm:pb-6 mt-4 pt-3 bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800 flex gap-2">
+                {activeFilters.length > 0 && (
+                  <button type="button" onClick={clearAll} className="btn-secondary py-2.5 text-sm">
+                    {t('catalog.clearAll')}
+                  </button>
+                )}
+                <DialogClose asChild>
+                  <button type="button" className="btn-primary flex-1 py-2.5 text-sm">
+                    {t('catalog.showResults')}
+                    {products ? ` (${products.count})` : ''}
+                  </button>
+                </DialogClose>
+              </div>
             </DialogContent>
           </Dialog>
 
@@ -294,7 +302,7 @@ export default function CatalogPage() {
             id="catalog-ordering"
             value={ordering}
             onChange={(e) => updateParams({ ordering: e.target.value })}
-            className="rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm"
+            className="rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm max-w-[11rem] sm:max-w-none"
           >
             {ORDERING_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
@@ -332,7 +340,7 @@ export default function CatalogPage() {
           {categoryChips.length > 0 && (
             <nav
               aria-label="Sous-catégories"
-              className="flex gap-2 overflow-x-auto pb-2 mb-3 -mx-1 px-1"
+              className="flex gap-2 overflow-x-auto overscroll-x-contain scrollbar-none pb-2 mb-3 -mx-4 px-4 sm:-mx-1 sm:px-1"
               data-testid="subcategory-chips"
             >
               {categoryChips.map((c) => {
@@ -344,7 +352,7 @@ export default function CatalogPage() {
                     aria-pressed={active}
                     onClick={() => change({ category: active && !activeFamily ? undefined : c.slug, attrs: {} })}
                     className={
-                      'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm border transition-colors ' +
+                      'shrink-0 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-full text-sm whitespace-nowrap border transition-colors ' +
                       (active
                         ? 'bg-primary-600 text-white border-primary-600'
                         : 'border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-primary-400')
@@ -371,9 +379,9 @@ export default function CatalogPage() {
                     type="button"
                     onClick={f.remove}
                     aria-label={`Retirer le filtre ${typeof f.label === 'string' ? f.label : ''}`.trim()}
-                    className="p-0.5 rounded-full hover:bg-primary-200 dark:hover:bg-primary-800"
+                    className="p-1 -my-0.5 rounded-full hover:bg-primary-200 dark:hover:bg-primary-800"
                   >
-                    <X size={12} />
+                    <X size={14} />
                   </button>
                 </span>
               ))}
@@ -391,7 +399,7 @@ export default function CatalogPage() {
               {getErrorMessage(error)}
             </div>
           ) : isLoading ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
               {[...Array(8)].map((_, i) => (
                 <div key={i} className="card overflow-hidden animate-pulse">
                   <div className="aspect-[4/3] bg-gray-200 dark:bg-gray-700" />
@@ -409,7 +417,7 @@ export default function CatalogPage() {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4" data-testid="catalog-grid">
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4" data-testid="catalog-grid">
                 {products.results.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}

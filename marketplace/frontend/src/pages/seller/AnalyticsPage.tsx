@@ -66,7 +66,7 @@ export default function SellerAnalyticsPage() {
   ]
 
   return (
-    <div className="p-6 lg:p-8 max-w-5xl">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-5xl">
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display">
@@ -78,7 +78,7 @@ export default function SellerAnalyticsPage() {
       </div>
 
       {/* Stat cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
         {statCards.map((card) => {
           const Icon = card.icon
           return (
@@ -97,9 +97,9 @@ export default function SellerAnalyticsPage() {
 
       {/* Product drill-down */}
       {selectedId && productDetail && (
-        <div className="card p-6 mb-8 border-primary-200 dark:border-primary-800">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+        <div className="card p-4 sm:p-6 mb-8 border-primary-200 dark:border-primary-800">
+          <div className="flex items-start justify-between gap-3 mb-4">
+            <h2 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2 min-w-0">
               <BarChart3 size={16} className="text-primary-600" />
               {productDetail.title}
             </h2>
@@ -124,8 +124,8 @@ export default function SellerAnalyticsPage() {
           Aucun produit publié pour le moment.
         </div>
       ) : (
-        <div className="card overflow-hidden">
-          <table className="w-full text-sm">
+        <div className="card overflow-x-auto">
+          <table className="w-full min-w-[28rem] text-sm">
             <thead>
               <tr className="border-b border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
                 <th className="text-left py-3 px-4 font-medium text-gray-500 dark:text-gray-400">Produit</th>

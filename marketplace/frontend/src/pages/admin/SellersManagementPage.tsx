@@ -57,10 +57,10 @@ export default function SellersManagementPage() {
   const sellers: SellerListItem[] = data?.results ?? []
 
   return (
-    <div className="p-6 lg:p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-display">
             Gestion des vendeurs
           </h1>
@@ -86,7 +86,7 @@ export default function SellersManagementPage() {
             className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
           />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {['', 'ACTIVE', 'PENDING', 'SUSPENDED', 'BANNED'].map((s) => (
             <button
               key={s || 'all'}
@@ -118,8 +118,8 @@ export default function SellersManagementPage() {
           Aucun vendeur trouvé.
         </div>
       ) : (
-        <div className="card overflow-hidden">
-          <table className="w-full text-sm">
+        <div className="card overflow-x-auto">
+          <table className="w-full min-w-[36rem] text-sm">
             <thead>
               <tr className="border-b border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
                 <th className="text-left py-3 px-4 font-medium text-gray-500 dark:text-gray-400">Vendeur</th>
