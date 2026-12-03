@@ -72,10 +72,16 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 
-# The production frontend must be allowed even when the optional env var is unset.
+# The production frontends must be allowed even when the optional env var is unset.
+PRODUCTION_FRONTEND_ORIGINS = [
+    "https://www.pc-paradis.store",
+    "https://pc-paradis.store",
+    "https://pc-paradis.vercel.app",
+]
 CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=[])
-if "https://pc-paradis.vercel.app" not in CORS_ALLOWED_ORIGINS:
-    CORS_ALLOWED_ORIGINS.append("https://pc-paradis.vercel.app")
+for origin in PRODUCTION_FRONTEND_ORIGINS:
+    if origin not in CORS_ALLOWED_ORIGINS:
+        CORS_ALLOWED_ORIGINS.append(origin)
 
 # Keep the OpenAPI schema private in production unless explicitly enabled.
 SHOW_API_DOCS = env.bool("SHOW_API_DOCS", default=False)
