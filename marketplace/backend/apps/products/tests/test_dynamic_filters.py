@@ -208,3 +208,79 @@ class TestFilterOptionsEndpoint:
         by_key = {f["key"] for f in resp.data["filters"]}
         assert "gpu_cache_leak" not in by_key
         assert "vram" in by_key
+
+
+def pc_attr(category_slug, key):
+    """Attribute definition of a PC Complets leaf (keys such as rgb or
+    storage_type are shared with other categories)."""
+    return AttributeDefinition.objects.get(category__slug=category_slug, key=key)
+
+
+@pytest.mark.django_db
+class TestPcCompletsFilters:
+    def test_family_slug_lists_products_of_every_leaf(self, api_client, active_seller, seeded):
+        brand = Brand.objects.get(name="MSI")
+        for slug, title in (
+            ("uc-gamer", "UC"), ("laptop-gamer", "Laptop"), ("console-portable", "Console"),
+        ):
+            make_product(active_seller, Category.objects.get(slug=slug), brand, title=title)
+        make_product(active_seller, Category.objects.get(slug="gpu"), brand, title="GPU")
+
+        resp = api_client.get(reverse("products:product-list"), {"category": "pc-complets"})
+        assert {p["title"] for p in resp.data["results"]} == {"UC", "Laptop", "Console"}
+
+    def test_filter_laptops_by_gpu_series_and_screen_size(self, api_client, active_seller, seeded):
+        laptops = Category.objects.get(slug="laptop-gamer")
+        brand = Brand.objects.get(name="MSI")
+        match = make_product(active_seller, laptops, brand, title="RTX 40 16 pouces")
+        other_size = make_product(active_seller, laptops, brand, title="RTX 40 15.6 pouces")
+        other_gpu = make_product(active_seller, laptops, brand, title="RTX 30 16 pouces")
+        for product, series, size in ((match, "RTX 40", 16), (other_size, "RTX 40", 15.6), (other_gpu, "RTX 30", 16)):
+            ProductAttributeValue.objects.create(product=product, attribute=pc_attr("laptop-gamer", "gpu_series"), value=series)
+            ProductAttributeValue.objects.create(product=product, attribute=pc_attr("laptop-gamer", "screen_size"), value=size)
+
+        resp = api_client.get(
+            reverse("products:product-list"),
+            {"category": "laptop-gamer", "attr_gpu_series": "RTX 40", "attr_screen_size": "16"},
+        )
+        assert [p["title"] for p in resp.data["results"]] == ["RTX 40 16 pouces"]
+
+    def test_filter_uc_by_included_peripherals(self, api_client, active_seller, seeded):
+        uc = Category.objects.get(slug="uc-gamer")
+        brand = Brand.objects.get(name="MSI")
+        with_screen = make_product(active_seller, uc, brand, title="Avec ecran")
+        without_screen = make_product(active_seller, uc, brand, title="Sans ecran")
+        included = pc_attr("uc-gamer", "peripherals_included")
+        ProductAttributeValue.objects.create(product=with_screen, attribute=included, value=["\u00c9cran", "Clavier"])
+        ProductAttributeValue.objects.create(product=without_screen, attribute=included, value=["Clavier", "Souris"])
+
+        resp = api_client.get(reverse("products:product-list"), {"attr_peripherals_included": "\u00c9cran"})
+        assert [p["title"] for p in resp.data["results"]] == ["Avec ecran"]
+
+    def test_filter_consoles_by_model(self, api_client, active_seller, seeded):
+        consoles = Category.objects.get(slug="console-portable")
+        brand = Brand.objects.get(name="Valve")
+        deck = make_product(active_seller, consoles, brand, title="Deck")
+        ally = make_product(active_seller, consoles, brand, title="Ally")
+        model = pc_attr("console-portable", "console_model")
+        ProductAttributeValue.objects.create(product=deck, attribute=model, value="Steam Deck OLED")
+        ProductAttributeValue.objects.create(product=ally, attribute=model, value="ASUS ROG Ally / Ally X")
+
+        resp = api_client.get(reverse("products:product-list"), {"attr_console_model": "Steam Deck OLED"})
+        assert [p["title"] for p in resp.data["results"]] == ["Deck"]
+
+    def test_filter_options_for_uc_gamer(self, api_client, active_seller, seeded):
+        uc = Category.objects.get(slug="uc-gamer")
+        product = make_product(active_seller, uc, Brand.objects.get(name="MSI"))
+        ProductAttributeValue.objects.create(product=product, attribute=pc_attr("uc-gamer", "ram_capacity"), value=32)
+
+        resp = api_client.get(reverse("categories:filter-options", args=["uc-gamer"]))
+        assert resp.status_code == status.HTTP_200_OK
+        by_key = {f["key"]: f for f in resp.data["filters"]}
+        assert by_key["ram_capacity"]["values"] == [32]
+        assert by_key["ram_capacity"]["unit"] == "GB"
+        assert "RTX 40" in by_key["gpu_series"]["values"]
+        assert "\u00c9cran" in by_key["peripherals_included"]["options"]
+        # Form-only fields are not offered as filters.
+        assert "processor" not in by_key
+        assert "motherboard" not in by_key

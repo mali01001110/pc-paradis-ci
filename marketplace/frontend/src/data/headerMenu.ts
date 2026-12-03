@@ -55,4 +55,13 @@ export const headerMenu: MenuButton[] = [
       { slug: 'tapis-de-souris', labelKey: 'menu.tapis_de_souris' },
     ],
   },
+  {
+    labelKey: 'menu.pcComplets',
+    slug: 'pc-complets',
+    items: [
+      { slug: 'uc-gamer', labelKey: 'menu.uc_gamer' },
+      { slug: 'laptop-gamer', labelKey: 'menu.laptop_gamer' },
+      { slug: 'console-portable', labelKey: 'menu.console_portable' },
+    ],
+  },
 ]

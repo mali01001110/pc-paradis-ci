@@ -119,7 +119,7 @@ def test_brands_api(api_client, seeded_catalogue):
 
 @pytest.mark.django_db
 def test_all_leaf_categories_have_attribute_schemas(seeded_catalogue):
-    """Les 26 categories feuille ont au moins un schema d'attributs (§14-25)."""
+    """Les 29 categories feuille ont au moins un schema d'attributs (§14-25)."""
     leaf_slugs = [
         "cpu", "gpu", "carte-mere", "ram", "stockage", "alimentation", "boitier",
         "ventilateurs", "watercooling", "refroidissement-cpu",
@@ -128,11 +128,103 @@ def test_all_leaf_categories_have_attribute_schemas(seeded_catalogue):
         "microphones", "webcams",
         "cables", "cables-rgb", "adaptateurs", "accessoires-pc",
         "tables-gaming",
+        "uc-gamer", "laptop-gamer", "console-portable",
     ]
     for slug in leaf_slugs:
         cat = Category.objects.get(slug=slug)
         count = AttributeDefinition.objects.filter(category=cat).count()
         assert count >= 1, f"Category {slug} has {count} attributes — expected >= 1"
+
+
+PC_COMPLETS_CHILDREN = {
+    "uc-gamer": "UC Gamer",
+    "laptop-gamer": "Laptop Gamer",
+    "console-portable": "Console Portable",
+}
+
+
+@pytest.mark.django_db
+def test_seed_creates_pc_complets_family(seeded_catalogue):
+    family = Category.objects.get(slug="pc-complets")
+    assert family.name == "PC Complets"
+    assert family.parent is None
+    children = family.children.order_by("sort_order")
+    assert [c.slug for c in children] == list(PC_COMPLETS_CHILDREN)
+    assert {c.slug: c.name for c in children} == PC_COMPLETS_CHILDREN
+
+
+@pytest.mark.django_db
+def test_category_tree_api_lists_pc_complets(api_client, seeded_catalogue):
+    resp = api_client.get(reverse("categories:category-tree"))
+    family = next(c for c in resp.data if c["slug"] == "pc-complets")
+    assert [child["slug"] for child in family["children"]] == list(PC_COMPLETS_CHILDREN)
+    # Every leaf ships its form fields with the tree (used by the seller form).
+    for child in family["children"]:
+        assert len(child["attributes"]) >= 10, child["slug"]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "slug, required, filterable",
+    [
+        (
+            "uc-gamer",
+            {"processor", "graphics_card", "ram_capacity", "storage_capacity"},
+            {
+                "cpu_series", "gpu_series", "gpu_vram", "ram_capacity", "ram_type",
+                "storage_capacity", "storage_type", "cooling_type", "case_type",
+                "os", "wifi", "rgb", "peripherals_included", "color",
+            },
+        ),
+        (
+            "laptop-gamer",
+            {"processor", "graphics_card", "ram_capacity", "storage_capacity", "screen_size"},
+            {
+                "cpu_series", "gpu_series", "gpu_vram", "ram_capacity", "ram_type",
+                "storage_capacity", "storage_type", "screen_size", "screen_resolution",
+                "refresh_rate", "panel_type", "layout", "rgb", "os",
+            },
+        ),
+        (
+            "console-portable",
+            {"console_model", "storage_capacity"},
+            {
+                "console_model", "storage_capacity", "panel_type", "os",
+                "tv_output", "games_included", "accessories_included", "color",
+            },
+        ),
+    ],
+)
+def test_pc_complets_attribute_schemas(seeded_catalogue, slug, required, filterable):
+    defs = list(AttributeDefinition.objects.filter(category__slug=slug))
+    assert {d.key for d in defs if d.required} == required
+    assert {d.key for d in defs if d.filterable} == filterable
+    for d in defs:
+        if d.value_type in ("select", "multiselect"):
+            assert d.options, f"{slug}.{d.key} has no options"
+
+
+@pytest.mark.django_db
+def test_pc_complets_keys_keep_one_value_type(seeded_catalogue):
+    """attr_<key> filters resolve a key across every category
+    (filter_products_by_attribute), so a key used by PC Complets must have
+    the same value_type wherever else it is defined."""
+    pc_keys = set(
+        AttributeDefinition.objects.filter(category__parent__slug="pc-complets")
+        .values_list("key", flat=True)
+    )
+    for key in pc_keys:
+        types = set(AttributeDefinition.objects.filter(key=key).values_list("value_type", flat=True))
+        assert len(types) == 1, f"{key} has value types {types}"
+
+
+@pytest.mark.django_db
+def test_seed_creates_pc_complets_brands(seeded_catalogue):
+    for name in (
+        "Clone", "CyberPowerPC", "Clevo",
+        "Nintendo", "Sony", "Valve", "Ayaneo", "Anbernic", "Analogue", "SEGA",
+    ):
+        assert Brand.objects.filter(name=name).exists(), name
 
 
 @pytest.mark.django_db

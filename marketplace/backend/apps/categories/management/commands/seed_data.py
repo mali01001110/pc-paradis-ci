@@ -169,6 +169,30 @@ BRANDS_BY_CATEGORY = {
         "Glorious", "Endgame Gear", "Skypad", "Esptiger", "Wallhack", "Vaxee",
         "Redragon", "Fantech", "Sharkoon", "Trust", "Cooler Master",
     ],
+    "uc-gamer": [
+        # "Clone": an assembled PC with no manufacturer brand.
+        "Clone",
+        "ASUS", "MSI", "Acer", "HP", "Dell", "Alienware", "Lenovo", "Corsair",
+        "NZXT", "Thermaltake", "Zotac", "CyberPowerPC", "iBUYPOWER",
+        "Skytech", "Maingear", "Origin PC", "PCSpecialist", "Medion",
+    ],
+    "laptop-gamer": [
+        "ASUS", "MSI", "Acer", "Lenovo", "HP", "Dell", "Alienware", "Razer",
+        "Gigabyte", "Samsung", "Huawei", "Xiaomi", "Machenike", "Colorful",
+        "Medion", "Clevo", "XMG", "Thunderobot", "Maingear", "Framework",
+    ],
+    "console-portable": [
+        # Consoles and handheld gaming PCs
+        "Nintendo", "Sony", "Valve", "Microsoft", "ASUS", "Lenovo", "MSI",
+        "Acer", "Zotac", "Ayaneo", "GPD", "OneXPlayer", "AOKZOE", "Pimax",
+        # Android and cloud-gaming handhelds
+        "AYN", "Retroid", "Razer", "Logitech", "Abxylute", "Mangmi",
+        # Retro and emulation handhelds
+        "Anbernic", "Miyoo", "Powkiddy", "TrimUI", "MagicX", "Data Frog",
+        "Analogue", "ModRetro", "Evercade", "Hyperkin", "Panic", "ClockworkPi",
+        # Older handhelds still sold second-hand
+        "SEGA", "Atari", "SNK", "Bandai", "Nokia", "NVIDIA", "Tiger Electronics",
+    ],
 }
 
 
@@ -193,6 +217,7 @@ TOP_LEVEL = {
     "composants-internes": ("Composants Internes", "cpu"),
     "composants-externes": ("Composants Externes", "monitor"),
     "accessoires": ("Accessoires", "package"),
+    "pc-complets": ("PC Complets", "computer"),
 }
 
 # Sub-categories per top-level: slug -> label
@@ -229,6 +254,11 @@ SUBCATEGORIES = {
         ("chaises-gaming", "Chaises gaming"),
         ("tapis-de-souris", "Tapis de souris"),
     ],
+    "pc-complets": [
+        ("uc-gamer", "UC Gamer"),
+        ("laptop-gamer", "Laptop Gamer"),
+        ("console-portable", "Console Portable"),
+    ],
 }
 
 # Attribute definitions per leaf category.
@@ -236,6 +266,34 @@ SUBCATEGORIES = {
 # value_type: text | number | boolean | select | multiselect
 def _attrs(*defs):
     return [list(d) for d in defs]
+
+
+# Options shared by the PC Complets leaves (uc-gamer, laptop-gamer,
+# console-portable). A key reused from another category (rgb, color, layout,
+# refresh_rate...) keeps the value_type it has there, because attr_<key>
+# filters resolve a key across every category. Option values never contain a
+# comma: the catalogue splits attr_<key> on commas (OR of several values).
+_PC_COLORS = ["Noir", "Blanc", "Gris", "Rose", "Rouge", "Bleu", "Autre"]
+_PC_STORAGE_CAPACITY = ["128 GB", "256 GB", "512 GB", "1 TB", "2 TB", "4 TB", "Plus de 4 TB"]
+_PC_STORAGE_TYPE = ["SSD NVMe", "SSD SATA", "HDD", "SSD + HDD"]
+_PC_OS = ["Windows 11", "Windows 10", "Linux", "Sans syst\u00e8me"]
+_DESKTOP_CPU_SERIES = [
+    "Core i3", "Core i5", "Core i7", "Core i9", "Core Ultra 5", "Core Ultra 7",
+    "Core Ultra 9", "Ryzen 3", "Ryzen 5", "Ryzen 7", "Ryzen 9", "Threadripper", "Autre",
+]
+_LAPTOP_CPU_SERIES = [
+    "Core i3", "Core i5", "Core i7", "Core i9", "Core Ultra 5", "Core Ultra 7",
+    "Core Ultra 9", "Ryzen 3", "Ryzen 5", "Ryzen 7", "Ryzen 9", "Ryzen AI 7",
+    "Ryzen AI 9", "Autre",
+]
+_DESKTOP_GPU_SERIES = [
+    "RTX 50", "RTX 40", "RTX 30", "RTX 20", "GTX 16", "GTX 10", "RX 9000",
+    "RX 7000", "RX 6000", "RX 5000", "Arc B", "Arc A", "Graphique int\u00e9gr\u00e9", "Autre",
+]
+_LAPTOP_GPU_SERIES = [
+    "RTX 50", "RTX 40", "RTX 30", "RTX 20", "GTX 16", "GTX 10", "Radeon RX",
+    "Intel Arc", "Graphique int\u00e9gr\u00e9", "Autre",
+]
 
 
 ATTRIBUTES = {
@@ -533,5 +591,82 @@ ATTRIBUTES = {
         ("platform", "Plateforme", "text", "", None, False, True),
         ("surround", "Son surround 7.1", "boolean", "", None, False, True),
         ("color", "Couleur", "select", "", ["Noir", "Blanc", "Gris", "Rose", "Rouge", "Bleu", "Autre"], False, True),
+    ),
+    # --- PC Complets: gaming desktop (UC) ---
+    "uc-gamer": _attrs(
+        ("processor", "Processeur", "text", "", None, True, False),
+        ("cpu_series", "Gamme du processeur", "select", "", _DESKTOP_CPU_SERIES, False, True),
+        ("graphics_card", "Carte graphique", "text", "", None, True, False),
+        ("gpu_series", "S\u00e9rie de la carte graphique", "select", "", _DESKTOP_GPU_SERIES, False, True),
+        ("gpu_vram", "VRAM", "number", "GB", None, False, True),
+        ("ram_capacity", "M\u00e9moire RAM", "number", "GB", None, True, True),
+        ("ram_type", "Type de RAM", "select", "", ["DDR3", "DDR4", "DDR5"], False, True),
+        ("ram_speed", "Fr\u00e9quence de la RAM", "number", "MT/s", None, False, False),
+        ("storage_capacity", "Stockage principal", "select", "", _PC_STORAGE_CAPACITY, True, True),
+        ("storage_type", "Type de stockage", "select", "", _PC_STORAGE_TYPE, False, True),
+        ("storage_details", "D\u00e9tail du stockage", "text", "", None, False, False),
+        ("motherboard", "Carte m\u00e8re", "text", "", None, False, False),
+        ("psu_power", "Alimentation", "number", "W", None, False, False),
+        ("cooling_type", "Refroidissement", "select", "", ["Ventirad (air)", "Watercooling AIO", "Watercooling custom"], False, True),
+        ("case_type", "Format du bo\u00eetier", "select", "", ["Mini tour", "Moyen tour", "Grand tour", "Mini-ITX / SFF"], False, True),
+        ("os", "Syst\u00e8me d'exploitation", "select", "", _PC_OS, False, True),
+        ("wifi", "Wi-Fi", "boolean", "", None, False, True),
+        ("bluetooth", "Bluetooth", "boolean", "", None, False, False),
+        ("rgb", "\u00c9clairage RGB", "boolean", "", None, False, True),
+        ("peripherals_included", "P\u00e9riph\u00e9riques inclus", "multiselect", "", ["\u00c9cran", "Clavier", "Souris", "Casque", "Tapis de souris", "Haut-parleurs", "Webcam"], False, True),
+        ("color", "Couleur du bo\u00eetier", "select", "", _PC_COLORS, False, True),
+        ("warranty", "Garantie", "text", "", None, False, False),
+    ),
+    # --- PC Complets: gaming laptop ---
+    "laptop-gamer": _attrs(
+        ("processor", "Processeur", "text", "", None, True, False),
+        ("cpu_series", "Gamme du processeur", "select", "", _LAPTOP_CPU_SERIES, False, True),
+        ("graphics_card", "Carte graphique", "text", "", None, True, False),
+        ("gpu_series", "S\u00e9rie de la carte graphique", "select", "", _LAPTOP_GPU_SERIES, False, True),
+        ("gpu_vram", "VRAM", "number", "GB", None, False, True),
+        ("gpu_tgp", "TGP de la carte graphique", "number", "W", None, False, False),
+        ("ram_capacity", "M\u00e9moire RAM", "number", "GB", None, True, True),
+        ("ram_type", "Type de RAM", "select", "", ["DDR4", "DDR5", "LPDDR4X", "LPDDR5", "LPDDR5X"], False, True),
+        ("ram_upgradable", "RAM extensible", "boolean", "", None, False, False),
+        ("storage_capacity", "Stockage principal", "select", "", _PC_STORAGE_CAPACITY, True, True),
+        ("storage_type", "Type de stockage", "select", "", _PC_STORAGE_TYPE, False, True),
+        ("screen_size", "Taille de l'\u00e9cran", "number", "pouces", None, True, True),
+        ("screen_resolution", "R\u00e9solution de l'\u00e9cran", "select", "", ["1920x1080 (Full HD)", "1920x1200 (WUXGA)", "2560x1440 (QHD)", "2560x1600 (QHD+)", "2880x1800 (2.8K)", "3840x2160 (4K UHD)", "3840x2400 (4K+)", "Autre"], False, True),
+        ("refresh_rate", "Fr\u00e9quence de l'\u00e9cran", "number", "Hz", None, False, True),
+        ("panel_type", "Type de dalle", "select", "", ["IPS", "OLED", "Mini-LED", "VA", "TN"], False, True),
+        ("layout", "Clavier", "select", "", ["AZERTY", "QWERTY"], False, True),
+        ("rgb", "Clavier r\u00e9tro\u00e9clair\u00e9 RGB", "boolean", "", None, False, True),
+        ("mux_switch", "MUX Switch / Advanced Optimus", "boolean", "", None, False, False),
+        ("os", "Syst\u00e8me d'exploitation", "select", "", _PC_OS, False, True),
+        ("battery_capacity", "Batterie", "number", "Wh", None, False, False),
+        ("weight", "Poids", "number", "kg", None, False, False),
+        ("ports", "Connectique", "text", "", None, False, False),
+        ("warranty", "Garantie", "text", "", None, False, False),
+    ),
+    # --- PC Complets: handheld console ---
+    "console-portable": _attrs(
+        ("console_model", "Mod\u00e8le", "select", "", [
+            "Nintendo Switch 2", "Nintendo Switch OLED", "Nintendo Switch",
+            "Nintendo Switch Lite", "Steam Deck OLED", "Steam Deck LCD",
+            "ASUS ROG Ally / Ally X", "ROG Xbox Ally / Ally X",
+            "Lenovo Legion Go / Go 2 / Go S", "MSI Claw", "PlayStation Portal",
+            "PlayStation Vita / PSP", "Nintendo 3DS / 2DS",
+            "Console r\u00e9tro (Anbernic / Miyoo / Retroid)", "Autre",
+        ], True, True),
+        ("storage_capacity", "Stockage interne", "select", "", ["32 GB", "64 GB", "128 GB", "256 GB", "512 GB", "1 TB", "2 TB"], True, True),
+        ("screen_size", "Taille de l'\u00e9cran", "number", "pouces", None, False, False),
+        ("panel_type", "Type d'\u00e9cran", "select", "", ["LCD / IPS", "OLED"], False, True),
+        ("refresh_rate", "Fr\u00e9quence de l'\u00e9cran", "number", "Hz", None, False, False),
+        ("processor", "Processeur", "text", "", None, False, False),
+        ("ram_capacity", "M\u00e9moire RAM", "number", "GB", None, False, False),
+        ("os", "Syst\u00e8me d'exploitation", "select", "", ["Nintendo", "SteamOS", "Windows 11", "Android", "Linux", "Autre"], False, True),
+        ("battery_life", "Autonomie", "number", "h", None, False, False),
+        ("microsd", "Lecteur microSD", "boolean", "", None, False, False),
+        ("tv_output", "Sortie TV / \u00e9cran externe", "boolean", "", None, False, True),
+        ("games_included", "Jeux inclus", "boolean", "", None, False, True),
+        ("games_list", "Liste des jeux inclus", "text", "", None, False, False),
+        ("accessories_included", "Accessoires inclus", "multiselect", "", ["Chargeur", "Station d'accueil (dock)", "\u00c9tui de transport", "Manettes suppl\u00e9mentaires", "Carte microSD", "Protection d'\u00e9cran", "Bo\u00eete d'origine"], False, True),
+        ("color", "Couleur", "select", "", ["Noir", "Blanc", "Gris", "N\u00e9on (rouge / bleu)", "Rose", "Rouge", "Bleu", "Autre"], False, True),
+        ("warranty", "Garantie", "text", "", None, False, False),
     ),
 }

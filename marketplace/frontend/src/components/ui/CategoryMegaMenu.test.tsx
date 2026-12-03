@@ -25,6 +25,23 @@ describe('CategoryMegaMenu', () => {
       'href',
       '/products?cat=accessoires'
     )
+    expect(screen.getByRole('link', { name: 'PC Complets' })).toHaveAttribute(
+      'href',
+      '/products?cat=pc-complets'
+    )
+  })
+
+  it('lists the PC Complets subcategories', () => {
+    renderMenu(<CategoryMegaMenu />)
+
+    fireEvent.mouseEnter(screen.getByRole('link', { name: 'PC Complets' }).parentElement!)
+
+    expect(screen.getByRole('link', { name: 'UC Gamer' })).toHaveAttribute('href', '/products?cat=uc-gamer')
+    expect(screen.getByRole('link', { name: 'Laptop Gamer' })).toHaveAttribute('href', '/products?cat=laptop-gamer')
+    expect(screen.getByRole('link', { name: 'Console Portable' })).toHaveAttribute(
+      'href',
+      '/products?cat=console-portable'
+    )
   })
 
   it('links desktop subcategory items to the products page', () => {

@@ -7,7 +7,7 @@ import { CategoryShowcase, CategoryShowcaseSkeleton } from '@/components/Categor
 import type { FlatCategory } from '@/components/CategoryShowcase'
 import type { Category } from '@/types/product'
 
-const FAMILY_ORDER = ['Composants Internes', 'Composants Externes', 'Accessoires']
+const FAMILY_ORDER = ['Composants Internes', 'Composants Externes', 'Accessoires', 'PC Complets']
 
 interface FamilyGroup {
   name: string
@@ -66,7 +66,7 @@ export default function CategoriesPage() {
       <header className="mb-12">
         <h1 className="section-title mb-2">Toutes les catégories</h1>
         <p className="text-gray-500 dark:text-gray-400">
-          Parcourez les trois familles de composants PC : internes, externes et accessoires.
+          Parcourez les quatre familles : composants internes, composants externes, accessoires et PC complets.
         </p>
       </header>
 

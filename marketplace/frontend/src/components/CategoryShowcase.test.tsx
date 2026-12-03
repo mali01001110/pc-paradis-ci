@@ -30,6 +30,9 @@ const childCategorySlugs = [
   'tables-gaming',
   'chaises-gaming',
   'tapis-de-souris',
+  'uc-gamer',
+  'laptop-gamer',
+  'console-portable',
 ]
 
 describe('catIcon', () => {

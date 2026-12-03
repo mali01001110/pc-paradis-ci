@@ -14,6 +14,20 @@ vi.mock('@/services/productService', async (importOriginal) => {
       getTree: vi.fn().mockResolvedValue({
         data: [
           {
+            id: '8',
+            name: 'PC Complets',
+            slug: 'pc-complets',
+            parent: null,
+            description: '',
+            icon: '',
+            sort_order: 0,
+            children: [
+              { id: '9', name: 'UC Gamer', slug: 'uc-gamer', parent: '8', description: '', icon: '', sort_order: 0 },
+              { id: '10', name: 'Laptop Gamer', slug: 'laptop-gamer', parent: '8', description: '', icon: '', sort_order: 1 },
+              { id: '11', name: 'Console Portable', slug: 'console-portable', parent: '8', description: '', icon: '', sort_order: 2 },
+            ],
+          },
+          {
             id: '1',
             name: 'Composants Internes',
             slug: 'composants-internes',
@@ -68,6 +82,23 @@ function renderWithProviders(ui: ReactElement) {
 }
 
 describe('CategoriesPage', () => {
+  it('lists the four families in catalogue order, PC Complets last', async () => {
+    renderWithProviders(<CategoriesPage />)
+
+    await screen.findByRole('heading', { name: 'Composants Internes' })
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Composants Internes',
+      'Composants Externes',
+      'Accessoires',
+      'PC Complets',
+    ])
+
+    const pcSection = screen.getByRole('heading', { name: 'PC Complets' }).closest('section')!
+    expect(within(pcSection).getByText('UC Gamer').closest('a')).toHaveAttribute('href', '/products?cat=uc-gamer')
+    expect(within(pcSection).getByText('Laptop Gamer')).toBeInTheDocument()
+    expect(within(pcSection).getByText('Console Portable')).toBeInTheDocument()
+  })
+
   it('renders all three family sections with their subcategory buttons', async () => {
     renderWithProviders(<CategoriesPage />)
 

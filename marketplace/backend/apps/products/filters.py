@@ -75,7 +75,6 @@ def filter_products_by_attribute(queryset, filters: dict):
         for d in AttributeDefinition.objects.filter(key__in=filters.keys(), filterable=True)
     }
 
-    db_q = Q()
     has_db_filters = False
     python_keys = []
     for key, values in filters.items():
@@ -86,13 +85,16 @@ def filter_products_by_attribute(queryset, filters: dict):
             key_q = Q()
             for value in values:
                 key_q |= Q(attributes__attribute__key=key, attributes__value=value)
-            db_q &= key_q
+            # One filter() per key: conditions in a single filter() on a
+            # multi-valued relation must hold on the SAME attribute row, so
+            # ANDing two keys there could never match any product.
+            queryset = queryset.filter(key_q)
             has_db_filters = True
         else:  # text / multiselect — Python-side fallback
             python_keys.append((key, definition.value_type, values))
 
     if has_db_filters:
-        queryset = queryset.filter(db_q).distinct()
+        queryset = queryset.distinct()
 
     for key, value_type, values in python_keys:
         matching_pks = _matching_product_pks(key, value_type, values)

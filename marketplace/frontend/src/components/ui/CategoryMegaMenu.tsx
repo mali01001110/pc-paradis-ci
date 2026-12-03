@@ -79,7 +79,9 @@ export default function CategoryMegaMenu({ isMobile = false }: CategoryMegaMenuP
               to={`/products?cat=${btn.slug}`}
               onClick={() => setOpenIndex(null)}
               className={cn(
-                'flex items-center gap-1 px-2.5 xl:px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors',
+                // px-1.5 below xl: four families must fit beside the guest
+                // buttons at 1024px without overlapping them.
+                'flex items-center gap-1 px-1.5 xl:px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors',
                 openIndex === idx
                   ? 'text-primary-600 bg-primary-50 dark:bg-primary-950/50 dark:text-primary-400'
                   : 'text-gray-600 dark:text-gray-300 hover:text-primary-600 hover:bg-gray-50 dark:hover:bg-gray-800 dark:hover:text-primary-400'
