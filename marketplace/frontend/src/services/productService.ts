@@ -7,6 +7,7 @@ import type {
   FilterOptionsResponse,
   Product,
   ProductCreatePayload,
+  ProductFacets,
   ProductListResponse,
 } from '@/types/product'
 
@@ -20,6 +21,10 @@ export const productService = {
   // Public
   listProducts: (params?: Record<string, string>) =>
     apiClient.get<ProductListResponse>('/products/', { params }),
+  getFacets: (category?: string) =>
+    apiClient.get<ProductFacets>('/products/facets/', {
+      params: category ? { category } : undefined,
+    }),
   getProduct: (slug: string) => apiClient.get<Product>(`/products/${slug}/`),
   logContact: (slug: string, contactType: 'PHONE' | 'WHATSAPP') =>
     apiClient.post(`/products/${slug}/contact/`, { contact_type: contactType }),

@@ -15,6 +15,7 @@ urlpatterns = [
     path("products/me/<uuid:pk>/images/reorder/", views.ProductImageReorderView.as_view(), name="my-product-images-reorder"),
     # Public
     path("products/", views.PublicProductListView.as_view(), name="product-list"),
+    path("products/facets/", views.PublicProductFacetsView.as_view(), name="product-facets"),
     # Public — SEO-friendly category-prefixed (must come before <slug:slug>)
     path("products/<slug:category_slug>/<slug:slug>/", views.PublicProductDetailView.as_view(), name="product-detail-seo"),
     path("products/<slug:slug>/", views.PublicProductDetailView.as_view(), name="product-detail"),

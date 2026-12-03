@@ -193,6 +193,10 @@ export async function mockApi(page: Page) {
   await page.route('**/api/v1/products/asus-rog-strix-g16/', (route) =>
     route.fulfill({ json: product })
   )
+  // Registered after the product-list routes so it takes precedence.
+  await page.route(/\/api\/v1\/products\/facets\//, (route) =>
+    route.fulfill({ json: { brands: [], cities: [], conditions: [], categories: {} } })
+  )
   await page.route('**/api/v1/products/*/contact/', (route) =>
     route.fulfill({ status: 201, json: { detail: 'Contact enregistré' } })
   )

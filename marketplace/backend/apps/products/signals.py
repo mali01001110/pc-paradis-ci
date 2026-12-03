@@ -43,3 +43,11 @@ def sync_attributes_text_on_attr_delete(sender, instance, **kwargs):
     from . import search as search_module
 
     search_module.refresh_attributes_text(instance.product)
+
+@receiver(post_save, sender=ProductAttributeValue)
+@receiver(post_delete, sender=ProductAttributeValue)
+def invalidate_filter_options_on_attr_change(sender, instance, **kwargs):
+    """Filter options list observed attribute values: refresh the category's."""
+    category = getattr(instance.product, "category", None)
+    if category is not None:
+        cache.delete(f"filter-options:{category.slug}")

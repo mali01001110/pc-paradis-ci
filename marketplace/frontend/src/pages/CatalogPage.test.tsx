@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactElement } from 'react'
@@ -15,9 +15,47 @@ vi.mock('@/services/productService', async (importOriginal) => {
     productService: {
       ...actual.productService,
       listProducts: vi.fn(),
+      getFacets: vi.fn().mockResolvedValue({
+        data: {
+          brands: [
+            { slug: 'msi', name: 'MSI', count: 2 },
+            { slug: 'asus', name: 'ASUS', count: 1 },
+          ],
+          cities: [{ name: 'Abidjan', count: 3 }],
+          conditions: [{ value: 'OCCASION', count: 3 }],
+          categories: { cpu: 1, gpu: 2 },
+        },
+      }),
     },
     categoryService: {
       ...actual.categoryService,
+      getTree: vi.fn().mockResolvedValue({
+        data: [
+          {
+            id: 'f1',
+            name: 'Composants Internes',
+            slug: 'composants-internes',
+            parent: null,
+            description: '',
+            icon: 'cpu',
+            sort_order: 0,
+            children: [
+              { id: 'c1', name: 'Processeurs', slug: 'cpu', parent: 'f1', description: '', icon: '', sort_order: 0 },
+              { id: 'c2', name: 'Cartes graphiques', slug: 'gpu', parent: 'f1', description: '', icon: '', sort_order: 1 },
+            ],
+          },
+          {
+            id: 'f2',
+            name: 'Accessoires',
+            slug: 'accessoires',
+            parent: null,
+            description: '',
+            icon: 'package',
+            sort_order: 1,
+            children: [],
+          },
+        ],
+      }),
       getFilterOptions: vi.fn().mockResolvedValue({
         data: {
           category: 'gpu',
@@ -144,5 +182,53 @@ describe('CatalogPage', () => {
     await waitFor(() => {
       expect(screen.getByText('VRAM')).toBeInTheDocument()
     })
+  })
+
+  it('shows families as quick chips, then the sub-categories of the picked family', async () => {
+    render(renderAt('/products'))
+    const chips = await screen.findByTestId('subcategory-chips')
+    await waitFor(() => expect(chips).toHaveTextContent('Composants Internes'))
+    expect(chips).toHaveTextContent('Accessoires')
+
+    fireEvent.click(await screen.findByRole('button', { name: /^Composants Internes 3$/ }))
+    await waitFor(() => expect(screen.getByTestId('subcategory-chips')).toHaveTextContent('Processeurs'))
+    expect(screen.getByTestId('subcategory-chips')).toHaveTextContent('Cartes graphiques')
+    await waitFor(() =>
+      expect(MOCKED_LIST).toHaveBeenLastCalledWith(expect.objectContaining({ category: 'composants-internes' }))
+    )
+  })
+
+  it('sends selected brands as brand_slug and lists them as active filters', async () => {
+    render(renderAt('/products?brands=msi,asus'))
+    await screen.findByTestId('catalog-grid')
+    await waitFor(() =>
+      expect(MOCKED_LIST).toHaveBeenCalledWith(expect.objectContaining({ brand_slug: 'msi,asus' }))
+    )
+    const active = await screen.findByTestId('active-filters')
+    await waitFor(() => expect(active).toHaveTextContent('MSI'))
+    expect(active).toHaveTextContent('ASUS')
+  })
+
+  it('maps condition, location, date and photo params to the API', async () => {
+    render(renderAt('/products?condition=NEUF,OCCASION&city=Abidjan&posted_within=7&has_images=true'))
+    await screen.findByTestId('catalog-grid')
+    await waitFor(() =>
+      expect(MOCKED_LIST).toHaveBeenCalledWith(
+        expect.objectContaining({
+          condition: 'NEUF,OCCASION',
+          city: 'Abidjan',
+          posted_within: '7',
+          has_images: 'true',
+        })
+      )
+    )
+  })
+
+  it('clears every filter but keeps the search text', async () => {
+    render(renderAt('/products?q=rtx&cat=gpu&brands=msi&min_price=1000'))
+    await screen.findByTestId('active-filters')
+    fireEvent.click(screen.getAllByRole('button', { name: 'Tout effacer' })[0])
+    await waitFor(() => expect(screen.queryByTestId('active-filters')).not.toBeInTheDocument())
+    expect(MOCKED_LIST).toHaveBeenLastCalledWith({ page: '1', ordering: '-created_at', q: 'rtx' })
   })
 })

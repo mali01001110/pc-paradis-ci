@@ -55,6 +55,23 @@ def test_seed_creates_brands(seeded_catalogue):
 
 
 @pytest.mark.django_db
+def test_seed_creates_brands_from_every_category(seeded_catalogue):
+    # One manufacturer from BRANDS_BY_CATEGORY per family of categories.
+    for name in ("PNY", "Thermalright", "Keychron", "Fanatec", "Secretlab", "Ugreen"):
+        assert Brand.objects.filter(name=name).exists(), name
+
+
+@pytest.mark.django_db
+def test_seed_skips_brand_whose_slug_is_taken():
+    # A brand created in the admin with another spelling must not make the
+    # seed (run at every backend start) fail on the unique slug.
+    Brand.objects.create(name="Thermal-Right", slug="thermalright")
+    call_command("seed_catalogue", "--brands")
+    assert Brand.objects.filter(slug="thermalright").count() == 1
+    assert not Brand.objects.filter(name="Thermalright").exists()
+
+
+@pytest.mark.django_db
 def test_seed_creates_attributes(seeded_catalogue):
     cpu = Category.objects.get(slug="cpu")
     assert AttributeDefinition.objects.filter(category=cpu, key="cores").exists()

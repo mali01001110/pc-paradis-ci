@@ -105,6 +105,15 @@ export interface Category {
   attributes?: AttributeDefinition[]
 }
 
+/** GET /products/facets/ — filter values that have published listings. */
+export interface ProductFacets {
+  brands: { slug: string; name: string; count: number }[]
+  cities: { name: string; count: number }[]
+  conditions: { value: Product['condition']; count: number }[]
+  /** Published listings per category slug (not scoped by ?category). */
+  categories: Record<string, number>
+}
+
 export interface Brand {
   id: string
   name: string

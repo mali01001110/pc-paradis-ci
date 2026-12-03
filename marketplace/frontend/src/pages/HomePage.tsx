@@ -150,7 +150,7 @@ export default function HomePage() {
 
           {/* CTA buttons */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/" className="btn-primary px-8 py-3.5 text-base">
+            <Link to="/products" className="btn-primary px-8 py-3.5 text-base">
               Explorer les annonces
             </Link>
             <Link

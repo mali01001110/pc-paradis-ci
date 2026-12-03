@@ -2,9 +2,10 @@
 import django_filters
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Exists, OuterRef, Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from datetime import timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import generics, permissions, status, viewsets
@@ -36,9 +37,16 @@ class ProductFilterSet(django_filters.FilterSet):
     category = django_filters.CharFilter(method="filter_by_category")
     shop = django_filters.CharFilter(field_name="seller__shop__slug")
     brand = django_filters.CharFilter(field_name="brand__id")
-    brand_slug = django_filters.CharFilter(field_name="brand__slug")
+    # Comma-separated values mean OR: ?brand_slug=msi,asus  ?condition=NEUF,OCCASION
+    brand_slug = django_filters.CharFilter(method="filter_in", field_name="brand__slug")
+    condition = django_filters.CharFilter(method="filter_in", field_name="condition")
+    # Location is typed by hand: match case-insensitively, communes by part of the name.
+    city = django_filters.CharFilter(field_name="city", lookup_expr="iexact")
+    commune = django_filters.CharFilter(field_name="commune", lookup_expr="icontains")
     min_price = django_filters.NumberFilter(field_name="price", lookup_expr="gte")
     max_price = django_filters.NumberFilter(field_name="price", lookup_expr="lte")
+    posted_within = django_filters.CharFilter(method="filter_posted_within")
+    has_images = django_filters.BooleanFilter(method="filter_has_images")
     status = django_filters.CharFilter()
 
     class Meta:
@@ -47,6 +55,26 @@ class ProductFilterSet(django_filters.FilterSet):
 
     def filter_by_category(self, queryset, name, value):
         return queryset.filter(Q(category__slug=value) | Q(category__parent__slug=value))
+
+    def filter_in(self, queryset, name, value):
+        values = [v.strip() for v in value.split(",") if v.strip()]
+        return queryset.filter(**{f"{name}__in": values}) if values else queryset
+
+    def filter_posted_within(self, queryset, name, value):
+        """Products published in the last N days; an invalid N is ignored."""
+        try:
+            days = int(value)
+        except (TypeError, ValueError):
+            return queryset
+        if days <= 0:
+            return queryset
+        return queryset.filter(created_at__gte=timezone.now() - timedelta(days=days))
+
+    def filter_has_images(self, queryset, name, value):
+        if value is None:
+            return queryset
+        has_image = Exists(ProductImage.objects.filter(product=OuterRef("pk")))
+        return queryset.filter(has_image if value else ~has_image)
 
 
 class ProductFilterMixin:
@@ -90,6 +118,49 @@ class PublicProductListView(ProductFilterMixin, generics.ListAPIView):
                 result_count=response.data.get("count", 0),
             )
         return response
+
+
+class PublicProductFacetsView(APIView):
+    """Values the catalogue filter panel can offer, with listing counts.
+
+    ``GET /products/facets/?category=<slug>`` returns the brands, cities and
+    conditions of the published products in that category (and its
+    sub-categories), so the panel lists only brands that have listings
+    instead of the whole brand table.
+    """
+
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        published = Product.objects.filter(status=ProductStatus.AVAILABLE, is_deleted=False)
+        qs = published
+        category = (request.query_params.get("category") or "").strip()
+        if category:
+            qs = qs.filter(Q(category__slug=category) | Q(category__parent__slug=category))
+
+        brands = (
+            qs.filter(brand__isnull=False)
+            .values("brand__slug", "brand__name")
+            .annotate(count=Count("id"))
+            .order_by("brand__name")
+        )
+        cities = (
+            qs.exclude(city="").values("city").annotate(count=Count("id")).order_by("city")
+        )
+        conditions = qs.values("condition").annotate(count=Count("id")).order_by("condition")
+        # Per leaf category, over every published product (not scoped), so the
+        # category list can show a count next to each sub-category.
+        per_category = published.values("category__slug").annotate(count=Count("id"))
+
+        return Response({
+            "brands": [
+                {"slug": b["brand__slug"], "name": b["brand__name"], "count": b["count"]}
+                for b in brands
+            ],
+            "cities": [{"name": c["city"], "count": c["count"]} for c in cities],
+            "conditions": [{"value": c["condition"], "count": c["count"]} for c in conditions],
+            "categories": {c["category__slug"]: c["count"] for c in per_category},
+        })
 
 
 class PublicProductDetailView(generics.RetrieveAPIView):

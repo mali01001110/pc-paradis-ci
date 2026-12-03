@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 TREE_TTL = 60 * 60           # 1 h
 FILTER_OPTIONS_TTL = 30 * 60  # 30 min
 BRANDS_TTL = 60 * 60         # 1 h
+TEXT_FACET_LIMIT = 50         # max observed values offered for a text facet
 
 
 class FilterOptionsView(generics.RetrieveAPIView):
@@ -64,23 +65,34 @@ class FilterOptionsView(generics.RetrieveAPIView):
     def _distinct_values(self, definition: AttributeDefinition):
         if definition.value_type == "select":
             return definition.options if definition.options else []
-        if definition.value_type in ("multiselect", "text"):
+        if definition.value_type == "boolean":
+            # The facet is a single "Oui" checkbox (attr_<key>=true).
+            return [True]
+        if definition.value_type == "multiselect":
             return []
-        # number: collect distinct observed values from published products
-        if definition.value_type == "number":
-            from django.db.models import Avg, Count
 
-            vals = (
-                definition.productattributevalue_set.filter(
-                    product__status="AVAILABLE",
-                    product__is_deleted=False,
-                )
-                .exclude(value__isnull=True)
-                .values_list("value", flat=True)
-                .distinct()
+        vals = (
+            definition.productattributevalue_set.filter(
+                product__status="AVAILABLE",
+                product__is_deleted=False,
             )
-            numbers = sorted({v for v in vals if isinstance(v, (int, float))})
-            return numbers
+            .exclude(value__isnull=True)
+            .values_list("value", flat=True)
+            .distinct()
+        )
+        if definition.value_type == "number":
+            # bool is an int subclass: keep it out of number facets.
+            return sorted({v for v in vals if isinstance(v, (int, float)) and not isinstance(v, bool)})
+        if definition.value_type == "text":
+            # Values sellers typed, de-duplicated case-insensitively, so the
+            # facet can offer checkboxes (e.g. chipset B650, X670E) instead of
+            # only a search box. Capped to keep the panel short.
+            seen = {}
+            for v in vals:
+                s = str(v).strip()
+                if s and s.lower() not in seen:
+                    seen[s.lower()] = s
+            return sorted(seen.values(), key=str.lower)[:TEXT_FACET_LIMIT]
         return []
 
 

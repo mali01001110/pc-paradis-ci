@@ -2,12 +2,13 @@
 
 Usage: python manage.py seed_catalogue [--brands] [--categories] [--demo]
 """
+from django.core.cache import cache
 from django.core.management.base import BaseCommand
 from django.utils.text import slugify
 
 from apps.categories.models import AttributeDefinition, Brand, Category
 
-from .seed_data import ATTRIBUTES, BRANDS, SUBCATEGORIES, TOP_LEVEL
+from .seed_data import ALL_BRANDS, ATTRIBUTES, SUBCATEGORIES, TOP_LEVEL
 
 
 class Command(BaseCommand):
@@ -27,9 +28,25 @@ class Command(BaseCommand):
             self._load_categories()
 
     def _load_brands(self):
-        for name in BRANDS:
-            Brand.objects.get_or_create(name=name, defaults={"slug": slugify(name)})
-        self.stdout.write(self.style.SUCCESS(f"Marques : {Brand.objects.count()}"))
+        # Create-only. A brand whose slug or name (any case) is already taken,
+        # e.g. one added in the admin, is skipped instead of raising an
+        # IntegrityError that would stop the backend from starting.
+        taken_slugs = set(Brand.objects.values_list("slug", flat=True))
+        taken_names = {n.lower() for n in Brand.objects.values_list("name", flat=True)}
+        new = []
+        for name in ALL_BRANDS:
+            slug = slugify(name)
+            if slug in taken_slugs or name.lower() in taken_names:
+                continue
+            taken_slugs.add(slug)
+            taken_names.add(name.lower())
+            new.append(Brand(name=name, slug=slug))
+        if new:
+            Brand.objects.bulk_create(new)
+            cache.delete("brand-list")  # bulk_create sends no post_save signal
+        self.stdout.write(self.style.SUCCESS(
+            f"Marques : {Brand.objects.count()} ({len(new)} ajoutees)"
+        ))
 
     def _load_categories(self):
         for top_slug, (top_label, icon) in TOP_LEVEL.items():
