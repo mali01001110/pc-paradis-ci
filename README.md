@@ -58,7 +58,7 @@ source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
 cp ../.env.example .env
 python manage.py migrate
-python manage.py seed_catalogue --demo
+python manage.py seed_catalogue
 python manage.py runserver
 
 # Frontend (autre terminal)
@@ -121,7 +121,7 @@ et `/media` vers le backend sur le port 8000.
 | Route | Page |
 |-------|------|
 | `/` | Accueil : recherche, catégories |
-| `/products` | Catalogue filtrable (`?q=`, `?cat=`, `?min_price=`, `?max_price=`, `?condition=`, `?ordering=`, `?page=`) |
+| `/products` | Catalogue filtrable (`?q=`, `?cat=`, `?brands=`, `?condition=`, `?min_price=`, `?max_price=`, `?city=`, `?commune=`, `?posted_within=`, `?has_images=`, `?attr_<clé>=`, `?ordering=`, `?page=`) |
 | `/products/:categorySlug/:productSlug` | Fiche produit |
 | `/categories` | Toutes les catégories |
 | `/sellers` · `/shop/:slug` | Boutiques vendeurs |
@@ -131,6 +131,61 @@ et `/media` vers le backend sur le port 8000.
 
 La barre de recherche de l'accueil redirige vers `/products?q=…` (en conservant
 la catégorie sélectionnée).
+
+## Catalogue
+
+Quatre familles et 29 sous-catégories :
+
+| Famille | Sous-catégories |
+|---------|-----------------|
+| Composants Internes | Processeurs, Cartes graphiques, Carte mère, RAM, Stockage, Alimentation, Boîtier, Ventilateurs, Watercooling, Refroidissement CPU |
+| Composants Externes | Écrans gaming, Claviers gaming, Souris gaming, Casques gaming, Manettes, Volants, Joysticks, Microphones, Webcams |
+| Accessoires | Câbles, Câbles RGB, Adaptateurs, Accessoires PC, Tables gaming, Chaises gaming, Tapis de souris |
+| PC Complets | UC Gamer, Laptop Gamer, Console Portable |
+
+Chaque sous-catégorie a ses propres caractéristiques (`AttributeDefinition` :
+texte, nombre, oui/non, choix ou choix multiples). Elles construisent le
+formulaire du vendeur (les champs `required` sont obligatoires) et, quand elles
+sont `filterable`, les filtres du catalogue (`attr_<clé>`). Par exemple, un
+UC Gamer exige processeur, carte graphique, RAM et stockage, et se filtre par
+gamme de processeur, série de carte graphique, refroidissement ou
+périphériques inclus.
+
+Les marques sont communes à toutes les catégories : le formulaire vendeur les
+propose toutes. « Clone » désigne un PC assemblé sans marque.
+
+### Ajouter ou modifier une catégorie
+
+Tout le catalogue est défini dans
+[`seed_data.py`](marketplace/backend/apps/categories/management/commands/seed_data.py)
+(`TOP_LEVEL`, `SUBCATEGORIES`, `ATTRIBUTES`, `BRANDS_BY_CATEGORY`) et chargé par
+`python manage.py seed_catalogue`.
+
+- **Ajouter** : compléter `seed_data.py`, puis lancer `seed_catalogue`. Le
+  frontend lit l'arbre des catégories depuis l'API ; seuls le menu du header
+  (`frontend/src/data/headerMenu.ts` et ses libellés dans
+  `frontend/src/i18n/fr.ts`) et les icônes
+  (`frontend/src/components/CategoryShowcase.tsx`) sont à compléter à la main.
+- **Règles des caractéristiques** : une clé déjà utilisée dans une autre
+  catégorie (`rgb`, `color`…) garde le même `value_type`, car un filtre
+  `attr_<clé>` s'applique à la clé dans toutes les catégories. Aucune option ne
+  contient de virgule : la virgule sépare les valeurs d'un filtre.
+- **Modifier l'existant** : `seed_catalogue` crée seulement ce qui manque ; il
+  ne modifie jamais une ligne existante (ni les retouches faites dans l'admin).
+  Renommer, déplacer une catégorie ou changer ses options demande une migration
+  de données, comme
+  [`0003_reparent_chaises_gaming.py`](marketplace/backend/apps/categories/migrations/0003_reparent_chaises_gaming.py).
+- **Production** : Render lance `seed_catalogue` à chaque démarrage, donc les
+  nouvelles catégories arrivent avec le déploiement. Pour les ajouter à Supabase
+  sans attendre, depuis `marketplace/backend` avec le `DATABASE_URL` de
+  production dans `.env` :
+
+  ```sh
+  DJANGO_SETTINGS_MODULE=config.settings.production REDIS_URL= python manage.py seed_catalogue
+  ```
+
+  Le cache de l'arbre des catégories est vidé automatiquement : le site affiche
+  les nouvelles catégories dès la requête suivante.
 
 ## Connexion Google (OAuth)
 
@@ -167,8 +222,10 @@ signalements et page vendeurs. Ils utilisent des APIs mockées
 ### Commandes de gestion (backend)
 
 ```bash
-python manage.py seed_catalogue --demo    # Catégories + marques + caractéristiques (14 familles produits)
-python manage.py rebuild_search_index     # Recalcule le vecteur FTS (titre, description, attributs, catégorie)
+python manage.py seed_catalogue                # Catégories, caractéristiques et marques (crée seulement ce qui manque)
+python manage.py seed_catalogue --categories   # Catégories + caractéristiques seulement
+python manage.py seed_catalogue --brands       # Marques seulement
+python manage.py rebuild_search_index          # Recalcule le vecteur FTS (titre, description, attributs, catégorie)
 ```
 
 ## CI/CD
@@ -227,7 +284,8 @@ nginx/TLS, backups) : [`marketplace/docs/DEPLOYMENT.md`](marketplace/docs/DEPLOY
 - `GET /api/v1/categories/<slug>/attributes/` — Caractéristiques dynamiques
 - `GET /api/v1/categories/<slug>/filter-options/` — Facettes dynamiques
 - `GET /api/v1/brands/` — Marques
-- `GET /api/v1/products/` — Annonces publiques (filtres : `?q=`, `?category=<slug>`, `?brand=<uuid>`, `?condition=`, `?shop=<slug>`, `?min_price=`, `?max_price=`, `?ordering=-price`)
+- `GET /api/v1/products/` — Annonces publiques. Filtres : `?q=`, `?category=<slug>` (famille ou sous-catégorie), `?brand=<uuid>`, `?brand_slug=`, `?condition=`, `?city=`, `?commune=`, `?shop=<slug>`, `?min_price=`, `?max_price=`, `?posted_within=<jours>`, `?has_images=true`, `?attr_<clé>=`, `?ordering=-price`. Pour `brand_slug`, `condition` et `attr_<clé>`, des valeurs séparées par des virgules sont combinées en OU ; plusieurs filtres se combinent en ET.
+- `GET /api/v1/products/facets/?category=<slug>` — Marques, villes et états des annonces publiées de la catégorie, avec leur nombre, plus le nombre d'annonces par sous-catégorie
 - `GET /api/v1/products/<slug>/` — Détail produit (incrément vues)
 - `GET /api/v1/sellers/` — Boutiques publiques (actives + vérifiées)
 

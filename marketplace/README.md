@@ -117,7 +117,7 @@ Les tests E2E couvrent : inscription, vérification email, connexion + MFA, cata
 ### Commandes de gestion (backend)
 
 ```bash
-python manage.py seed_catalogue --demo    # Catégories + marques + caractéristiques (14 familles produits)
+python manage.py seed_catalogue           # Catégories, caractéristiques et marques (4 familles, 29 sous-catégories)
 python manage.py rebuild_search_index     # Recalcule le vector FTS (titre, description, attributs, catégorie)
 ```
 
