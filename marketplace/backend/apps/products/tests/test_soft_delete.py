@@ -52,22 +52,6 @@ def test_deleted_product_excluded_from_search(auth_client, active_seller, gpu_ca
 
 
 @pytest.mark.django_db
-def test_seller_can_view_own_deleted_product(auth_client, owned_product):
-    auth_client.delete(f"/api/v1/products/me/{owned_product.pk}/")
-    resp = auth_client.get(f"/api/v1/products/me/{owned_product.pk}/")
-    assert resp.status_code == status.HTTP_200_OK
-    assert resp.data["is_deleted"] is True
-
-
-@pytest.mark.django_db
-def test_seller_list_includes_deleted_products(auth_client, owned_product):
-    auth_client.delete(f"/api/v1/products/me/{owned_product.pk}/")
-    resp = auth_client.get("/api/v1/products/me/")
-    ids = [p["id"] for p in resp.data["results"]]
-    assert str(owned_product.pk) in ids
-
-
-@pytest.mark.django_db
 def test_deleted_product_cannot_be_contacted(api_client, active_seller, gpu_category, gpu_brand, owned_product):
     owned_product.is_deleted = True
     owned_product.save(update_fields=["is_deleted"])
@@ -86,4 +70,21 @@ def test_deleted_product_cannot_be_reported(api_client, active_seller, gpu_categ
     resp = api_client.post(
         f"/api/v1/products/{owned_product.slug}/report/", {"reason": "SCAM"}, format="json"
     )
+    assert resp.status_code == status.HTTP_404_NOT_FOUND
+
+
+@pytest.mark.django_db
+def test_deleted_product_hidden_from_seller_list(auth_client, owned_product):
+    auth_client.delete(f"/api/v1/products/me/{owned_product.pk}/")
+    resp = auth_client.get("/api/v1/products/me/")
+    assert resp.status_code == status.HTTP_200_OK
+    ids = [p["id"] for p in resp.data["results"]]
+    assert str(owned_product.pk) not in ids
+    assert resp.data["count"] == 0
+
+
+@pytest.mark.django_db
+def test_deleted_product_not_editable_by_seller(auth_client, owned_product):
+    auth_client.delete(f"/api/v1/products/me/{owned_product.pk}/")
+    resp = auth_client.get(f"/api/v1/products/me/{owned_product.pk}/")
     assert resp.status_code == status.HTTP_404_NOT_FOUND

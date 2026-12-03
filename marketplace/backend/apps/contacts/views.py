@@ -64,7 +64,7 @@ class SellerContactStatsView(APIView):
 
     def get(self, request):
         stats = (
-            Product.objects.filter(seller=request.user)
+            Product.objects.filter(seller=request.user, is_deleted=False)
             .annotate(
                 total_contacts=Count("contact_events"),
                 phone_contacts=Count(

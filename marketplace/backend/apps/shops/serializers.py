@@ -29,7 +29,7 @@ class ShopSerializer(serializers.ModelSerializer):
 
     def get_product_count(self, obj) -> int:
         try:
-            return obj.products.filter(status="AVAILABLE").count()
+            return obj.products.filter(status="AVAILABLE", is_deleted=False).count()
         except Exception:  # noqa: BLE001 — products model may not exist yet (Phase 5)
             return 0
 

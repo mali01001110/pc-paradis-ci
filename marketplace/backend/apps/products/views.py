@@ -149,7 +149,7 @@ class SellerProductListView(ProductFilterMixin, generics.ListCreateAPIView):
 
     def get_queryset(self):
         base_qs = (
-            Product.objects.filter(seller=self.request.user)
+            Product.objects.filter(seller=self.request.user, is_deleted=False)
             .select_related("brand", "category")
             .prefetch_related("images")
         )
@@ -167,7 +167,9 @@ class SellerProductDetailView(generics.RetrieveUpdateDestroyAPIView):
     parser_classes = [JSONParser, MultiPartParser, FormParser]
 
     def get_queryset(self):
-        return Product.objects.filter(seller=self.request.user).select_related("brand", "category")
+        return Product.objects.filter(seller=self.request.user, is_deleted=False).select_related(
+            "brand", "category"
+        )
 
     def perform_destroy(self, instance):
         # Soft delete: keep the row (and its images) so it can be restored/audited.
@@ -183,7 +185,7 @@ class ProductAttributesView(APIView):
     parser_classes = [JSONParser]
 
     def post(self, request, pk):
-        product = get_object_or_404(Product, pk=pk, seller=request.user)
+        product = get_object_or_404(Product, pk=pk, seller=request.user, is_deleted=False)
         serializer = ProductAttributeWriteSerializer(data=request.data, many=True)
         serializer.is_valid(raise_exception=True)
 
@@ -213,7 +215,7 @@ class ProductImageView(APIView):
     parser_classes = [MultiPartParser, FormParser]
 
     def post(self, request, pk):
-        product = get_object_or_404(Product, pk=pk, seller=request.user)
+        product = get_object_or_404(Product, pk=pk, seller=request.user, is_deleted=False)
         files = request.FILES.getlist("images")
         if not files:
             return Response({"detail": "Aucune image fournie."}, status=status.HTTP_400_BAD_REQUEST)
@@ -249,7 +251,7 @@ class ProductImageDeleteView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def delete(self, request, pk, image_id):
-        product = get_object_or_404(Product, pk=pk, seller=request.user)
+        product = get_object_or_404(Product, pk=pk, seller=request.user, is_deleted=False)
         img = get_object_or_404(ProductImage, pk=image_id, product=product)
         was_primary = img.is_primary
         img.delete()
@@ -270,7 +272,7 @@ class ProductImageReorderView(APIView):
     def patch(self, request, pk):
         from .serializers import ProductImageReorderSerializer
 
-        product = get_object_or_404(Product, pk=pk, seller=request.user)
+        product = get_object_or_404(Product, pk=pk, seller=request.user, is_deleted=False)
         serializer = ProductImageReorderSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         image_ids = serializer.validated_data["order"]

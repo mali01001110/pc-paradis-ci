@@ -40,7 +40,7 @@ class SellerAnalyticsView(APIView):
 
     def get(self, request):
         products = (
-            Product.objects.filter(seller=request.user)
+            Product.objects.filter(seller=request.user, is_deleted=False)
             .annotate(
                 phone_contacts=Count(
                     "contact_events",
