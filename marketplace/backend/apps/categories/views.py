@@ -148,12 +148,23 @@ class CategoryAttributesView(generics.ListAPIView):
 
 
 class BrandListView(generics.ListCreateAPIView):
-    """List and create brands (spec §56)."""
+    """List brands publicly; only staff may create them (spec §56).
+
+    Creation used to be open to anyone. Brands are a shared taxonomy that drives
+    the catalogue facets, so an unauthenticated POST let any caller pollute them.
+    """
 
     serializer_class = BrandSerializer
+    # Declared AllowAny so CacheControlMiddleware still marks the public GET
+    # cacheable; get_permissions() below is what gates writes.
     permission_classes = [permissions.AllowAny]
     pagination_class = None
     queryset = Brand.objects.all().order_by("name")
+
+    def get_permissions(self):
+        if self.request.method not in permissions.SAFE_METHODS:
+            return [permissions.IsAdminUser()]
+        return super().get_permissions()
 
     def list(self, request, *args, **kwargs):
         cache_key = "brand-list"

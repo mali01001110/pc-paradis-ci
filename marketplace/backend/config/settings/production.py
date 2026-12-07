@@ -78,6 +78,10 @@ PRODUCTION_FRONTEND_ORIGINS = [
     "https://pc-paradis.store",
     "https://pc-paradis.vercel.app",
 ]
+
+# Canonical public origin. Without this fallback an unset FRONTEND_URL would
+# leave base.py's localhost default in every sitemap <loc> and canonical tag.
+FRONTEND_URL = env("FRONTEND_URL", default=PRODUCTION_FRONTEND_ORIGINS[0]).rstrip("/")
 CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=[])
 for origin in PRODUCTION_FRONTEND_ORIGINS:
     if origin not in CORS_ALLOWED_ORIGINS:

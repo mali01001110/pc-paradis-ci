@@ -45,7 +45,11 @@ class Product(models.Model):
     brand = models.ForeignKey(Brand, on_delete=models.SET_NULL, null=True, blank=True, related_name="products")
 
     title = models.CharField("Titre", max_length=200)
-    slug = models.SlugField(max_length=220, db_index=True)
+    # Unique: the slug is the public URL (/produit/<slug>). _unique_slug below
+    # dedupes in Python, which two concurrent creates can defeat — and a
+    # duplicate would make the detail view raise MultipleObjectsReturned and put
+    # two identical canonical URLs in the sitemap.
+    slug = models.SlugField(max_length=220, db_index=True, unique=True)
     model = models.CharField("Modèle", max_length=200, blank=True)
     description = models.TextField("Description", blank=True)
 

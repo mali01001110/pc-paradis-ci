@@ -235,3 +235,31 @@ def test_new_attribute_categories_are_filterable(seeded_catalogue):
         filterable=True,
     )
     assert filterable_attrs.count() >= 3
+
+
+@pytest.mark.django_db
+def test_brand_creation_requires_staff(api_client, auth_client, seeded_catalogue):
+    """Brands are a shared taxonomy driving the facets — not public to write."""
+    url = reverse("categories:brand-list")
+    payload = {"name": "Marque Pirate"}
+
+    assert api_client.post(url, payload).status_code == 401
+    assert auth_client.post(url, payload).status_code == 403
+    assert not Brand.objects.filter(name="Marque Pirate").exists()
+
+
+@pytest.mark.django_db
+def test_staff_can_still_create_a_brand(seeded_catalogue, staff_seller):
+    from rest_framework_simplejwt.tokens import RefreshToken
+    from rest_framework.test import APIClient
+
+    client = APIClient()
+    client.credentials(
+        HTTP_AUTHORIZATION=f"Bearer {RefreshToken.for_user(staff_seller).access_token}"
+    )
+    resp = client.post(
+        reverse("categories:brand-list"),
+        {"name": "Marque Officielle", "slug": "marque-officielle"},
+    )
+    assert resp.status_code == 201, resp.content
+    assert Brand.objects.filter(name="Marque Officielle").exists()

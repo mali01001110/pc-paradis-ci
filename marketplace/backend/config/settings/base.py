@@ -92,6 +92,7 @@ INSTALLED_APPS = [
     "apps.contacts",
     "apps.reports",
     "apps.analytics",
+    "apps.seo",
 ]
 
 MIDDLEWARE = [
@@ -268,7 +269,11 @@ CELERY_TIMEZONE = TIME_ZONE
 
 # Platform configuration
 PLATFORM_NAME = env("PLATFORM_NAME")
-FRONTEND_URL = env("FRONTEND_URL")
+# Origin of the crawlable site. Single source of truth for canonical URLs,
+# sitemap <loc> values and the robots.txt Sitemap line — all of which must point
+# at the public frontend, never at this API host (they are different origins in
+# production: Vercel serves the site, Render serves this API).
+FRONTEND_URL = env("FRONTEND_URL").rstrip("/")
 SHOW_API_DOCS = env.bool("SHOW_API_DOCS", default=True)
 MFA_CODE_TTL_SECONDS = env("MFA_CODE_TTL_SECONDS")
 MFA_MAX_ATTEMPTS = env("MFA_MAX_ATTEMPTS")
