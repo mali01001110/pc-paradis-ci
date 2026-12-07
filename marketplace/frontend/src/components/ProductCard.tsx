@@ -7,6 +7,7 @@ import { MessageCircle } from 'lucide-react'
 import type { Product } from '@/types/product'
 import { normalizePhone } from '@/lib/phone'
 import { productService } from '@/services/productService'
+import { ProductImage } from '@/components/ui/ProductImage'
 import { cn } from '@/lib/utils'
 import { routes } from '@/lib/routes'
 
@@ -23,9 +24,15 @@ const WA_MESSAGE = (title: string) =>
 interface Props {
   product: Product
   className?: string
+  /**
+   * Set on the cards above the fold (the first catalogue row). One of them is
+   * the LCP element, and lazy-loading it delays the very thing the metric
+   * measures.
+   */
+  priority?: boolean
 }
 
-export default function ProductCard({ product, className }: Props) {
+export default function ProductCard({ product, className, priority = false }: Props) {
   const primaryImage = product.images?.find((img) => img.is_primary) ?? product.images?.[0]
   const src = primaryImage?.image ?? product.image
   const phone = product.phone
@@ -48,14 +55,16 @@ export default function ProductCard({ product, className }: Props) {
       >
         <div className="aspect-[4/3] bg-gray-900/[0.04] dark:bg-white/[0.04] overflow-hidden">
           {src ? (
-            <img
+            <ProductImage
+              image={primaryImage}
               src={src}
               alt={primaryImage?.alt_text || product.title}
-              width={400}
-              height={300}
+              // Two cards per row on phones, three from md, four from xl.
+              sizes="(min-width: 1280px) 20vw, (min-width: 768px) 30vw, 48vw"
+              priority={priority}
+              fallbackWidth={400}
+              fallbackHeight={300}
               className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
-              loading="lazy"
-              decoding="async"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center">

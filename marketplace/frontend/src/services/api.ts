@@ -1,4 +1,4 @@
-import axios, { AxiosError } from 'axios'
+import { apiClient, isApiError } from './http'
 import type {
   AuthTokens,
   ChangePasswordPayload,
@@ -13,50 +13,7 @@ import type {
   SellerUpdatePayload,
 } from '@/types/auth'
 
-const API_ORIGIN = import.meta.env.VITE_API_URL?.replace(/\/+$/, '') ?? ''
-const API_BASE = `${API_ORIGIN}/api/v1`
-
-// No default Content-Type: axios sets application/json for objects/arrays on
-// its own. A global JSON header makes axios serialise FormData to JSON
-// (dropping files), which the image upload endpoints reject with HTTP 415.
-export const apiClient = axios.create({
-  baseURL: API_BASE,
-  withCredentials: true,
-})
-
-apiClient.interceptors.request.use((config) => {
-  const access = localStorage.getItem('access_token')
-  if (access) {
-    config.headers.Authorization = `Bearer ${access}`
-  }
-  return config
-})
-
-apiClient.interceptors.response.use(
-  (res) => res,
-  async (error: AxiosError<ApiError>) => {
-    if (error.response?.status === 401) {
-      const refresh = localStorage.getItem('refresh_token')
-      if (refresh && !error.config?.url?.includes('/auth/')) {
-        try {
-          const { data } = await axios.post(`${API_BASE}/auth/token/refresh/`, {
-            refresh,
-          })
-          localStorage.setItem('access_token', data.access)
-          if (data.refresh) {
-            localStorage.setItem('refresh_token', data.refresh)
-          }
-          error.config!.headers.Authorization = `Bearer ${data.access}`
-          return apiClient.request(error.config!)
-        } catch {
-          localStorage.removeItem('access_token')
-          localStorage.removeItem('refresh_token')
-        }
-      }
-    }
-    return Promise.reject(error)
-  }
-)
+export { apiClient, API_BASE, ApiRequestError, isApiError } from './http'
 
 export const authService = {
   register: (payload: RegisterPayload) =>
@@ -90,9 +47,8 @@ export const authService = {
     const formData = new FormData()
     formData.append('field', field)
     formData.append('image', file)
-    return apiClient.post<Seller>('/auth/me/profile-image/', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    })
+    // No Content-Type: fetch adds multipart/form-data with the boundary.
+    return apiClient.post<Seller>('/auth/me/profile-image/', formData)
   },
 
   changePassword: (payload: ChangePasswordPayload) =>
@@ -126,8 +82,8 @@ export function hasValidToken() {
 }
 
 export function getErrorMessage(error: unknown): string {
-  if (axios.isAxiosError<ApiError>(error)) {
-    const data = error.response?.data
+  if (isApiError(error)) {
+    const data = error.response.data as ApiError | undefined
     if (typeof data?.detail === 'string') return data.detail
     if (typeof data?.message === 'string') return data.message
     if (data && typeof data === 'object') {

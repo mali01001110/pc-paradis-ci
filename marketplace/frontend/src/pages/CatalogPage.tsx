@@ -552,8 +552,13 @@ export default function CatalogPage({ lockedCategory }: CatalogPageProps = {}) {
             ) : (
               <>
                 <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4" data-testid="catalog-grid">
-                  {products.results.map((product) => (
-                    <ProductCard key={product.id} product={product} />
+                  {products.results.map((product, index) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      // The first row is above the fold on every breakpoint.
+                      priority={index < 4}
+                    />
                   ))}
                 </div>
                 <Pagination

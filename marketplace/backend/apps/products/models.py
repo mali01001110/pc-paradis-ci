@@ -4,6 +4,7 @@ Products belong to sellers, reference a leaf category + brand, and store dynamic
 technical attributes against AttributeDefinition rows (extensible, spec §14).
 Images are stored externally (S3/R2 in prod, local volume in dev) — never in DB.
 """
+import logging
 import uuid
 from pathlib import Path
 
@@ -15,6 +16,8 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.categories.models import AttributeDefinition, Brand, Category
+
+logger = logging.getLogger(__name__)
 
 
 #: Below this many words a listing says too little to answer a buyer or rank.
@@ -157,6 +160,14 @@ class ProductImage(models.Model):
     # Filled from the listing when the seller leaves it blank. Editable so a
     # seller or moderator can write something better than the generated line.
     alt_text = models.CharField("Texte alternatif", max_length=200, blank=True)
+    # Intrinsic size of `image`, so the markup can reserve the right box and
+    # stop the grid reflowing as photos arrive.
+    width = models.PositiveIntegerField("Largeur", default=0)
+    height = models.PositiveIntegerField("Hauteur", default=0)
+    # Generated WebP sizes: {"400": "products/.../x-400w.webp", ...}. Empty for
+    # images uploaded before renditions existed; the original is then the only
+    # candidate, which is what used to be served to every viewport.
+    renditions = models.JSONField("Rendus WebP", default=dict, blank=True)
     is_primary = models.BooleanField("Image principale", default=False)
     sort_order = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -180,6 +191,24 @@ class ProductImage(models.Model):
         if detail and detail.lower() not in self.product.title.lower():
             parts.append(detail)
         return " - ".join(parts)[:200]
+
+    def delete(self, *args, **kwargs):
+        """Remove the stored files too.
+
+        Django never deletes the file behind a FileField, so originals have
+        always been orphaned on delete. Renditions multiply that by the number
+        of widths, so they are cleaned up here rather than left to accumulate.
+        """
+        names = [self.image.name, *self.renditions.values()]
+        storage = self.image.storage
+        super().delete(*args, **kwargs)
+        for name in names:
+            if not name:
+                continue
+            try:
+                storage.delete(name)
+            except Exception:  # pragma: no cover - storage is best-effort here
+                logger.warning("Could not delete image file %s", name, exc_info=True)
 
 
 class ProductAttributeValue(models.Model):

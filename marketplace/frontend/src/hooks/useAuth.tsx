@@ -27,10 +27,13 @@ export function useAuth() {
 
   const loginMutation = useMutation({
     mutationFn: (payload: LoginPayload) => authService.login(payload),
-    onSuccess: (response) => {
+    // The email comes from the mutation variables; it used to be parsed back
+    // out of the axios request config, which the fetch client has no equivalent
+    // of — and never needed one.
+    onSuccess: (response, payload) => {
       setTokens(response.data)
       if (response.data.mfa_required) {
-        navigate(`/auth/login?mfa=true&email=${encodeURIComponent(response.config.data ? JSON.parse(response.config.data).email : '')}`)
+        navigate(`/auth/login?mfa=true&email=${encodeURIComponent(payload.email)}`)
       } else {
         queryClient.invalidateQueries({ queryKey: ['me'] })
         navigate('/seller')

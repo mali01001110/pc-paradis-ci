@@ -7,6 +7,10 @@
     <!-- Phones get a center crop of the hero (what object-cover shows there anyway). -->
     <link rel="preload" href="/hero-mobile-ca99764fd17b.webp" as="image" media="(max-width: 639px)" fetchpriority="high" />
     <link rel="preload" href="/hero-3c25cae9ba1e.webp" as="image" media="(min-width: 640px)" fetchpriority="high" />
+    <!-- Inter 400 is the body font and Space Grotesk 700 every heading. Both
+         are otherwise only discovered once the stylesheet has parsed, which is
+         a whole round trip after the HTML arrives. -->
+    <link rel="preload" href="/fonts/inter/Inter-400.woff2" as="font" type="font/woff2" crossorigin="" />
     <link rel="preload" href="/fonts/space-grotesk/SpaceGrotesk-700.woff2" as="font" type="font/woff2" crossorigin="" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />

@@ -16,6 +16,7 @@ from rest_framework.views import APIView
 
 from apps.categories.models import AttributeDefinition
 from apps.images.processing import UnsupportedImageFormat, process_image
+from apps.images.renditions import store_renditions
 
 from . import search as search_module
 from . import filters as filters_module
@@ -311,6 +312,10 @@ class ProductImageView(APIView):
                 is_primary=is_first and idx == 0,
                 sort_order=product.images.count() + idx,
             )
+            # Responsive sizes, so a catalogue card no longer downloads the
+            # full-size photo. Best-effort: a failure here leaves the listing
+            # with its original image rather than rejecting the upload.
+            store_renditions(img)
             images.append(img)
         return Response(
             ProductImageSerializer(images, many=True).data, status=status.HTTP_201_CREATED

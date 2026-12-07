@@ -1,10 +1,20 @@
 import { useState, useEffect, useRef, type TouchEvent } from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { ProductImage } from '@/components/ui/ProductImage'
 import { cn } from '@/lib/utils'
 
+export interface GalleryImage {
+  id: string
+  image: string
+  /** Per-photo text stored on the listing, when there is one. */
+  alt?: string
+  srcset?: string
+  width?: number
+  height?: number
+}
+
 interface ImageGalleryProps {
-  /** `alt` is the per-photo text stored on the listing, when there is one. */
-  images: { id: string; image: string; alt?: string }[]
+  images: GalleryImage[]
   /** Fallback alt, used for photos with none of their own. */
   alt?: string
   className?: string
@@ -68,14 +78,22 @@ export function ImageGallery({ images, alt = '', className }: ImageGalleryProps)
         className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-white/70 dark:bg-white/[0.04] ring-1 ring-gray-900/[0.06] shadow-[0_18px_40px_-22px_rgba(76,29,149,0.35)] dark:ring-white/[0.08] dark:shadow-[0_18px_40px_-22px_rgba(0,0,0,0.9)] touch-pan-y"
         {...swipeHandlers}
       >
-        <img
-          src={images[active].image}
+        {/* The LCP element of a listing page: eager, high priority, and sized
+            so the frame does not reflow when it lands. */}
+        <ProductImage
+          image={images[active]}
           alt={images[active].alt || alt}
-          width={1200}
-          height={900}
+          sizes="(min-width: 1024px) 45vw, 100vw"
+          priority={active === 0}
+          fallbackWidth={1200}
+          fallbackHeight={900}
           className="w-full h-full object-cover cursor-zoom-in"
+        />
+        <button
+          type="button"
           onClick={() => setLightbox(true)}
-          loading="eager"
+          aria-label="Agrandir la photo"
+          className="absolute inset-0 cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
         />
         {images.length > 1 && (
           <>
@@ -117,6 +135,8 @@ export function ImageGallery({ images, alt = '', className }: ImageGalleryProps)
             >
               <img
                 src={img.image}
+                srcSet={img.srcset || undefined}
+                sizes="64px"
                 alt=""
                 width={64}
                 height={64}

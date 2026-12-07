@@ -203,7 +203,14 @@ export default function ProductDetailPage() {
         {/* Left: Images */}
         <div className="lg:col-span-3 lg:col-start-1 lg:row-start-1">
           <ImageGallery
-            images={images.map((img) => ({ id: img.id, image: img.image, alt: img.alt_text }))}
+            images={images.map((img) => ({
+              id: img.id,
+              image: img.image,
+              alt: img.alt_text,
+              srcset: img.srcset,
+              width: img.width,
+              height: img.height,
+            }))}
             alt={p.title}
           />
         </div>

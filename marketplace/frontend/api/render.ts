@@ -83,5 +83,5 @@ export default async function handler(request: Request): Promise<Response> {
   }
 
   const status = meta.status === 404 || meta.status === 410 ? meta.status : 200
-  return htmlResponse(inject(shell, meta), status, cacheHeaderFor(status, false))
+  return htmlResponse(inject(shell, meta, path), status, cacheHeaderFor(status, false))
 }

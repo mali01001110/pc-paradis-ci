@@ -215,3 +215,17 @@ describe('misconfiguration safety', () => {
     expect(globalThis.fetch).not.toHaveBeenCalled()
   })
 })
+
+describe('hero preload', () => {
+  it('keeps the hero preload on the homepage', () => {
+    expect(inject(SHELL, META, '/')).toContain('rel="preload" href="/hero-')
+  })
+
+  it('drops it everywhere else', () => {
+    // ~134 kB fetched at high priority for an image the page never renders.
+    const html = inject(SHELL, META, '/produit/msi-rtx-4070')
+    expect(html).not.toContain('href="/hero-')
+    // The fonts are used on every page and must survive.
+    expect(html).toContain('/fonts/inter/Inter-400.woff2')
+  })
+})

@@ -16,6 +16,20 @@ def to_fcfa(price, currency) -> int:
     return int((Decimal(price) * rate).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 
 
+def build_srcset(product_image) -> str:
+    """Candidate list for a responsive <img>, narrowest first."""
+    storage = product_image.image.storage
+    candidates = []
+    for width, name in sorted(
+        product_image.renditions.items(), key=lambda item: int(item[0])
+    ):
+        try:
+            candidates.append(f"{storage.url(name)} {int(width)}w")
+        except Exception:  # pragma: no cover - a missing file is not fatal
+            continue
+    return ", ".join(candidates)
+
+
 def description_quality(product) -> dict:
     """How complete a listing's description is.
 
@@ -32,9 +46,30 @@ def description_quality(product) -> dict:
 
 
 class ProductImageSerializer(serializers.ModelSerializer):
+    """A photo plus everything the markup needs to render it responsively."""
+
+    srcset = serializers.SerializerMethodField()
+
     class Meta:
         model = ProductImage
-        fields = ("id", "image", "alt_text", "is_primary", "sort_order")
+        fields = (
+            "id",
+            "image",
+            "srcset",
+            "alt_text",
+            "width",
+            "height",
+            "is_primary",
+            "sort_order",
+        )
+
+    def get_srcset(self, obj) -> str:
+        """``url 400w, url 800w`` — empty when the image has no renditions.
+
+        Built here rather than in the frontend so URL construction stays with
+        the storage backend that produced the files.
+        """
+        return build_srcset(obj)
 
 
 class ProductAttributeSerializer(serializers.ModelSerializer):

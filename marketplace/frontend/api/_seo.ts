@@ -144,11 +144,22 @@ const STATIC_HEAD_TAGS = [
   /<meta\s+name="twitter:card"[\s\S]*?>\s*/i,
 ]
 
-export function inject(shell: string, meta: SeoMeta): string {
+/** The homepage hero preloads, which only the homepage can use. */
+const HERO_PRELOADS = /<link rel="preload" href="\/hero-[^"]*"[^>]*>\s*/g
+
+export function inject(shell: string, meta: SeoMeta, path = '/'): string {
   let html = shell
   for (const pattern of STATIC_HEAD_TAGS) html = html.replace(pattern, '')
-  html = html.replace('</head>', `  ${headTags(meta)}\n  </head>`)
-  return html.replace('<body>', `<body>\n    ${noscriptBody(meta)}`)
+
+  // index.html preloads the homepage hero at high priority. On a listing or
+  // category page that image is never rendered, so the preload spends ~134 kB
+  // of a phone's first round trip competing with the image that *is* the LCP.
+  if (path !== '/') html = html.replace(HERO_PRELOADS, '')
+
+  html = html.replace('</head>', `  ${headTags(meta)}
+  </head>`)
+  return html.replace('<body>', `<body>
+    ${noscriptBody(meta)}`)
 }
 
 /**

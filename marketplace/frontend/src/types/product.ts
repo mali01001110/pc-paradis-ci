@@ -1,8 +1,13 @@
 export interface ProductImage {
   id: string
   image: string
+  /** `url 400w, url 800w` — empty for images uploaded before renditions. */
+  srcset?: string
   /** Written by the backend from the listing when the seller leaves it blank. */
   alt_text?: string
+  /** Intrinsic size of `image`, so the markup can reserve the right box. */
+  width?: number
+  height?: number
   is_primary: boolean
   sort_order: number
 }
