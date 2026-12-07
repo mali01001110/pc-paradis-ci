@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { PlusCircle, Pencil, Trash2, Package } from 'lucide-react'
+import { AlertTriangle, PlusCircle, Pencil, Trash2, Package } from 'lucide-react'
 import { productService } from '@/services/productService'
 import { getErrorMessage } from '@/services/api'
 import { useToast } from '@/components/ui/Toast'
@@ -100,6 +100,18 @@ export default function MyProductsPage() {
                   <Badge variant={STATUS_VARIANTS[product.status] ?? 'neutral'}>
                     {product.status_display}
                   </Badge>
+                  {/* A warning, never a rewrite: the words have to be the
+                      seller's own. */}
+                  {product.description_quality?.is_thin && (
+                    <Link
+                      to={`/seller/products/${product.id}/edit`}
+                      className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-500/25 transition-colors hover:bg-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-300"
+                      title={`Description de ${product.description_quality.words} mots. Les annonces détaillées (${product.description_quality.minimum_words} mots ou plus) sont mieux référencées et reçoivent plus de contacts.`}
+                    >
+                      <AlertTriangle size={12} aria-hidden="true" />
+                      Description trop courte
+                    </Link>
+                  )}
                 </div>
                 <div className="text-sm text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-x-3 gap-y-1 flex-wrap">
                   <Price value={product.price} className="font-semibold tabular-nums text-primary-700 dark:text-primary-300" />

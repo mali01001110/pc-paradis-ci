@@ -276,7 +276,9 @@ def _category(slug: str) -> Meta:
         # An empty category has nothing to rank and would be a thin page.
         robots=INDEX if total else NOINDEX,
         h1=f"{category.name} à Abidjan",
-        paragraphs=[category.description] if category.description else [],
+        # The intro and the buying guide, both written in the Django admin and
+        # both optional. Nothing is generated when they are empty.
+        paragraphs=[text for text in (category.description, category.guide) if text],
         links=[(paths.category(c.slug), c.name) for c in children]
         + [(paths.product(p.slug), p.title) for p in listings.order_by("-created_at")[:20]],
         jsonld=[_breadcrumbs(trail)],

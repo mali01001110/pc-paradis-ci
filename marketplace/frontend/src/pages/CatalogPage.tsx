@@ -23,6 +23,7 @@ import { useSEO } from '@/hooks/useSEO'
 import { useT } from '@/i18n'
 import { routes } from '@/lib/routes'
 import { cn } from '@/lib/utils'
+import { Breadcrumbs, type Crumb } from '@/components/ui/Breadcrumbs'
 
 const PAGE_SIZE = 24
 
@@ -76,6 +77,15 @@ const CONDITION_LABELS: Record<string, string> = {
   OCCASION: 'Occasion',
   RECONDITIONNE: 'Reconditionné',
   UTILISE: 'Utilisé',
+}
+
+function findCategoryNode(tree: Category[] | undefined, slug: string): Category | undefined {
+  for (const family of tree ?? []) {
+    if (family.slug === slug) return family
+    const leaf = family.children?.find((c) => c.slug === slug)
+    if (leaf) return leaf
+  }
+  return undefined
 }
 
 function findCategoryName(tree: Category[] | undefined, slug: string): string {
@@ -138,6 +148,10 @@ export default function CatalogPage({ lockedCategory }: CatalogPageProps = {}) {
 
   // The category's display name once the tree is in (never the raw slug).
   const catName = cat && categoryTree ? findCategoryName(categoryTree, cat) : undefined
+  // Editorial copy comes from the Category row, written in the Django admin:
+  // `description` above the grid, `guide` below it. Both are optional and
+  // nothing is generated when they are empty.
+  const catNode = cat && categoryTree ? findCategoryNode(categoryTree, cat) : undefined
   // Only the clean category and catalogue URLs are indexable; every filter,
   // sort and search combination canonicalises to its parent and is noindexed
   // (docs/seo/keyword-map.md §6, §9). The server render is authoritative — this
@@ -285,6 +299,20 @@ export default function CatalogPage({ lockedCategory }: CatalogPageProps = {}) {
   // Quick category chips above the results: the families, or once a family
   // (or one of its sub-categories) is active, that family's sub-categories.
   const activeFamily = findFamily(categoryTree, cat)
+
+  const crumbs: Crumb[] = cat
+    ? [
+        { label: 'Accueil', to: routes.home },
+        { label: 'Catégories', to: routes.categories },
+        ...(activeFamily && activeFamily.slug !== cat
+          ? [{ label: activeFamily.name, to: routes.category(activeFamily.slug) }]
+          : []),
+        { label: catName ?? cat },
+      ]
+    : [
+        { label: 'Accueil', to: routes.home },
+        { label: 'Annonces' },
+      ]
   const categoryChips: { slug: string; label: string; count?: number }[] = activeFamily
     ? [
         { slug: activeFamily.slug, label: `Tout ${activeFamily.name}`, count: facets ? categoryCount(activeFamily, facets.categories) : undefined },
@@ -331,6 +359,14 @@ export default function CatalogPage({ lockedCategory }: CatalogPageProps = {}) {
       </PageHero>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+        <Breadcrumbs items={crumbs} className="mb-4 sm:mb-6" />
+
+        {catNode?.description && (
+          <p className="mb-6 max-w-3xl text-[15px] leading-relaxed text-pretty text-gray-700 dark:text-gray-300 sm:mb-8">
+            {catNode.description}
+          </p>
+        )}
+
         <div className="flex gap-6 lg:gap-8">
           {/* Desktop: sidebar */}
           <aside className="hidden lg:block w-64 flex-shrink-0">
@@ -539,6 +575,38 @@ export default function CatalogPage({ lockedCategory }: CatalogPageProps = {}) {
             )}
           </section>
         </div>
+
+        {/* Buying guide below the grid, written in the Django admin. */}
+        {catNode?.guide && (
+          <section aria-labelledby="category-guide" className="mt-14 max-w-3xl sm:mt-20">
+            <h2 id="category-guide" className="section-title">
+              Bien choisir : {catName}
+            </h2>
+            <div className="mt-4 whitespace-pre-wrap text-[15px] leading-relaxed text-pretty text-gray-700 dark:text-gray-300">
+              {catNode.guide}
+            </div>
+          </section>
+        )}
+
+        {/* Sibling categories: the only inbound links most leaves ever get. */}
+        {activeFamily && (activeFamily.children?.length ?? 0) > 0 && (
+          <nav aria-labelledby="sibling-categories" className="mt-14 sm:mt-20">
+            <h2 id="sibling-categories" className="section-title">
+              Autres catégories {activeFamily.name.toLowerCase()}
+            </h2>
+            <ul role="list" className="mt-4 flex flex-wrap gap-2">
+              {(activeFamily.children ?? [])
+                .filter((child) => child.slug !== cat)
+                .map((child) => (
+                  <li key={child.slug}>
+                    <Link to={routes.category(child.slug)} className="btn-secondary text-sm">
+                      {child.name}
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+          </nav>
+        )}
       </div>
     </>
   )

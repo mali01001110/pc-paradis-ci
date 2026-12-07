@@ -7,7 +7,9 @@ test.beforeEach(async ({ page }) => {
 
 test('product page displays details and seller contact', async ({ page }) => {
   await page.goto('/produit/asus-rog-strix-g16')
-  await expect(page.getByText('ASUS ROG Strix G16 RTX 4060')).toBeVisible()
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'ASUS ROG Strix G16 RTX 4060' })
+  ).toBeVisible()
   await expect(page.getByText('850 000')).toBeVisible()
   await expect(page.getByText(/Appeler \+2250708091011/)).toBeVisible()
   await expect(page.getByText(/WhatsApp \+2250708091011/)).toBeVisible()

@@ -3,7 +3,9 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 interface ImageGalleryProps {
-  images: { id: string; image: string }[]
+  /** `alt` is the per-photo text stored on the listing, when there is one. */
+  images: { id: string; image: string; alt?: string }[]
+  /** Fallback alt, used for photos with none of their own. */
   alt?: string
   className?: string
 }
@@ -68,7 +70,9 @@ export function ImageGallery({ images, alt = '', className }: ImageGalleryProps)
       >
         <img
           src={images[active].image}
-          alt={alt}
+          alt={images[active].alt || alt}
+          width={1200}
+          height={900}
           className="w-full h-full object-cover cursor-zoom-in"
           onClick={() => setLightbox(true)}
           loading="eager"
@@ -111,7 +115,15 @@ export function ImageGallery({ images, alt = '', className }: ImageGalleryProps)
               )}
               aria-label={`Image ${i + 1}`}
             >
-              <img src={img.image} alt="" className="w-full h-full object-cover" loading="lazy" decoding="async" />
+              <img
+                src={img.image}
+                alt=""
+                width={64}
+                height={64}
+                className="w-full h-full object-cover"
+                loading="lazy"
+                decoding="async"
+              />
             </button>
           ))}
         </div>
@@ -159,7 +171,7 @@ export function ImageGallery({ images, alt = '', className }: ImageGalleryProps)
           )}
           <img
             src={images[active].image}
-            alt={alt}
+            alt={images[active].alt || alt}
             className="max-h-full max-w-full object-contain"
             onClick={(e) => e.stopPropagation()}
             decoding="async"

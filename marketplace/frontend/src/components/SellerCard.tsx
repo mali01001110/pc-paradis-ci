@@ -14,10 +14,6 @@ interface SellerCardProps {
   className?: string
 }
 
-function slugify(name: string): string {
-  return name.toLowerCase().replace(/\s+/g, '-')
-}
-
 /**
  * Compact seller identity block: avatar/initials, display name, optional city,
  * shop link and WhatsApp CTA. Used on product detail pages (and reusable
@@ -25,7 +21,9 @@ function slugify(name: string): string {
  */
 export function SellerCard({ name, city, whatsapp, phone, shopSlug, className }: SellerCardProps) {
   const { t } = useT()
-  const slug = shopSlug ?? slugify(name)
+  // No guessing: a slug derived from the display name is wrong as soon as the
+  // name has an accent or punctuation, and sends visitors to a 404.
+  const slug = shopSlug
   const waNumber = (whatsapp || phone) && normalizePhone(whatsapp || phone!)
   const waHref = waNumber
     ? `https://wa.me/${waNumber.replace('+', '')}?text=${encodeURIComponent(
@@ -42,12 +40,14 @@ export function SellerCard({ name, city, whatsapp, phone, shopSlug, className }:
           {city && (
             <div className="text-xs text-gray-500 dark:text-gray-400">{city}</div>
           )}
-          <Link
-            to={routes.shop(slug)}
-            className="text-xs text-primary-600 dark:text-primary-400 flex items-center gap-1"
-          >
-            {t('product.viewShop')} <ExternalLink size={11} />
-          </Link>
+          {slug && (
+            <Link
+              to={routes.shop(slug)}
+              className="text-xs text-primary-600 dark:text-primary-400 flex items-center gap-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            >
+              {t('product.viewShop')} <ExternalLink size={11} aria-hidden="true" />
+            </Link>
+          )}
         </div>
         {waHref && (
           <a

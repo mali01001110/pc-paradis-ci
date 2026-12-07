@@ -1,3 +1,5 @@
+import type { DescriptionQuality } from '@/types/product'
+
 export type ProductStatus = 'AVAILABLE' | 'SOLD' | 'HIDDEN' | 'PENDING_REVIEW' | 'REJECTED'
 export type ReportStatus = 'OPEN' | 'REVIEWED' | 'DISMISSED'
 export type ReportReason =
@@ -32,6 +34,8 @@ export interface ModerationProduct {
   slug: string
   title: string
   model: string
+  /** Completeness of the description; a moderation signal, not a verdict. */
+  description_quality?: DescriptionQuality
   price: number
   currency: string
   condition: string

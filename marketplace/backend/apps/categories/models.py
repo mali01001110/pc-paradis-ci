@@ -17,7 +17,12 @@ class Category(models.Model):
     parent = models.ForeignKey(
         "self", on_delete=models.CASCADE, null=True, blank=True, related_name="children"
     )
-    description = models.TextField(blank=True)
+    # Intro shown above the listing grid (2-3 sentences). Editable in the
+    # admin: category copy is editorial, not something to hard-code or
+    # auto-generate. Drafts for review live in docs/seo/category-intros.md.
+    description = models.TextField("Introduction", blank=True)
+    # Optional longer buying guide rendered below the grid.
+    guide = models.TextField("Guide d'achat", blank=True)
     icon = models.CharField(max_length=40, blank=True)
     sort_order = models.PositiveIntegerField(default=0)
 

@@ -1,8 +1,17 @@
 export interface ProductImage {
   id: string
   image: string
+  /** Written by the backend from the listing when the seller leaves it blank. */
+  alt_text?: string
   is_primary: boolean
   sort_order: number
+}
+
+/** How complete a listing's description is. Seller and moderator views only. */
+export interface DescriptionQuality {
+  words: number
+  is_thin: boolean
+  minimum_words: number
 }
 
 export interface ProductAttributeValue {
@@ -18,6 +27,7 @@ export interface Product {
   title: string
   model: string
   description: string
+  description_quality?: DescriptionQuality
   price: number
   price_fcfa?: number
   currency: 'FCFA' | 'EUR' | 'USD'
@@ -38,6 +48,9 @@ export interface Product {
   category_name?: string
   category_slug?: string
   seller_name?: string
+  /** Real shop slug from the API — never guessed from the seller's name. */
+  shop_slug?: string | null
+  shop_name?: string | null
   images: ProductImage[]
   attributes: ProductAttributeValue[]
   image?: string
@@ -98,7 +111,10 @@ export interface Category {
   name: string
   slug: string
   parent: string | null
+  /** Intro shown above the listing grid; editable in the Django admin. */
   description: string
+  /** Optional longer buying guide shown below the grid. */
+  guide?: string
   icon: string
   sort_order: number
   children?: Category[]

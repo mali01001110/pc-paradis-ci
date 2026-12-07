@@ -5,14 +5,20 @@ technical attributes against AttributeDefinition rows (extensible, spec §14).
 Images are stored externally (S3/R2 in prod, local volume in dev) — never in DB.
 """
 import uuid
+from pathlib import Path
 
 from django.conf import settings
 from django.contrib.postgres.indexes import GinIndex
 from django.contrib.postgres.search import SearchVectorField
 from django.db import models
+from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.categories.models import AttributeDefinition, Brand, Category
+
+
+#: Below this many words a listing says too little to answer a buyer or rank.
+THIN_DESCRIPTION_WORDS = 50
 
 
 class Condition(models.TextChoices):
@@ -113,13 +119,44 @@ class Product(models.Model):
         img = self.images.filter(is_primary=True).first() or self.images.first()
         return img.image if img else None
 
+    def description_word_count(self) -> int:
+        return len(self.description.split())
+
+    def has_thin_description(self) -> bool:
+        """Too little text to answer a buyer's question, or to rank.
+
+        Surfaced to the seller and the moderation queue as a warning. Nothing is
+        rewritten automatically: the words have to be the seller's.
+        """
+        return self.description_word_count() < THIN_DESCRIPTION_WORDS
+
+
+def product_image_path(instance, filename):
+    """Store uploads under a slugified, descriptive name.
+
+    Files used to keep whatever the seller's phone called them
+    (IMG_20240113_092233.jpg), which says nothing about the listing. The file
+    name is a small but real image-search signal, and it is the one part of an
+    image URL that is readable.
+    """
+    extension = Path(filename).suffix.lower() or ".jpg"
+    base = slugify(getattr(instance.product, "slug", "") or "annonce")[:80]
+    # The random suffix keeps two photos of the same listing apart without
+    # relying on the storage backend to rename collisions.
+    return (
+        f"products/{timezone.now():%Y/%m}/{base}-{uuid.uuid4().hex[:8]}{extension}"
+    )
+
 
 class ProductImage(models.Model):
     """Multiple images per product; the file lives in object storage (spec §40)."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="images")
-    image = models.ImageField("Image", upload_to="products/%Y/%m/")
+    image = models.ImageField("Image", upload_to=product_image_path)
+    # Filled from the listing when the seller leaves it blank. Editable so a
+    # seller or moderator can write something better than the generated line.
+    alt_text = models.CharField("Texte alternatif", max_length=200, blank=True)
     is_primary = models.BooleanField("Image principale", default=False)
     sort_order = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -132,7 +169,17 @@ class ProductImage(models.Model):
     def save(self, *args, **kwargs):
         if self.is_primary:
             ProductImage.objects.filter(product=self.product, is_primary=True).exclude(pk=self.pk).update(is_primary=False)
+        if not self.alt_text:
+            self.alt_text = self.generated_alt_text()
         super().save(*args, **kwargs)
+
+    def generated_alt_text(self) -> str:
+        """``{listing title} - {key attribute}``, from real fields only."""
+        parts = [self.product.title]
+        detail = self.product.model or getattr(self.product.brand, "name", "")
+        if detail and detail.lower() not in self.product.title.lower():
+            parts.append(detail)
+        return " - ".join(parts)[:200]
 
 
 class ProductAttributeValue(models.Model):

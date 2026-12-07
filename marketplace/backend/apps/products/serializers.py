@@ -6,7 +6,7 @@ from rest_framework import serializers
 
 from apps.categories.models import Brand, Category
 
-from .models import Product, ProductAttributeValue, ProductImage
+from .models import THIN_DESCRIPTION_WORDS, Product, ProductAttributeValue, ProductImage
 
 
 def to_fcfa(price, currency) -> int:
@@ -16,10 +16,25 @@ def to_fcfa(price, currency) -> int:
     return int((Decimal(price) * rate).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 
 
+def description_quality(product) -> dict:
+    """How complete a listing's description is.
+
+    Returned so the seller dashboard and the moderation queue can warn about
+    listings that say too little; the text itself is never generated or
+    rewritten for the seller (spec: no fabricated content).
+    """
+    words = product.description_word_count()
+    return {
+        "words": words,
+        "is_thin": product.has_thin_description(),
+        "minimum_words": THIN_DESCRIPTION_WORDS,
+    }
+
+
 class ProductImageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductImage
-        fields = ("id", "image", "is_primary", "sort_order")
+        fields = ("id", "image", "alt_text", "is_primary", "sort_order")
 
 
 class ProductAttributeSerializer(serializers.ModelSerializer):
@@ -72,6 +87,22 @@ class ProductListSerializer(serializers.ModelSerializer):
         return to_fcfa(obj.price, obj.currency)
 
 
+class SellerProductListSerializer(ProductListSerializer):
+    """The seller's own list, with the description-quality warning.
+
+    Kept off ProductListSerializer so the public catalogue does not advertise
+    which listings are thin.
+    """
+
+    description_quality = serializers.SerializerMethodField()
+
+    class Meta(ProductListSerializer.Meta):
+        fields = (*ProductListSerializer.Meta.fields, "description_quality")
+
+    def get_description_quality(self, obj) -> dict:
+        return description_quality(obj)
+
+
 class ProductSerializer(serializers.ModelSerializer):
     """Full product representation including attributes and images (§35)."""
 
@@ -91,10 +122,15 @@ class ProductSerializer(serializers.ModelSerializer):
     category_slug = serializers.CharField(source="category.slug", read_only=True)
     seller_name = serializers.CharField(source="seller.business_name", read_only=True)
     seller_id = serializers.IntegerField(source="seller.id", read_only=True)
+    # The real shop slug. The frontend used to guess it from the business name,
+    # which breaks on any accent or punctuation.
+    shop_slug = serializers.SerializerMethodField()
+    shop_name = serializers.SerializerMethodField()
     condition_display = serializers.CharField(source="get_condition_display", read_only=True)
     status_display = serializers.CharField(source="get_status_display", read_only=True)
     price_fcfa = serializers.SerializerMethodField()
     is_deleted = serializers.BooleanField(read_only=True)
+    description_quality = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
@@ -104,6 +140,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "title",
             "model",
             "description",
+            "description_quality",
             "price",
             "price_fcfa",
             "currency",
@@ -123,6 +160,8 @@ class ProductSerializer(serializers.ModelSerializer):
             "category_slug",
             "seller_name",
             "seller_id",
+            "shop_slug",
+            "shop_name",
             "image",
             "images",
             "attributes",
@@ -138,6 +177,21 @@ class ProductSerializer(serializers.ModelSerializer):
 
     def get_price_fcfa(self, obj) -> int:
         return to_fcfa(obj.price, obj.currency)
+
+    def get_description_quality(self, obj) -> dict:
+        return description_quality(obj)
+
+    def _shop(self, obj):
+        shop = getattr(obj.seller, "shop", None)
+        return shop if shop is not None and shop.is_active else None
+
+    def get_shop_slug(self, obj) -> str | None:
+        shop = self._shop(obj)
+        return shop.slug if shop else None
+
+    def get_shop_name(self, obj) -> str | None:
+        shop = self._shop(obj)
+        return shop.name if shop else None
 
 
 class ProductAttributeWriteSerializer(serializers.Serializer):

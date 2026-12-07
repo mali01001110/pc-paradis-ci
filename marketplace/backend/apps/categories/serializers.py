@@ -35,6 +35,7 @@ class CategorySerializer(serializers.ModelSerializer):
             "slug",
             "parent",
             "description",
+            "guide",
             "icon",
             "sort_order",
         )

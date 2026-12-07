@@ -316,3 +316,25 @@ def test_no_page_promises_delivery_or_payment(seeded, active_seller, api_client)
         ).lower()
         for word in banned:
             assert word not in haystack, (path, word)
+
+
+@pytest.mark.django_db
+def test_category_editorial_copy_reaches_the_no_js_block(seeded, active_seller, api_client):
+    """Intro and buying guide are written in the admin, not generated."""
+    _listing(active_seller)
+    category = Category.objects.get(slug="gpu")
+    category.description = "Cartes graphiques NVIDIA et AMD."
+    category.guide = "Vérifiez la compatibilité avec votre alimentation."
+    category.save()
+
+    payload = meta(api_client, "/categorie/gpu")
+    assert payload["paragraphs"] == [
+        "Cartes graphiques NVIDIA et AMD.",
+        "Vérifiez la compatibilité avec votre alimentation.",
+    ]
+
+
+@pytest.mark.django_db
+def test_a_category_without_copy_renders_no_paragraphs(seeded, active_seller, api_client):
+    _listing(active_seller)
+    assert meta(api_client, "/categorie/gpu")["paragraphs"] == []

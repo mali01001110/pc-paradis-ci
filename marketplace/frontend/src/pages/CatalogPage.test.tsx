@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor, fireEvent } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactElement } from 'react'
@@ -42,7 +42,16 @@ vi.mock('@/services/productService', async (importOriginal) => {
             sort_order: 0,
             children: [
               { id: 'c1', name: 'Processeurs', slug: 'cpu', parent: 'f1', description: '', icon: '', sort_order: 0 },
-              { id: 'c2', name: 'Cartes graphiques', slug: 'gpu', parent: 'f1', description: '', icon: '', sort_order: 1 },
+              {
+                id: 'c2',
+                name: 'Cartes graphiques',
+                slug: 'gpu',
+                parent: 'f1',
+                description: 'Cartes graphiques NVIDIA et AMD en Côte d’Ivoire.',
+                guide: 'Vérifiez la compatibilité avec votre alimentation.',
+                icon: '',
+                sort_order: 1,
+              },
             ],
           },
           {
@@ -246,5 +255,42 @@ describe('CatalogPage', () => {
         category: 'gpu',
       })
     )
+  })
+
+  it('shows the category intro above the grid and the guide below it', async () => {
+    // Both come from the Category row, written in the Django admin.
+    render(renderAt('/categorie/gpu'))
+    await screen.findByTestId('catalog-grid')
+    expect(screen.getByText('Cartes graphiques NVIDIA et AMD en Côte d’Ivoire.')).toBeInTheDocument()
+    expect(screen.getByText('Vérifiez la compatibilité avec votre alimentation.')).toBeInTheDocument()
+  })
+
+  it('renders no editorial block for a category with no copy written', async () => {
+    render(renderAt('/categorie/cpu'))
+    await screen.findByTestId('catalog-grid')
+    expect(screen.queryByRole('heading', { name: /Bien choisir/ })).not.toBeInTheDocument()
+  })
+
+  it('walks family then leaf in the breadcrumb', async () => {
+    render(renderAt('/categorie/gpu'))
+    await screen.findByTestId('catalog-grid')
+    const trail = screen.getByRole('navigation', { name: "Fil d'Ariane" })
+    expect(within(trail).getByRole('link', { name: 'Accueil' })).toHaveAttribute('href', '/')
+    expect(within(trail).getByRole('link', { name: 'Composants Internes' })).toHaveAttribute(
+      'href',
+      '/categorie/composants-internes'
+    )
+  })
+
+  it('links the sibling categories of the active family', async () => {
+    render(renderAt('/categorie/gpu'))
+    await screen.findByTestId('catalog-grid')
+    const siblings = screen.getByRole('navigation', { name: /Autres catégories/ })
+    expect(within(siblings).getByRole('link', { name: 'Processeurs' })).toHaveAttribute(
+      'href',
+      '/categorie/cpu'
+    )
+    // The category you are already on is not offered as a sibling.
+    expect(within(siblings).queryByRole('link', { name: 'Cartes graphiques' })).not.toBeInTheDocument()
   })
 })

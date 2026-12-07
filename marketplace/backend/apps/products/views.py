@@ -25,6 +25,7 @@ from .serializers import (
     ProductImageSerializer,
     ProductListSerializer,
     ProductSerializer,
+    SellerProductListSerializer,
 )
 
 
@@ -180,7 +181,7 @@ class PublicProductDetailView(generics.RetrieveAPIView):
     def get_queryset(self):
         return (
             Product.objects.filter(status=ProductStatus.AVAILABLE, is_deleted=False)
-            .select_related("brand", "category", "seller")
+            .select_related("brand", "category", "seller", "seller__shop")
             .prefetch_related("images", "attributes__attribute")
         )
 
@@ -215,7 +216,7 @@ class SellerProductListView(ProductFilterMixin, generics.ListCreateAPIView):
 
     def get_serializer_class(self):
         if self.request.method == "GET":
-            return ProductListSerializer
+            return SellerProductListSerializer
         return ProductSerializer
 
     def get_queryset(self):

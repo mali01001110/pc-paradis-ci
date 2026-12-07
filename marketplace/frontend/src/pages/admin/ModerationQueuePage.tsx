@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { CheckCircle, XCircle, EyeOff, RotateCcw, RefreshCw, Loader2, CloudOff, ImageIcon } from 'lucide-react'
+import { AlertTriangle, CheckCircle, XCircle, EyeOff, RotateCcw, RefreshCw, Loader2, CloudOff, ImageIcon } from 'lucide-react'
 import { adminService } from '@/services/adminService'
 import type { ModerationProduct } from '@/types/admin'
 import { PRODUCT_STATUS_LABELS, type ProductStatus } from '@/types/admin'
@@ -153,6 +153,17 @@ export default function ModerationQueuePage() {
                           <div className="truncate text-xs text-gray-500 dark:text-gray-400">
                             {p.category?.name} · {p.brand?.name ?? '—'}
                           </div>
+                          {/* Flag only — moderators decide, nothing is
+                              rewritten for the seller. */}
+                          {p.description_quality?.is_thin && (
+                            <div
+                              className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-300"
+                              title={`Description de ${p.description_quality.words} mots (minimum conseillé : ${p.description_quality.minimum_words}).`}
+                            >
+                              <AlertTriangle size={11} aria-hidden="true" />
+                              Description courte ({p.description_quality.words} mots)
+                            </div>
+                          )}
                         </div>
                       </div>
                     </td>

@@ -2,6 +2,8 @@ import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { Moon, Sun, Menu, X, LayoutDashboard } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { categoryService } from '@/services/productService'
 import CategoryMegaMenu from '@/components/ui/CategoryMegaMenu'
 import UserMenu from '@/components/UserMenu'
 import { NightHeroContext } from '@/hooks/useNightHero'
@@ -28,6 +30,13 @@ export default function MainLayout() {
   const { seller, logoutMutation } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  // Already fetched by the mega-menu; react-query serves it from cache, so the
+  // footer category links cost no extra request.
+  const { data: categoryTree } = useQuery({
+    queryKey: ['category-tree'],
+    queryFn: async () => (await categoryService.getTree()).data,
+    staleTime: 1000 * 60 * 60 * 24,
+  })
   const [dark, setDark] = useState(() =>
     document.documentElement.classList.contains('dark')
   )
@@ -268,7 +277,21 @@ export default function MainLayout() {
                 La marketplace référence pour le hardware PC et gaming en Côte d'Ivoire. Gratuit pour les vendeurs.
               </p>
             </div>
-            <div className="grid grid-cols-2 gap-x-16 gap-y-8 text-sm">
+            <div className="grid grid-cols-2 gap-x-16 gap-y-8 text-sm sm:grid-cols-3">
+              <nav aria-labelledby="footer-categories">
+                <h2 id="footer-categories" className="font-semibold text-white mb-2">
+                  Catégories
+                </h2>
+                <ul>
+                  {(categoryTree ?? []).map((family) => (
+                    <li key={family.slug}>
+                      <Link to={routes.category(family.slug)} className={FOOTER_LINK}>
+                        {family.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
               <nav aria-labelledby="footer-explore">
                 <h2 id="footer-explore" className="font-semibold text-white mb-2">
                   Explorer

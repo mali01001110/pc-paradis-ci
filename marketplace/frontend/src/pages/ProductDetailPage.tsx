@@ -23,6 +23,7 @@ import { ReportProductDialog } from '@/components/ReportProductDialog'
 import { EmptyState } from '@/components/ui/EmptyState'
 import type { Product } from '@/types/product'
 import { routes } from '@/lib/routes'
+import { Breadcrumbs, type Crumb } from '@/components/ui/Breadcrumbs'
 
 const COND_VARIANTS: Record<Product['condition'], BadgeProps['variant']> = {
   NEUF: 'success',
@@ -172,9 +173,18 @@ export default function ProductDetailPage() {
 
   const p: Product = product
   const isOwner = !!me?.id && me.id === p.seller_id
+  const crumbs: Crumb[] = [
+    { label: 'Accueil', to: routes.home },
+    { label: 'Catégories', to: routes.categories },
+    ...(p.category_slug
+      ? [{ label: p.category_name ?? p.category_slug, to: routes.category(p.category_slug) }]
+      : []),
+    { label: p.title },
+  ]
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-8">
+      <Breadcrumbs items={crumbs} className="mb-3 sm:mb-4" />
       <button
         onClick={() => window.history.back()}
         className="group mb-4 inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/70 py-1.5 pl-3 pr-4 text-sm font-medium text-gray-700 shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(46,16,101,0.08)] transition-colors hover:text-gray-900 dark:border-white/10 dark:bg-white/[0.05] dark:text-gray-300 dark:shadow-none dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 sm:mb-6"
@@ -192,7 +202,10 @@ export default function ProductDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-5 lg:grid-rows-[auto_1fr] gap-6 lg:gap-8">
         {/* Left: Images */}
         <div className="lg:col-span-3 lg:col-start-1 lg:row-start-1">
-          <ImageGallery images={images.map((img) => ({ id: img.id, image: img.image }))} alt={p.title} />
+          <ImageGallery
+            images={images.map((img) => ({ id: img.id, image: img.image, alt: img.alt_text }))}
+            alt={p.title}
+          />
         </div>
 
         {/* Right: Info + contact */}
@@ -223,6 +236,7 @@ export default function ProductDetailPage() {
 
           {/* Price + contact */}
           <div ref={contactCardRef} className="card p-5 sm:p-6">
+            <h2 className="sr-only">Prix et contact</h2>
             <Price
               value={p.price}
               currency={p.currency}
@@ -295,10 +309,11 @@ export default function ProductDetailPage() {
                 {t('product.seller')}
               </h2>
               <SellerCard
-                name={p.seller_name}
+                name={p.shop_name ?? p.seller_name}
                 city={p.city}
                 whatsapp={p.whatsapp}
                 phone={p.phone}
+                shopSlug={p.shop_slug ?? undefined}
               />
             </div>
           )}
@@ -322,13 +337,13 @@ export default function ProductDetailPage() {
             <div className="card p-5 sm:p-6">
               {p.model && (
                 <div className="mb-5">
-                  <span className="eyebrow">{t('product.model')}</span>
+                  <h2 className="eyebrow">{t('product.model')}</h2>
                   <div className="text-gray-900 dark:text-white mt-1.5">{p.model}</div>
                 </div>
               )}
               {p.description && (
                 <div>
-                  <span className="eyebrow">{t('product.description')}</span>
+                  <h2 className="eyebrow">{t('product.description')}</h2>
                   <p className="text-gray-700 dark:text-gray-300 mt-1.5 text-[15px] leading-relaxed text-pretty whitespace-pre-wrap">
                     {p.description}
                   </p>

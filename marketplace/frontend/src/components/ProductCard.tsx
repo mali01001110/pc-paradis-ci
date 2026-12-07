@@ -50,7 +50,9 @@ export default function ProductCard({ product, className }: Props) {
           {src ? (
             <img
               src={src}
-              alt={product.title}
+              alt={primaryImage?.alt_text || product.title}
+              width={400}
+              height={300}
               className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
               loading="lazy"
               decoding="async"

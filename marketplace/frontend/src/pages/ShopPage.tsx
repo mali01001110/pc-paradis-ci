@@ -10,6 +10,7 @@ import { PageHero } from '@/components/ui/PageHero'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { routes } from '@/lib/routes'
 import { useSEO } from '@/hooks/useSEO'
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 
 const SKELETON_ON_NIGHT = 'animate-pulse rounded-lg bg-white/10'
 
@@ -154,6 +155,16 @@ export default function ShopPage() {
       />
 
       {/* Products */}
+      <div className="max-w-5xl mx-auto px-4 pt-6 sm:px-6">
+        <Breadcrumbs
+          items={[
+            { label: 'Accueil', to: routes.home },
+            { label: 'Vendeurs', to: routes.sellers },
+            { label: shop.name },
+          ]}
+        />
+      </div>
+
       <section aria-labelledby="shop-products-title" className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>
