@@ -96,7 +96,7 @@ def test_sell_landing_page_is_indexable_and_describes_the_real_offer(seeded, api
 
 @pytest.mark.django_db
 def test_every_non_home_page_has_breadcrumbs(seeded, api_client):
-    for path in ("/categories", "/annonces", "/vendeurs", "/vendre-sur-pc-paradis", "/faq"):
+    for path in ("/categories", "/annonces", "/vendeurs", "/vendre-sur-pc-paradis"):
         assert "BreadcrumbList" in schema_types(meta(api_client, path)), path
 
 

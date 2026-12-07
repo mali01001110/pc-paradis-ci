@@ -11,6 +11,7 @@ import { FilterTabs } from '@/components/ui/FilterTabs'
 import { Badge, type BadgeProps } from '@/components/ui/Badge'
 import { LoadingState } from '@/components/ui/LoadingState'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { routes } from '@/lib/routes'
 
 const STATUS_VARIANTS: Record<string, BadgeProps['variant']> = {
   OPEN: 'warning',
@@ -119,7 +120,7 @@ export default function ReportsPage() {
                     <span className="text-xs tabular-nums text-gray-500 dark:text-gray-400">{formatDate(r.created_at)}</span>
                   </div>
                   <Link
-                    to={`/products/${r.product_category_slug ?? 'cat'}/${r.product_slug}`}
+                    to={routes.product(r.product_slug)}
                     className="font-display font-semibold text-gray-900 hover:text-primary-700 dark:text-white dark:hover:text-primary-300"
                   >
                     {r.product_title}

@@ -71,7 +71,7 @@ describe('CategoryShowcase', () => {
     const cpuLink = screen.getByRole('link', { name: 'Processeurs' })
     const gpuLink = screen.getByRole('link', { name: 'Cartes graphiques' })
 
-    expect(cpuLink).toHaveAttribute('href', '/products?cat=cpu')
+    expect(cpuLink).toHaveAttribute('href', '/categorie/cpu')
     expect(cpuLink).toHaveTextContent('Processeurs')
     expect(cpuLink.querySelector('svg')).toBeInTheDocument()
     expect(gpuLink).toHaveAttribute('aria-current', 'page')

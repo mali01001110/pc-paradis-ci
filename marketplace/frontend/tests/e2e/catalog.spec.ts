@@ -23,13 +23,13 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('catalog lists products', async ({ page }) => {
-  await page.goto('/products')
+  await page.goto('/annonces')
   await expect(page.getByRole('heading', { level: 1, name: /catalogue/i })).toBeVisible()
   await expect(page.getByText(product.title).first()).toBeVisible()
 })
 
 test('category facet filters via URL params', async ({ page }) => {
-  await page.goto(`/products?cat=${category.slug}&attr_vram=8`)
+  await page.goto(`/categorie/${category.slug}?attr_vram=8`)
   await expect(page.getByText(product.title).first()).toBeVisible()
   await expect(page).toHaveURL(/attr_vram=8/)
 })
@@ -38,6 +38,6 @@ test('empty result set shows empty state', async ({ page }) => {
   await page.route('**/api/v1/products/?*', (route) =>
     route.fulfill({ json: { ...productList, count: 0, results: [] } })
   )
-  await page.goto('/products')
+  await page.goto('/annonces')
   await expect(page.getByText(/aucun produit/i)).toBeVisible()
 })

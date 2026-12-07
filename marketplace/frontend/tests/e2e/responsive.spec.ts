@@ -21,9 +21,9 @@ const PHONE = { width: 360, height: 740 }
 const PUBLIC_ROUTES = [
   '/',
   '/categories',
-  '/products',
-  `/products/${product.category_slug}/${product.slug}`,
-  '/sellers',
+  '/annonces',
+  `/produit/${product.slug}`,
+  '/vendeurs',
   '/auth/login',
   '/auth/register',
   '/auth/password-reset',
@@ -142,7 +142,7 @@ for (const width of [768, 1024]) {
       await mockDashboardApi(page)
     })
 
-    for (const path of ['/', '/products', `/products/${product.category_slug}/${product.slug}`, '/seller', '/admin/products']) {
+    for (const path of ['/', '/annonces', `/produit/${product.slug}`, '/seller', '/admin/products']) {
       test(`${path} fits the screen`, async ({ page }) => {
         if (path.startsWith('/seller') || path.startsWith('/admin')) await login(page)
         await page.goto(path)
@@ -193,7 +193,7 @@ test.describe('mobile layout', () => {
     await menu.getByRole('button', { name: /Composants internes/i }).click()
     await snap(page, 'mobile-menu-open')
     await menu.getByRole('link', { name: /Processeurs|CPU/i }).first().click()
-    await expect(page).toHaveURL(/\/products\?cat=cpu/)
+    await expect(page).toHaveURL(/\/categorie\/cpu/)
     await expect(menu).toBeHidden()
   })
 
@@ -222,7 +222,7 @@ test.describe('mobile layout', () => {
   })
 
   test('product page shows a contact bar once the inline buttons scroll away', async ({ page }) => {
-    await page.goto(`/products/${product.category_slug}/${product.slug}`)
+    await page.goto(`/produit/${product.slug}`)
     const bar = page.getByTestId('mobile-contact-bar')
     await expect(page.getByText(/Appeler \+2250708091011/)).toBeVisible()
     await expect(bar).toBeHidden()

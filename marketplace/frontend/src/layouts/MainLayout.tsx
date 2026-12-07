@@ -7,6 +7,7 @@ import UserMenu from '@/components/UserMenu'
 import { NightHeroContext } from '@/hooks/useNightHero'
 import { useThemeColor } from '@/hooks/useThemeColor'
 import { cn } from '@/lib/utils'
+import { routes } from '@/lib/routes'
 
 // The night bands' background colour (page heroes, footer).
 const NIGHT_THEME_COLOR = '#02000f'
@@ -194,14 +195,17 @@ export default function MainLayout() {
             className="lg:hidden border-t border-gray-900/[0.06] dark:border-white/[0.08] bg-white/90 dark:bg-[#0f0a1e]/90 px-4 pt-2 pb-6 max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain"
           >
             <div className="max-w-7xl mx-auto">
-              <Link to="/products" className={MOBILE_LINK}>
+              <Link to={routes.catalogue} className={MOBILE_LINK}>
                 Explorer les annonces
               </Link>
-              <Link to="/categories" className={MOBILE_LINK}>
+              <Link to={routes.categories} className={MOBILE_LINK}>
                 Catégories
               </Link>
-              <Link to="/sellers" className={MOBILE_LINK}>
+              <Link to={routes.sellers} className={MOBILE_LINK}>
                 Vendeurs
+              </Link>
+              <Link to={routes.sell} className={MOBILE_LINK}>
+                Vendre sur PC Paradis
               </Link>
               {seller && (
                 <Link to="/seller" className={`${MOBILE_LINK} flex items-center gap-2`}>
@@ -270,9 +274,10 @@ export default function MainLayout() {
                   Explorer
                 </h2>
                 <ul>
-                  <li><Link to="/products" className={FOOTER_LINK}>Annonces</Link></li>
-                  <li><Link to="/categories" className={FOOTER_LINK}>Catégories</Link></li>
-                  <li><Link to="/sellers" className={FOOTER_LINK}>Vendeurs</Link></li>
+                  <li><Link to={routes.catalogue} className={FOOTER_LINK}>Annonces</Link></li>
+                  <li><Link to={routes.categories} className={FOOTER_LINK}>Catégories</Link></li>
+                  <li><Link to={routes.sellers} className={FOOTER_LINK}>Vendeurs</Link></li>
+                  <li><Link to={routes.sell} className={FOOTER_LINK}>Vendre sur PC Paradis</Link></li>
                 </ul>
               </nav>
               <nav aria-labelledby="footer-account">

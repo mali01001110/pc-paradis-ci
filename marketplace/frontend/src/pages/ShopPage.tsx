@@ -8,6 +8,8 @@ import { normalizePhone } from '@/lib/phone'
 import ProductCard from '@/components/ProductCard'
 import { PageHero } from '@/components/ui/PageHero'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { routes } from '@/lib/routes'
+import { useSEO } from '@/hooks/useSEO'
 
 const SKELETON_ON_NIGHT = 'animate-pulse rounded-lg bg-white/10'
 
@@ -28,6 +30,20 @@ export default function ShopPage() {
         .listProducts({ shop: slug!, ordering: '-created_at' })
         .then((r) => r.data),
     enabled: !!slug,
+  })
+
+  // A public shop page had no title, description or canonical of its own and
+  // inherited whatever the previous route had set. A shop with nothing
+  // published is a thin page, so it is noindex (keyword-map.md §9).
+  useSEO({
+    title: shop ? `${shop.name} — Boutique sur PC Paradis` : 'Boutique | PC Paradis',
+    description: shop
+      ? shop.description ||
+        `${products?.count ?? shop.product_count} annonces de matériel PC et gaming à ${shop.city}.`
+      : undefined,
+    canonical: slug ? routes.shop(slug) : undefined,
+    robots: shop && (products?.count ?? shop.product_count) > 0 ? 'index, follow' : 'noindex, follow',
+    image: shop?.logo ?? null,
   })
 
   // The night band is already there while the shop loads, so the page does
@@ -58,7 +74,7 @@ export default function ShopPage() {
         containerClassName="max-w-5xl"
       >
         <div className="mt-7 flex flex-wrap gap-3">
-          <Link to="/sellers" className="btn-primary px-6">
+          <Link to={routes.sellers} className="btn-primary px-6">
             Voir les vendeurs
           </Link>
           <Link

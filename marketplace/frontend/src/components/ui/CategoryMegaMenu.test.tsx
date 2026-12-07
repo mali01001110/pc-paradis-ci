@@ -14,20 +14,20 @@ function renderMenu(ui: ReactElement) {
 }
 
 describe('CategoryMegaMenu', () => {
-  it('links desktop family headers to the products page', () => {
+  it('links desktop family headers to its category page', () => {
     renderMenu(<CategoryMegaMenu />)
 
     expect(screen.getByRole('link', { name: 'Composants Internes' })).toHaveAttribute(
       'href',
-      '/products?cat=composants-internes'
+      '/categorie/composants-internes'
     )
     expect(screen.getByRole('link', { name: 'Accessoires' })).toHaveAttribute(
       'href',
-      '/products?cat=accessoires'
+      '/categorie/accessoires'
     )
     expect(screen.getByRole('link', { name: 'PC Complets' })).toHaveAttribute(
       'href',
-      '/products?cat=pc-complets'
+      '/categorie/pc-complets'
     )
   })
 
@@ -36,34 +36,34 @@ describe('CategoryMegaMenu', () => {
 
     fireEvent.mouseEnter(screen.getByRole('link', { name: 'PC Complets' }).parentElement!)
 
-    expect(screen.getByRole('link', { name: 'UC Gamer' })).toHaveAttribute('href', '/products?cat=uc-gamer')
-    expect(screen.getByRole('link', { name: 'Laptop Gamer' })).toHaveAttribute('href', '/products?cat=laptop-gamer')
+    expect(screen.getByRole('link', { name: 'UC Gamer' })).toHaveAttribute('href', '/categorie/uc-gamer')
+    expect(screen.getByRole('link', { name: 'Laptop Gamer' })).toHaveAttribute('href', '/categorie/laptop-gamer')
     expect(screen.getByRole('link', { name: 'Console Portable' })).toHaveAttribute(
       'href',
-      '/products?cat=console-portable'
+      '/categorie/console-portable'
     )
   })
 
-  it('links desktop subcategory items to the products page', () => {
+  it('links desktop subcategory items to its category page', () => {
     renderMenu(<CategoryMegaMenu />)
 
     fireEvent.mouseEnter(screen.getByRole('link', { name: 'Composants Internes' }).parentElement!)
 
-    expect(screen.getByRole('link', { name: 'Processeurs' })).toHaveAttribute('href', '/products?cat=cpu')
-    expect(screen.getByRole('link', { name: 'Cartes Graphiques' })).toHaveAttribute('href', '/products?cat=gpu')
+    expect(screen.getByRole('link', { name: 'Processeurs' })).toHaveAttribute('href', '/categorie/cpu')
+    expect(screen.getByRole('link', { name: 'Cartes Graphiques' })).toHaveAttribute('href', '/categorie/gpu')
   })
 
-  it('links mobile subcategory items to the products page', () => {
+  it('links mobile subcategory items to its category page', () => {
     renderMenu(<CategoryMegaMenu isMobile />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Composants Internes' }))
 
-    expect(screen.getByRole('link', { name: 'Processeurs' })).toHaveAttribute('href', '/products?cat=cpu')
+    expect(screen.getByRole('link', { name: 'Processeurs' })).toHaveAttribute('href', '/categorie/cpu')
 
     fireEvent.click(screen.getByRole('button', { name: 'Accessoires' }))
     expect(screen.getByRole('link', { name: 'Câbles & Adaptateurs' })).toHaveAttribute(
       'href',
-      '/products?cat=cables'
+      '/categorie/cables'
     )
   })
 })

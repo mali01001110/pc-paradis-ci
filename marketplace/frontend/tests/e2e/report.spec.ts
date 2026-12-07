@@ -12,7 +12,7 @@ test('visitor opens report dialog and submits a fraud report', async ({ page }) 
     await route.fulfill({ status: 201, json: { detail: 'Signalement enregistré' } })
   })
 
-  await page.goto('/products/asus-rog-strix-g16')
+  await page.goto('/produit/asus-rog-strix-g16')
   await page.getByRole('button', { name: 'Signaler' }).click()
   await expect(page.getByText('Signaler cette annonce')).toBeVisible()
 
@@ -34,7 +34,7 @@ test('visitor can select a specific report reason', async ({ page }) => {
     await route.fulfill({ status: 201, json: {} })
   })
 
-  await page.goto('/products/asus-rog-strix-g16')
+  await page.goto('/produit/asus-rog-strix-g16')
   await page.getByRole('button', { name: 'Signaler' }).click()
   await page.getByLabel('Motif').selectOption({ label: 'Fraude suspectée' })
   await page.getByRole('button', { name: 'Envoyer le signalement' }).click()

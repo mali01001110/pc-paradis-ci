@@ -3,6 +3,7 @@ import { ExternalLink, MessageCircle } from 'lucide-react'
 import { Avatar } from '@/components/ui/Avatar'
 import { useT } from '@/i18n'
 import { normalizePhone } from '@/lib/phone'
+import { routes } from '@/lib/routes'
 
 interface SellerCardProps {
   name: string
@@ -42,7 +43,7 @@ export function SellerCard({ name, city, whatsapp, phone, shopSlug, className }:
             <div className="text-xs text-gray-500 dark:text-gray-400">{city}</div>
           )}
           <Link
-            to={`/shop/${slug}`}
+            to={routes.shop(slug)}
             className="text-xs text-primary-600 dark:text-primary-400 flex items-center gap-1"
           >
             {t('product.viewShop')} <ExternalLink size={11} />

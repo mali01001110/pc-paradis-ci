@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowRight, X } from 'lucide-react'
 import { useNightHeroRef } from '@/hooks/useNightHero'
 import { NightSearch } from '@/components/ui/NightSearch'
+import { routes } from '@/lib/routes'
 
 // Search shortcuts under the field. They only prefill the catalog search:
 // nothing here claims they are the most searched terms.
@@ -35,15 +36,12 @@ export function HomeHero({ stats, categoryName, sellerCta }: HomeHeroProps) {
   const catParam = searchParams.get('cat') ?? ''
   const queryParam = searchParams.get('q') ?? ''
 
-  // The homepage has no results grid: send the query to the catalog, which
-  // reads `q` (and `cat`) from its URL and runs the filtered search.
+  // The homepage has no results grid: send the query to the catalogue, or to
+  // the category page when a category is selected, which runs the search there.
   const handleSearch = () => {
-    const next = new URLSearchParams()
     const trimmed = query.trim()
-    if (trimmed) next.set('q', trimmed)
-    if (catParam) next.set('cat', catParam)
-    const qs = next.toString()
-    navigate(qs ? `/products?${qs}` : '/products')
+    const qs = trimmed ? `?q=${encodeURIComponent(trimmed)}` : ''
+    navigate(catParam ? `${routes.category(catParam)}${qs}` : `${routes.catalogue}${qs}`)
   }
 
   const removeParam = (key: 'q' | 'cat') => {
@@ -138,7 +136,7 @@ export function HomeHero({ stats, categoryName, sellerCta }: HomeHeroProps) {
             {SUGGESTIONS.map((term) => (
               <li key={term}>
                 <Link
-                  to={`/products?q=${encodeURIComponent(term)}`}
+                  to={routes.search(term)}
                   className="inline-flex h-9 items-center rounded-full border border-white/10 bg-white/[0.06] px-3.5 text-[13px] text-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors duration-150 hover:border-white/25 hover:bg-white/[0.12] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-300 sm:h-8 sm:px-3"
                 >
                   {term}
@@ -170,7 +168,7 @@ export function HomeHero({ stats, categoryName, sellerCta }: HomeHeroProps) {
             ))}
           </dl>
           <div className="grid shrink-0 gap-3 sm:flex sm:justify-center">
-            <Link to="/products" className={GLASS_BUTTON}>
+            <Link to={routes.catalogue} className={GLASS_BUTTON}>
               Explorer les annonces
               <ArrowRight
                 size={16}

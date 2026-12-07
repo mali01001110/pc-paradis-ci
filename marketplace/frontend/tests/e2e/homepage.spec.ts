@@ -35,11 +35,11 @@ test('search input navigates to the catalog with query parameter', async ({ page
   await page.goto('/')
   await page.getByPlaceholder(/RTX 4070/).fill('rog strix')
   await page.keyboard.press('Enter')
-  await expect(page).toHaveURL(/\/products\?(.*&)?q=(rog\+strix|rog%20strix)/)
+  await expect(page).toHaveURL(/\/annonces\?(.*&)?q=(rog\+strix|rog%20strix)/)
 })
 
-test('subcategory card navigates to filtered listing', async ({ page }) => {
+test('subcategory card navigates to its category page', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'Processeurs' }).click()
-  await expect(page).toHaveURL(/cat=cpu/)
+  await expect(page).toHaveURL(/\/categorie\/cpu$/)
 })

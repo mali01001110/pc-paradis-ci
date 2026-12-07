@@ -123,13 +123,13 @@ describe('HomePage', () => {
     renderWithProviders(<HomePage />)
     const processorsLink = await screen.findByRole('link', { name: /Processeurs/ })
 
-    expect(processorsLink).toHaveAttribute('href', '/products?cat=cpu')
+    expect(processorsLink).toHaveAttribute('href', '/categorie/cpu')
     expect(processorsLink).toHaveAttribute('aria-label', 'Processeurs')
     expect(processorsLink.querySelector('svg')).toBeInTheDocument()
     expect(processorsLink).toHaveTextContent('Processeurs')
     expect(screen.getByRole('link', { name: /Cartes graphiques/ })).toHaveAttribute(
       'href',
-      '/products?cat=gpu'
+      '/categorie/gpu'
     )
     expect(screen.queryByRole('link', { name: /Écrans/ })).toBeNull()
     expect(screen.queryByRole('link', { name: /Claviers/ })).toBeNull()

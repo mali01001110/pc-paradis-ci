@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('sellers page lists verified shops', async ({ page }) => {
-  await page.goto('/sellers')
+  await page.goto('/vendeurs')
   await expect(page.getByRole('heading', { name: 'Nos vendeurs' })).toBeVisible()
   await expect(page.getByText('TechStore Abidjan').first()).toBeVisible()
   await expect(page.getByText('Abidjan, Cocody')).toBeVisible()
@@ -17,7 +17,7 @@ test('sellers page lists verified shops', async ({ page }) => {
 })
 
 test('seller card links to the shop page', async ({ page }) => {
-  await page.goto('/sellers')
+  await page.goto('/vendeurs')
   const link = page.locator(`a:has-text("${publicSeller.business_name}")`).first()
-  await expect(link).toHaveAttribute('href', /\/shop\/techstore-abidjan/)
+  await expect(link).toHaveAttribute('href', /\/boutique\/techstore-abidjan/)
 })

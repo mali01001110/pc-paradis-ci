@@ -94,7 +94,7 @@ describe('CategoriesPage', () => {
     ])
 
     const pcSection = screen.getByRole('heading', { name: 'PC Complets' }).closest('section')!
-    expect(within(pcSection).getByText('UC Gamer').closest('a')).toHaveAttribute('href', '/products?cat=uc-gamer')
+    expect(within(pcSection).getByText('UC Gamer').closest('a')).toHaveAttribute('href', '/categorie/uc-gamer')
     expect(within(pcSection).getByText('Laptop Gamer')).toBeInTheDocument()
     expect(within(pcSection).getByText('Console Portable')).toBeInTheDocument()
   })
@@ -118,12 +118,12 @@ describe('CategoriesPage', () => {
     expect(within(accessoiresSection).getByText('Câbles')).toBeInTheDocument()
   })
 
-  it('links subcategories to the products page', async () => {
+  it('links subcategories to its category page', async () => {
     renderWithProviders(<CategoriesPage />)
 
     await screen.findByRole('heading', { name: 'Composants Internes' })
-    expect(screen.getByText('Processeurs').closest('a')).toHaveAttribute('href', '/products?cat=cpu')
-    expect(screen.getByText('Câbles').closest('a')).toHaveAttribute('href', '/products?cat=cables')
+    expect(screen.getByText('Processeurs').closest('a')).toHaveAttribute('href', '/categorie/cpu')
+    expect(screen.getByText('Câbles').closest('a')).toHaveAttribute('href', '/categorie/cables')
   })
 
   it('renders family headers as plain text without links', async () => {

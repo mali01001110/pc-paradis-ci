@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { CloudOff, PackageSearch, SlidersHorizontal, X } from 'lucide-react'
 import { productService, categoryService } from '@/services/productService'
@@ -21,6 +21,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import type { Category } from '@/types/product'
 import { useSEO } from '@/hooks/useSEO'
 import { useT } from '@/i18n'
+import { routes } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
 const PAGE_SIZE = 24
@@ -96,16 +97,33 @@ function formatAmount(raw: string): string {
  * results are shareable and back/forward works. Dynamic facets come from the
  * category's filter-options endpoint.
  */
-export default function CatalogPage() {
+export interface CatalogPageProps {
+  /**
+   * Category owned by the route rather than by `?cat=`, set when this renders
+   * as /categorie/:slug. Changing category then navigates to the sibling
+   * category URL instead of writing a query param, so a category page never
+   * has two addresses.
+   */
+  lockedCategory?: string
+}
+
+export default function CatalogPage({ lockedCategory }: CatalogPageProps = {}) {
   const { t } = useT()
+  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
 
   const q = searchParams.get('q') ?? undefined
   const shop = searchParams.get('shop') ?? undefined
   const ordering = searchParams.get('ordering') ?? '-created_at'
   const page = Math.max(1, Number(searchParams.get('page')) || 1)
-  const values = useMemo(() => parseValues(searchParams), [searchParams])
-  const cat = values.category
+  const urlValues = useMemo(() => parseValues(searchParams), [searchParams])
+  const cat = lockedCategory ?? urlValues.category
+  // The filter panel and the chips read the effective category, whichever of
+  // the route or the query string supplied it.
+  const values = useMemo<FilterValues>(
+    () => (lockedCategory ? { ...urlValues, category: lockedCategory } : urlValues),
+    [urlValues, lockedCategory]
+  )
 
   const { data: optionsData } = useQuery({
     queryKey: ['filter-options', cat],
@@ -120,7 +138,21 @@ export default function CatalogPage() {
 
   // The category's display name once the tree is in (never the raw slug).
   const catName = cat && categoryTree ? findCategoryName(categoryTree, cat) : undefined
-  useSEO({ title: catName ? `${catName} — PC Paradis` : 'Catalogue — PC Paradis' })
+  // Only the clean category and catalogue URLs are indexable; every filter,
+  // sort and search combination canonicalises to its parent and is noindexed
+  // (docs/seo/keyword-map.md §6, §9). The server render is authoritative — this
+  // keeps client-side navigation in step with it.
+  const isCleanUrl = [...searchParams.keys()].length === 0
+  useSEO({
+    title: catName
+      ? `${catName} à Abidjan — Prix en FCFA | PC Paradis`
+      : 'Annonces matériel informatique à Abidjan | PC Paradis',
+    description: catName
+      ? `Annonces de ${catName.toLowerCase()} en Côte d'Ivoire, neuf et occasion. Contactez le vendeur par téléphone ou WhatsApp.`
+      : "Les annonces de matériel PC, gaming et informatique en Côte d'Ivoire. Filtrez par catégorie, marque, état, prix et ville.",
+    canonical: lockedCategory ? routes.category(lockedCategory) : routes.catalogue,
+    robots: isCleanUrl ? 'index, follow' : 'noindex, follow',
+  })
 
   // The search field in the header edits `q`; it follows the URL (back and
   // forward, a new search from the homepage).
@@ -170,12 +202,26 @@ export default function CatalogPage() {
 
   const totalPages = products ? Math.ceil(products.count / PAGE_SIZE) : 0
 
-  const onFiltersChange = (v: FilterValues) => updateParams(toUrlPatch(v, values))
+  const onFiltersChange = (v: FilterValues) => {
+    if (lockedCategory) {
+      // The route owns the category here, so a category change is a navigation.
+      if (v.category !== lockedCategory) {
+        navigate(v.category ? routes.category(v.category) : routes.catalogue)
+        return
+      }
+      const patch = toUrlPatch(v, values)
+      delete patch.cat
+      updateParams(patch)
+      return
+    }
+    updateParams(toUrlPatch(v, values))
+  }
 
   /** One removable chip per active filter, shown above the results. */
   const activeFilters: { key: string; label: ReactNode; remove: () => void }[] = []
   const change = (patch: Partial<FilterValues>) => onFiltersChange({ ...values, ...patch })
-  if (values.category)
+  // No removable category chip on a category page: the category is the page.
+  if (values.category && !lockedCategory)
     activeFilters.push({
       key: 'cat',
       label: findCategoryName(categoryTree, values.category),
@@ -374,12 +420,14 @@ export default function CatalogPage() {
               >
                 {categoryChips.map((c) => {
                   const active = cat === c.slug
+                  // Real <a href> to the category page rather than a click
+                  // handler writing ?cat=: a category is a page, not a filter,
+                  // so these have to be links crawlers can follow.
                   return (
-                    <button
+                    <Link
                       key={c.slug}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => change({ category: active && !activeFamily ? undefined : c.slug, attrs: {} })}
+                      to={routes.category(c.slug)}
+                      aria-current={active ? 'page' : undefined}
                       className={cn(
                         'shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-full text-sm font-medium whitespace-nowrap border transition-[background-color,border-color,color] duration-200',
                         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0f0a1e]',
@@ -394,7 +442,7 @@ export default function CatalogPage() {
                           {c.count}
                         </span>
                       )}
-                    </button>
+                    </Link>
                   )
                 })}
               </nav>
@@ -484,7 +532,7 @@ export default function CatalogPage() {
             {cat && (
               <p className="mt-8 text-xs text-gray-500 dark:text-gray-400 text-center">
                 {t('catalog.filteredBy')}{' '}
-                <Link to="/products" className="text-primary-700 dark:text-primary-300 underline underline-offset-2">
+                <Link to={routes.catalogue} className="text-primary-700 dark:text-primary-300 underline underline-offset-2">
                   {t('catalog.clearCategory')}
                 </Link>
               </p>

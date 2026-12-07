@@ -22,12 +22,20 @@ import ProductCard from '@/components/ProductCard'
 import { ReportProductDialog } from '@/components/ReportProductDialog'
 import { EmptyState } from '@/components/ui/EmptyState'
 import type { Product } from '@/types/product'
+import { routes } from '@/lib/routes'
 
 const COND_VARIANTS: Record<Product['condition'], BadgeProps['variant']> = {
   NEUF: 'success',
   OCCASION: 'warning',
   RECONDITIONNE: 'info',
   UTILISE: 'neutral',
+}
+
+const SCHEMA_CONDITIONS: Record<Product['condition'], string> = {
+  NEUF: 'https://schema.org/NewCondition',
+  OCCASION: 'https://schema.org/UsedCondition',
+  RECONDITIONNE: 'https://schema.org/RefurbishedCondition',
+  UTILISE: 'https://schema.org/UsedCondition',
 }
 
 function formatAttrValue(value: unknown, t: (k: string) => string): string {
@@ -39,13 +47,54 @@ function formatAttrValue(value: unknown, t: (k: string) => string): string {
   return String(value)
 }
 
+/** Prices are always advertised in FCFA, so the offer is too (XOF). */
+function productSchema(product: Product, images: { image: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.title,
+    sku: product.slug,
+    url: `${window.location.origin}${routes.product(product.slug)}`,
+    image: images.map((img) => img.image).filter(Boolean),
+    description: product.description || undefined,
+    category: product.category_name ?? undefined,
+    brand: product.brand_name ? { '@type': 'Brand', name: product.brand_name } : undefined,
+    offers: {
+      '@type': 'Offer',
+      priceCurrency: 'XOF',
+      price: String(product.price_fcfa ?? product.price),
+      url: `${window.location.origin}${routes.product(product.slug)}`,
+      itemCondition: SCHEMA_CONDITIONS[product.condition] ?? 'https://schema.org/UsedCondition',
+      availability:
+        product.status === 'SOLD' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+    },
+  }
+}
+
+function breadcrumbSchema(product: Product) {
+  const origin = window.location.origin
+  const trail: [string, string][] = [['Accueil', routes.home], ['Catégories', routes.categories]]
+  if (product.category_slug) {
+    trail.push([product.category_name ?? product.category_slug, routes.category(product.category_slug)])
+  }
+  trail.push([product.title, routes.product(product.slug)])
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: trail.map(([name, path], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${origin}${path}`,
+    })),
+  }
+}
+
 export default function ProductDetailPage() {
-  const { categorySlug, productSlug, slug } = useParams<{
-    categorySlug: string
-    productSlug: string
-    slug: string
-  }>()
-  const slugToUse = productSlug ?? slug
+  // One parameter now: the category segment is gone from the URL, so there is
+  // no decorative slug left to ignore.
+  const { productSlug } = useParams<{ productSlug: string }>()
+  const slugToUse = productSlug
   const { seller: me } = useAuth()
   const { t } = useT()
   const toast = useToast()
@@ -79,68 +128,21 @@ export default function ProductDetailPage() {
   const images = product?.images ?? []
   const isSold = product?.status === 'SOLD'
 
+  const priceFcfa = product ? (product.price_fcfa ?? product.price) : undefined
   useSEO({
     title: product
-      ? `${product.title} — ${product.price.toLocaleString('fr-FR')} ${product.currency} | PC Paradis`
+      ? `${product.title} — ${priceFcfa!.toLocaleString('fr-FR')} FCFA | PC Paradis`
       : 'PC Paradis',
     description: product
       ? product.description?.slice(0, 155) ||
-        `${product.title} ${product.condition_display} ${product.brand_name ?? ''} à ${product.city || 'Abidjan'} sur PC Paradis.`
+        `${product.title} (${product.condition_display}) à ${priceFcfa!.toLocaleString('fr-FR')} FCFA à ${product.city || 'Abidjan'}. Contact direct par téléphone ou WhatsApp.`
       : 'Annonces PC Hardware & Gaming à Abidjan, Côte d’Ivoire.',
-    url: window.location.href,
+    canonical: slugToUse ? routes.product(slugToUse) : undefined,
+    ogType: 'product',
     image: images[0]?.image ?? product?.image ?? null,
-    jsonLd: product
-      ? {
-          '@context': 'https://schema.org',
-          '@type': 'Product',
-          name: product.title,
-          sku: product.slug,
-          image: images.map((img) => img.image).filter(Boolean),
-          description: product.description || undefined,
-          brand: product.brand_name ? { '@type': 'Brand', name: product.brand_name } : undefined,
-          offers: {
-            '@type': 'Offer',
-            priceCurrency: product.currency,
-            price: product.price,
-            itemCondition:
-              product.condition === 'NEUF'
-                ? 'https://schema.org/NewCondition'
-                : 'https://schema.org/UsedCondition',
-            availability: product.status === 'SOLD' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
-          },
-        }
-      : null,
+    jsonLd: product ? [productSchema(product, images), breadcrumbSchema(product)] : null,
   })
 
-  useEffect(() => {
-    if (!product) return
-    const script = document.createElement('script')
-    script.type = 'application/ld+json'
-    script.id = 'json-ld-breadcrumb'
-    script.textContent = JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Accueil', item: window.location.origin },
-        {
-          '@type': 'ListItem',
-          position: 2,
-          name: product.category_name ?? 'Produits',
-          item: `${window.location.origin}/products?cat=${product.category_slug ?? ''}`,
-        },
-        {
-          '@type': 'ListItem',
-          position: 3,
-          name: product.title,
-          item: window.location.href,
-        },
-      ],
-    })
-    document.head.appendChild(script)
-    return () => {
-      document.getElementById('json-ld-breadcrumb')?.remove()
-    }
-  }, [product])
 
   if (isLoading) {
     return (
@@ -159,7 +161,7 @@ export default function ProductDetailPage() {
           title={t('product.notFound')}
           description={getErrorMessage(error)}
           action={
-            <Link to="/products" className="btn-primary px-6">
+            <Link to={routes.catalogue} className="btn-primary px-6">
               Voir les annonces
             </Link>
           }

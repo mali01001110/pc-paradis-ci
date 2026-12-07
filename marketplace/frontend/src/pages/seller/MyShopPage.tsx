@@ -7,6 +7,7 @@ import type { ShopUpdatePayload } from '@/types/shop'
 import { DashboardHeader } from '@/components/dashboard/DashboardHeader'
 import { LoadingState } from '@/components/ui/LoadingState'
 import { FormAlert } from '@/components/ui/FormAlert'
+import { routes } from '@/lib/routes'
 
 const CITIES = ['Abidjan', 'Bouaké', 'Yamoussoukro', 'San-Pédro', 'Korhogo', 'Daloa', 'Bingerville', 'Autre']
 const COMMUNES = ['Cocody', 'Yopougon', 'Marcory', 'Treichville', 'Plateau', 'Port-Bouët', 'Abobo', 'Adjamé', 'Koumassi', 'Bingerville']
@@ -68,7 +69,7 @@ export default function MyShopPage() {
         description={<>Ces informations sont visibles publiquement sur /shop/{shop?.slug}</>}
         actions={
           shop?.slug && (
-            <a href={`/shop/${shop.slug}`} target="_blank" rel="noreferrer" className="btn-secondary text-sm">
+            <a href={routes.shop(shop.slug)} target="_blank" rel="noreferrer" className="btn-secondary text-sm">
               Voir la page publique <ExternalLink size={14} aria-hidden="true" />
             </a>
           )

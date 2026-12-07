@@ -8,6 +8,7 @@ import type { Product } from '@/types/product'
 import { normalizePhone } from '@/lib/phone'
 import { productService } from '@/services/productService'
 import { cn } from '@/lib/utils'
+import { routes } from '@/lib/routes'
 
 const COND_VARIANTS: Record<Product['condition'], BadgeProps['variant']> = {
   NEUF: 'success',
@@ -42,7 +43,7 @@ export default function ProductCard({ product, className }: Props) {
   return (
     <div className={cn('card card-interactive group overflow-hidden flex flex-col', className)}>
       <Link
-        to={`/products/${product.category_slug ?? 'cat'}/${product.slug}`}
+        to={routes.product(product.slug)}
         className="block rounded-t-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
       >
         <div className="aspect-[4/3] bg-gray-900/[0.04] dark:bg-white/[0.04] overflow-hidden">

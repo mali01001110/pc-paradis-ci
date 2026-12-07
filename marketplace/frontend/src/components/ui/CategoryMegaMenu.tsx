@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useT } from '@/i18n'
 import { headerMenu } from '@/data/headerMenu'
 import { cn } from '@/lib/utils'
+import { routes } from '@/lib/routes'
 
 interface CategoryMegaMenuProps {
   isMobile?: boolean
@@ -49,7 +50,7 @@ export default function CategoryMegaMenu({ isMobile = false }: CategoryMegaMenuP
                 {btn.items.map((item) => (
                   <Link
                     key={item.slug}
-                    to={`/products?cat=${item.slug}`}
+                    to={routes.category(item.slug)}
                     onClick={() => setMobileExpanded(null)}
                     className="block py-2.5 px-3 text-sm text-gray-600 dark:text-gray-300 hover:text-primary-700 dark:hover:text-white rounded-xl hover:bg-primary-500/[0.08] dark:hover:bg-white/[0.07] transition-colors"
                   >
@@ -76,7 +77,7 @@ export default function CategoryMegaMenu({ isMobile = false }: CategoryMegaMenuP
             onMouseLeave={() => setOpenIndex(null)}
           >
             <Link
-              to={`/products?cat=${btn.slug}`}
+              to={routes.category(btn.slug)}
               onClick={() => setOpenIndex(null)}
               className={cn(
                 // px-1.5 below xl: four families must fit beside the guest
@@ -101,7 +102,7 @@ export default function CategoryMegaMenu({ isMobile = false }: CategoryMegaMenuP
                     {btn.items.map((item) => (
                       <Link
                         key={item.slug}
-                        to={`/products?cat=${item.slug}`}
+                        to={routes.category(item.slug)}
                         onClick={() => setOpenIndex(null)}
                         className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-gray-700 dark:text-gray-200 hover:text-primary-700 dark:hover:text-white hover:bg-primary-500/[0.08] dark:hover:bg-white/[0.07] transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                       >

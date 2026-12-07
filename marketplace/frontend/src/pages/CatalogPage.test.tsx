@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactElement } from 'react'
 import CatalogPage from './CatalogPage'
+import CategoryPage from './CategoryPage'
 import type { Product } from '@/types/product'
 import { I18nProvider } from '@/i18n'
 import { CurrencyProvider } from '@/hooks/useCurrency'
@@ -125,7 +126,8 @@ function renderAt(path: string): ReactElement {
         <I18nProvider>
           <CurrencyProvider>
             <Routes>
-              <Route path="/products" element={<CatalogPage />} />
+              <Route path="/annonces" element={<CatalogPage />} />
+              <Route path="/categorie/:slug" element={<CategoryPage />} />
             </Routes>
           </CurrencyProvider>
         </I18nProvider>
@@ -141,14 +143,14 @@ describe('CatalogPage', () => {
   })
 
   it('renders the catalog title and product grid', async () => {
-    render(renderAt('/products'))
+    render(renderAt('/annonces'))
     expect(await screen.findByTestId('catalog-grid')).toBeInTheDocument()
     expect(await screen.findByText('RTX 4070 Super')).toBeInTheDocument()
     expect(screen.getByText('1 produit')).toBeInTheDocument()
   })
 
   it('sends category param from URL to listProducts', async () => {
-    render(renderAt('/products?cat=gpu'))
+    render(renderAt('/categorie/gpu'))
     await screen.findByTestId('catalog-grid')
     await waitFor(() => {
       expect(MOCKED_LIST).toHaveBeenCalledWith(
@@ -158,7 +160,7 @@ describe('CatalogPage', () => {
   })
 
   it('converts attr_* URL params into listProducts params', async () => {
-    render(renderAt('/products?cat=gpu&attr_vram=8,12'))
+    render(renderAt('/categorie/gpu?attr_vram=8,12'))
     await screen.findByTestId('catalog-grid')
     await waitFor(() => {
       expect(MOCKED_LIST).toHaveBeenCalledWith(
@@ -172,12 +174,12 @@ describe('CatalogPage', () => {
 
   it('shows the empty state when no results', async () => {
     MOCKED_LIST.mockResolvedValue(listResponse([]))
-    render(renderAt('/products'))
+    render(renderAt('/annonces'))
     expect(await screen.findByTestId('catalog-empty')).toBeInTheDocument()
   })
 
   it('fetches filter options for the active category', async () => {
-    render(renderAt('/products?cat=gpu'))
+    render(renderAt('/categorie/gpu'))
     await screen.findByTestId('catalog-grid')
     await waitFor(() => {
       expect(screen.getByText('VRAM')).toBeInTheDocument()
@@ -185,12 +187,12 @@ describe('CatalogPage', () => {
   })
 
   it('shows families as quick chips, then the sub-categories of the picked family', async () => {
-    render(renderAt('/products'))
+    render(renderAt('/annonces'))
     const chips = await screen.findByTestId('subcategory-chips')
     await waitFor(() => expect(chips).toHaveTextContent('Composants Internes'))
     expect(chips).toHaveTextContent('Accessoires')
 
-    fireEvent.click(await screen.findByRole('button', { name: /^Composants Internes 3$/ }))
+    fireEvent.click(await screen.findByRole('link', { name: /^Composants Internes 3$/ }))
     await waitFor(() => expect(screen.getByTestId('subcategory-chips')).toHaveTextContent('Processeurs'))
     expect(screen.getByTestId('subcategory-chips')).toHaveTextContent('Cartes graphiques')
     await waitFor(() =>
@@ -199,7 +201,7 @@ describe('CatalogPage', () => {
   })
 
   it('sends selected brands as brand_slug and lists them as active filters', async () => {
-    render(renderAt('/products?brands=msi,asus'))
+    render(renderAt('/annonces?brands=msi,asus'))
     await screen.findByTestId('catalog-grid')
     await waitFor(() =>
       expect(MOCKED_LIST).toHaveBeenCalledWith(expect.objectContaining({ brand_slug: 'msi,asus' }))
@@ -210,7 +212,7 @@ describe('CatalogPage', () => {
   })
 
   it('maps condition, location, date and photo params to the API', async () => {
-    render(renderAt('/products?condition=NEUF,OCCASION&city=Abidjan&posted_within=7&has_images=true'))
+    render(renderAt('/annonces?condition=NEUF,OCCASION&city=Abidjan&posted_within=7&has_images=true'))
     await screen.findByTestId('catalog-grid')
     await waitFor(() =>
       expect(MOCKED_LIST).toHaveBeenCalledWith(
@@ -225,10 +227,24 @@ describe('CatalogPage', () => {
   })
 
   it('clears every filter but keeps the search text', async () => {
-    render(renderAt('/products?q=rtx&cat=gpu&brands=msi&min_price=1000'))
+    render(renderAt('/annonces?q=rtx&cat=gpu&brands=msi&min_price=1000'))
     await screen.findByTestId('active-filters')
     fireEvent.click(screen.getAllByRole('button', { name: 'Tout effacer' })[0])
     await waitFor(() => expect(screen.queryByTestId('active-filters')).not.toBeInTheDocument())
     expect(MOCKED_LIST).toHaveBeenLastCalledWith({ page: '1', ordering: '-created_at', q: 'rtx' })
+  })
+
+  it('keeps the category when clearing filters on a category page', async () => {
+    // The category is the page's address there, not a removable filter.
+    render(renderAt('/categorie/gpu?brands=msi&min_price=1000'))
+    await screen.findByTestId('active-filters')
+    fireEvent.click(screen.getAllByRole('button', { name: 'Tout effacer' })[0])
+    await waitFor(() =>
+      expect(MOCKED_LIST).toHaveBeenLastCalledWith({
+        page: '1',
+        ordering: '-created_at',
+        category: 'gpu',
+      })
+    )
   })
 })

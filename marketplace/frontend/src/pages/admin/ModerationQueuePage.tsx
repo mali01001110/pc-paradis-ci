@@ -14,6 +14,7 @@ import { Badge, type BadgeProps } from '@/components/ui/Badge'
 import { LoadingState } from '@/components/ui/LoadingState'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Pagination } from '@/components/ui/Pagination'
+import { routes } from '@/lib/routes'
 
 const STATUS_TABS = [
   { label: 'Tous', value: '' },
@@ -144,7 +145,7 @@ export default function ModerationQueuePage() {
                         )}
                         <div className="min-w-0">
                           <Link
-                            to={`/products/${p.category?.slug ?? 'cat'}/${p.slug}`}
+                            to={routes.product(p.slug)}
                             className="block truncate font-medium text-gray-900 hover:text-primary-700 dark:text-white dark:hover:text-primary-300"
                           >
                             {p.title}

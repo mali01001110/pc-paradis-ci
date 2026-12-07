@@ -41,6 +41,7 @@ import {
 import { Skeleton } from '@/components/ui/Skeleton'
 import type { Category } from '@/types/product'
 import { cn } from '@/lib/utils'
+import { routes } from '@/lib/routes'
 
 const ICON_MAP: Record<string, LucideIcon> = {
   cpu: Cpu,
@@ -222,7 +223,7 @@ function CategoryCard({ cat, activeSlug, onSelect }: { cat: FlatCategory; active
   const Icon = useMemo(() => catIcon(cat.slug), [cat.slug])
   return (
     <Link
-      to={`/products?cat=${cat.slug}`}
+      to={routes.category(cat.slug)}
       onClick={onSelect ? () => onSelect(cat.slug) : undefined}
       className={cn(
         'card card-interactive p-4 flex flex-col items-center text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0f0a1e]',
@@ -244,7 +245,7 @@ function CategoryTile({ cat, activeSlug, onSelect }: { cat: FlatCategory; active
   const isActive = activeSlug === cat.slug
   return (
     <Link
-      to={`/products?cat=${cat.slug}`}
+      to={routes.category(cat.slug)}
       onClick={onSelect ? () => onSelect(cat.slug) : undefined}
       // The name alone: the spec hint is a visual aid, not part of the label.
       aria-label={cat.name}

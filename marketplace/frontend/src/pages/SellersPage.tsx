@@ -6,6 +6,8 @@ import { Avatar } from '@/components/ui/Avatar'
 import type { PublicSeller } from '@/types/shop'
 import { PageHero } from '@/components/ui/PageHero'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { routes } from '@/lib/routes'
+import { useSEO } from '@/hooks/useSEO'
 
 export default function SellersPage() {
   const { data, isLoading, isError } = useQuery({
@@ -14,6 +16,13 @@ export default function SellersPage() {
   })
 
   const sellers: PublicSeller[] = data?.results ?? []
+
+  useSEO({
+    title: 'Vendeurs de matériel PC à Abidjan | PC Paradis',
+    description:
+      'Découvrez les boutiques de matériel PC et gaming en Côte d’Ivoire et contactez les vendeurs directement.',
+    canonical: routes.sellers,
+  })
 
   return (
     <>
@@ -56,7 +65,7 @@ export default function SellersPage() {
               return (
                 <li key={seller.id} className="flex">
                   <Link
-                    to={seller.shop_slug ? `/shop/${seller.shop_slug}` : '#'}
+                    to={seller.shop_slug ? routes.shop(seller.shop_slug) : '#'}
                     className="card card-interactive group flex w-full flex-col p-5 sm:p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0f0a1e]"
                   >
                     <div className="flex items-center gap-4">

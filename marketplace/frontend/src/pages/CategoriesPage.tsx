@@ -9,6 +9,8 @@ import type { FlatCategory } from '@/components/CategoryShowcase'
 import type { Category } from '@/types/product'
 import { PageHero } from '@/components/ui/PageHero'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { useSEO } from '@/hooks/useSEO'
+import { routes } from '@/lib/routes'
 
 const FAMILY_ORDER = ['Composants Internes', 'Composants Externes', 'Accessoires', 'PC Complets']
 
@@ -61,6 +63,13 @@ export default function CategoriesPage() {
   }, [location.pathname])
 
   const families = useMemo(() => buildFamilies(categoryTree ?? []), [categoryTree])
+
+  useSEO({
+    title: 'Matériel PC et gaming à Abidjan | PC Paradis',
+    description:
+      'Parcourez les catégories de matériel PC et gaming disponibles en Côte d’Ivoire : composants, périphériques, accessoires et PC complets.',
+    canonical: routes.categories,
+  })
 
   const retry = useCallback(() => refetch(), [refetch])
 

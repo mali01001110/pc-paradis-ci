@@ -16,16 +16,14 @@ CATALOGUE = "/annonces"
 SELLERS = "/vendeurs"
 SELL = "/vendre-sur-pc-paradis"
 
-# Static informational pages. Values are the <h1>/nav label.
-STATIC_PAGES = {
-    "/a-propos": "À propos de PC Paradis",
-    "/contact": "Contact",
-    "/faq": "Questions fréquentes",
-    "/securite-achat": "Acheter en sécurité sur PC Paradis",
-    "/cgu": "Conditions générales d'utilisation",
-    "/confidentialite": "Politique de confidentialité",
-    "/mentions-legales": "Mentions légales",
-}
+# Static informational pages: path -> <h1>/nav label.
+#
+# Empty until Phase 5 builds them. Listing a page here puts it in the sitemap
+# and makes it answer 200, so an entry added before the route exists would be a
+# soft 404. The planned set is /a-propos, /contact, /faq, /securite-achat,
+# /cgu, /confidentialite and /mentions-legales (docs/seo/keyword-map.md §8);
+# most need contact details the codebase does not yet hold.
+STATIC_PAGES: dict[str, str] = {}
 
 # Crawlable but never indexable (keyword-map.md §9).
 NOINDEX_PREFIXES = ("/auth", "/seller", "/admin")
