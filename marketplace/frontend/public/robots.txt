@@ -1,0 +1,17 @@
+# PC Paradis — https://www.pc-paradis.store
+#
+# Served as a static file so crawlers never wait on the API. The Django app
+# serves its own robots.txt on the API origin, which closes that host entirely.
+
+User-agent: *
+Allow: /
+
+# Private surfaces. Also noindex at the page level.
+Disallow: /auth
+Disallow: /seller
+Disallow: /admin
+
+# Internal search results: infinite, and never worth indexing.
+Disallow: /annonces?q=
+
+Sitemap: https://www.pc-paradis.store/sitemap.xml

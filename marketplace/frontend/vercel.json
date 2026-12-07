@@ -1,12 +1,53 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "npm install",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": null,
-  "rewrites": [
+  "trailingSlash": false,
+  "redirects": [
     {
-      "source": "/((?!assets/).*)",
-      "destination": "/index.html"
+      "source": "/products",
+      "has": [{ "type": "query", "key": "cat", "value": "(?<cat>[^&]+)" }],
+      "destination": "/categorie/:cat",
+      "permanent": true
+    },
+    { "source": "/products", "destination": "/annonces", "permanent": true },
+    { "source": "/products/:category/:slug", "destination": "/produit/:slug", "permanent": true },
+    { "source": "/products/:slug", "destination": "/produit/:slug", "permanent": true },
+    { "source": "/shop/:slug", "destination": "/boutique/:slug", "permanent": true },
+    { "source": "/sellers", "destination": "/vendeurs", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/sitemap-:section.xml", "destination": "/api/sitemap?section=:section" },
+    { "source": "/:path*", "destination": "/api/render?path=/:path*" }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/fonts/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+      ]
     }
-  ]
+  ],
+  "functions": {
+    "api/render.ts": {
+      "includeFiles": "dist/index.html"
+    }
+  }
 }

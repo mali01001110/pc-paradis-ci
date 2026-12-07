@@ -12,7 +12,11 @@ export default defineConfig({
     globals: true,
     setupFiles: './src/test/setup.ts',
     css: true,
-    include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    include: ['src/**/*.{test,spec}.{ts,tsx}', 'api/**/*.{test,spec}.ts'],
+    // api/ is the Vercel serverless layer: server code, so it runs under Node
+    // rather than jsdom. Under jsdom its fetch and AbortSignal come from a
+    // different realm than Node's and reject each other.
+    environmentMatchGlobs: [['api/**', 'node']],
     coverage: {
       reporter: ['text', 'html'],
       thresholds: {
