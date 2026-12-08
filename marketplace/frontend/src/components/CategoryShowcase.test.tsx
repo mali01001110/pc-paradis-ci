@@ -13,7 +13,7 @@ const childCategorySlugs = [
   'boitier',
   'ventilateurs',
   'watercooling',
-  'air-cooling',
+  'refroidissement-cpu',
   'ecrans',
   'claviers',
   'souris',

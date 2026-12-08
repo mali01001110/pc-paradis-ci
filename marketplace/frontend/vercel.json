@@ -44,13 +44,8 @@
       "permanent": true
     },
     {
-      "source": "/categorie/refroidissement-cpu",
-      "destination": "/categorie/air-cooling",
-      "permanent": true
-    },
-    {
-      "source": "/categorie/refroidissement-a-air",
-      "destination": "/categorie/air-cooling",
+      "source": "/categorie/air-cooling",
+      "destination": "/categorie/refroidissement-cpu",
       "permanent": true
     }
   ],

@@ -141,7 +141,7 @@ où un guide a le plus de chances d'être lu.
 
 À rédiger sur le même modèle quand elles auront des annonces :
 `carte-mere`, `alimentation`, `boitier`, `ventilateurs`, `watercooling`,
-`air-cooling`, `souris`, `manettes`, `volants`, `joysticks`,
+`refroidissement-cpu`, `souris`, `manettes`, `volants`, `joysticks`,
 `microphones`, `webcams`, `cables`, `cables-rgb`, `adaptateurs`,
 `accessoires-pc`, `tables-gaming`, `tapis-de-souris`, `console-portable`.
 
