@@ -24,7 +24,7 @@ export const headerMenu: MenuButton[] = [
       { slug: 'boitier', labelKey: 'menu.boitier' },
       { slug: 'ventilateurs', labelKey: 'menu.ventilateurs' },
       { slug: 'watercooling', labelKey: 'menu.watercooling' },
-      { slug: 'refroidissement-cpu', labelKey: 'menu.refroidissement_air' },
+      { slug: 'air-cooling', labelKey: 'menu.refroidissement_air' },
     ],
   },
   {

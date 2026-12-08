@@ -42,6 +42,16 @@
       "source": "/sellers",
       "destination": "/vendeurs",
       "permanent": true
+    },
+    {
+      "source": "/categorie/refroidissement-cpu",
+      "destination": "/categorie/air-cooling",
+      "permanent": true
+    },
+    {
+      "source": "/categorie/refroidissement-a-air",
+      "destination": "/categorie/air-cooling",
+      "permanent": true
     }
   ],
   "rewrites": [

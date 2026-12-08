@@ -1,4 +1,6 @@
 """Tests for the catalogue API (spec §11, §30, §53)."""
+import pathlib
+
 import pytest
 from django.core.cache import cache
 from django.core.management import call_command
@@ -122,7 +124,7 @@ def test_all_leaf_categories_have_attribute_schemas(seeded_catalogue):
     """Les 29 categories feuille ont au moins un schema d'attributs (§14-25)."""
     leaf_slugs = [
         "cpu", "gpu", "carte-mere", "ram", "stockage", "alimentation", "boitier",
-        "ventilateurs", "watercooling", "refroidissement-cpu",
+        "ventilateurs", "watercooling", "air-cooling",
         "ecrans", "claviers", "souris", "casques", "manettes",
         "volants", "joysticks", "tapis-de-souris", "chaises-gaming",
         "microphones", "webcams",
@@ -266,11 +268,13 @@ def test_staff_can_still_create_a_brand(seeded_catalogue, staff_seller):
 
 
 @pytest.mark.django_db
-def test_air_cooling_category_is_renamed_but_keeps_its_slug(seeded_catalogue):
-    """The label changed; the slug did not, because the slug is the URL."""
-    category = Category.objects.get(slug="refroidissement-cpu")
-    assert category.name == "Refroidissement à air"
-    assert not Category.objects.filter(slug="refroidissement-a-air").exists()
+def test_air_cooling_category_slug_and_name(seeded_catalogue):
+    """Slug pairs with its watercooling sibling."""
+    category = Category.objects.get(slug="air-cooling")
+    assert category.name == "Air Cooling"
+    assert not Category.objects.filter(
+        slug__in=["refroidissement-cpu", "refroidissement-a-air"]
+    ).exists()
 
 
 def _migration(name):
@@ -280,56 +284,55 @@ def _migration(name):
 
 
 @pytest.mark.django_db
-def test_the_rename_migrations_land_on_the_new_name_and_the_old_slug(seeded_catalogue):
+def test_the_slug_migrations_converge_from_any_starting_point(seeded_catalogue):
     """seed_catalogue never touches existing rows, so migrations must.
 
-    0006 renamed the slug too and 0007 puts it back. Running both in order,
-    against a row in its pre-0006 state, has to end on the new name and the
-    original slug — the same place a database that skipped 0006 ends up.
+    The slug moved three times across 0006-0008. A database joining at any of
+    those points has to end on air-cooling with the new name.
     """
     from django.apps import apps as django_apps
 
-    rename, restore = _migration("0006_rename_refroidissement_cpu"), _migration(
-        "0007_restore_refroidissement_cpu_slug"
-    )
-    Category.objects.filter(slug=rename.NEW_SLUG).update(
-        slug=rename.OLD_SLUG, name=rename.OLD_NAME
-    )
+    steps = [
+        _migration("0006_rename_refroidissement_cpu"),
+        _migration("0007_restore_refroidissement_cpu_slug"),
+        _migration("0008_air_cooling_slug"),
+    ]
 
-    rename.forwards(django_apps, None)
-    restore.forwards(django_apps, None)
-
-    category = Category.objects.get(slug="refroidissement-cpu")
-    assert category.name == "Refroidissement à air"
-    assert not Category.objects.filter(slug="refroidissement-a-air").exists()
-
-
-@pytest.mark.django_db
-def test_restoring_the_slug_is_a_no_op_when_the_rename_never_ran(seeded_catalogue):
-    """Production may apply 0007 on a database 0006 never reached."""
-    from django.apps import apps as django_apps
-
-    Category.objects.filter(slug="refroidissement-cpu").update(name="Refroidissement CPU")
-
-    _migration("0007_restore_refroidissement_cpu_slug").forwards(django_apps, None)
-
-    assert Category.objects.get(slug="refroidissement-cpu").name == "Refroidissement à air"
+    for starting_slug in ("refroidissement-cpu", "refroidissement-a-air", "air-cooling"):
+        Category.objects.filter(slug="air-cooling").update(slug=starting_slug)
+        for step in steps:
+            step.forwards(django_apps, None)
+        category = Category.objects.get(slug="air-cooling")
+        assert category.name == "Air Cooling", starting_slug
 
 
 @pytest.mark.django_db
-def test_renaming_the_category_keeps_its_listings(seeded_catalogue, active_seller):
+def test_changing_the_slug_keeps_the_listings(seeded_catalogue, active_seller):
     from django.apps import apps as django_apps
 
     from apps.products.models import Product
 
-    category = Category.objects.get(slug="refroidissement-cpu")
+    category = Category.objects.get(slug="air-cooling")
     product = Product.objects.create(
         seller=active_seller, category=category, title="Ventirad Noctua", price=45000
     )
 
-    restore = _migration("0007_restore_refroidissement_cpu_slug")
-    restore.backwards(django_apps, None)
-    restore.forwards(django_apps, None)
+    migration = _migration("0008_air_cooling_slug")
+    migration.backwards(django_apps, None)
+    migration.forwards(django_apps, None)
 
     product.refresh_from_db()
-    assert product.category.slug == "refroidissement-cpu"
+    assert product.category.slug == "air-cooling"
+
+
+def test_the_nav_dropdown_keeps_its_french_label():
+    """The header label lives in the frontend translations, not on the row.
+
+    It is deliberately still "Refroidissement à air" while the category itself
+    reads "Air Cooling"; the two are independent values.
+    """
+    labels = (
+        pathlib.Path(__file__).resolve().parents[4]
+        / "frontend" / "src" / "i18n" / "fr.ts"
+    ).read_text(encoding="utf-8")
+    assert "refroidissement_air: 'Refroidissement à air'," in labels
