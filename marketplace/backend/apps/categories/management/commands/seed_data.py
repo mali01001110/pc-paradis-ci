@@ -70,7 +70,7 @@ BRANDS_BY_CATEGORY = {
         "Granzon", "Arctic", "ID-Cooling", "Thermalright", "Corsair",
         "NZXT", "Lian Li", "Mayhems",
     ],
-    "refroidissement-cpu": [
+    "refroidissement-a-air": [
         "Thermalright", "Scythe", "ID-Cooling", "Cryorig", "Zalman", "Arctic",
         "Gelid", "PCCooler", "Jonsbo", "Vetroo", "Endorfy", "Raijintek",
         "Akasa", "Thermal Grizzly", "Alpenfoehn",
@@ -232,7 +232,7 @@ SUBCATEGORIES = {
         ("boitier", "Bo\u00eetier"),
         ("ventilateurs", "Ventilateurs"),
         ("watercooling", "Watercooling"),
-        ("refroidissement-cpu", "Refroidissement CPU"),
+        ("refroidissement-a-air", "Refroidissement à air"),
     ],
     "composants-externes": [
         ("ecrans", "\u00c9crans gaming"),
@@ -484,7 +484,7 @@ ATTRIBUTES = {
         ("rgb", "RGB", "boolean", "", None, False, True),
     ),
     # --- CPU Cooling ---
-    "refroidissement-cpu": _attrs(
+    "refroidissement-a-air": _attrs(
         ("type", "Type", "select", "", ["Air (tower)", "AIO", "Low-profile"], True, True),
         ("socket", "Socket compatible", "text", "", None, True, True),
         ("heatpipes", "Nombre de heatpipes", "number", "", None, False, False),

@@ -158,7 +158,7 @@ ne changent pas.
 | `/categorie/boitier` | `boîtier pc abidjan` | boitier pc gamer abidjan · boîtier pc prix côte d'ivoire · boitier atx abidjan |
 | `/categorie/ventilateurs` | `ventilateur pc abidjan` | ventilateur boîtier rgb abidjan · ventilateur 120mm abidjan |
 | `/categorie/watercooling` | `watercooling abidjan` | refroidissement liquide pc abidjan · watercooling aio abidjan |
-| `/categorie/refroidissement-cpu` | `ventirad abidjan` | refroidissement cpu abidjan · ventirad prix côte d'ivoire · refroidisseur processeur abidjan |
+| `/categorie/refroidissement-a-air` | `ventirad abidjan` | refroidissement cpu abidjan · ventirad prix côte d'ivoire · refroidisseur processeur abidjan |
 
 ### Composants externes
 

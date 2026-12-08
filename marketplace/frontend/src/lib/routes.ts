@@ -29,4 +29,6 @@ export const routes = {
 export const LEGACY_REDIRECTS: Record<string, string> = {
   '/products': routes.catalogue,
   '/sellers': routes.sellers,
+  // Renamed category: the slug is the URL, so the old one has to keep working.
+  '/categorie/refroidissement-cpu': routes.category('refroidissement-a-air'),
 }

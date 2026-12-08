@@ -122,7 +122,7 @@ def test_all_leaf_categories_have_attribute_schemas(seeded_catalogue):
     """Les 29 categories feuille ont au moins un schema d'attributs (§14-25)."""
     leaf_slugs = [
         "cpu", "gpu", "carte-mere", "ram", "stockage", "alimentation", "boitier",
-        "ventilateurs", "watercooling", "refroidissement-cpu",
+        "ventilateurs", "watercooling", "refroidissement-a-air",
         "ecrans", "claviers", "souris", "casques", "manettes",
         "volants", "joysticks", "tapis-de-souris", "chaises-gaming",
         "microphones", "webcams",
@@ -263,3 +263,61 @@ def test_staff_can_still_create_a_brand(seeded_catalogue, staff_seller):
     )
     assert resp.status_code == 201, resp.content
     assert Brand.objects.filter(name="Marque Officielle").exists()
+
+
+@pytest.mark.django_db
+def test_air_cooling_category_is_named_and_slugged_for_air(seeded_catalogue):
+    category = Category.objects.get(slug="refroidissement-a-air")
+    assert category.name == "Refroidissement à air"
+    assert not Category.objects.filter(slug="refroidissement-cpu").exists()
+
+
+@pytest.mark.django_db
+def test_the_rename_migration_moves_an_existing_row(seeded_catalogue):
+    """seed_catalogue never touches existing rows, so the migration must.
+
+    Runs the migration's own functions against a row put back to the old slug
+    and name, which is the state of every already-deployed database.
+    """
+    import importlib
+
+    from django.apps import apps as django_apps
+
+    migration = importlib.import_module(
+        "apps.categories.migrations.0006_rename_refroidissement_cpu"
+    )
+    Category.objects.filter(slug=migration.NEW_SLUG).update(
+        slug=migration.OLD_SLUG, name=migration.OLD_NAME
+    )
+
+    migration.forwards(django_apps, None)
+    moved = Category.objects.get(slug=migration.NEW_SLUG)
+    assert moved.name == migration.NEW_NAME
+
+    migration.backwards(django_apps, None)
+    restored = Category.objects.get(slug=migration.OLD_SLUG)
+    assert restored.name == migration.OLD_NAME
+
+
+@pytest.mark.django_db
+def test_renaming_the_category_keeps_its_listings(seeded_catalogue, active_seller):
+    """The slug is the URL; products point at the row, so nothing is orphaned."""
+    import importlib
+
+    from django.apps import apps as django_apps
+
+    from apps.products.models import Product
+
+    category = Category.objects.get(slug="refroidissement-a-air")
+    product = Product.objects.create(
+        seller=active_seller, category=category, title="Ventirad Noctua", price=45000
+    )
+
+    migration = importlib.import_module(
+        "apps.categories.migrations.0006_rename_refroidissement_cpu"
+    )
+    migration.backwards(django_apps, None)
+    migration.forwards(django_apps, None)
+
+    product.refresh_from_db()
+    assert product.category.slug == "refroidissement-a-air"
