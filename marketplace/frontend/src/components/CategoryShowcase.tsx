@@ -53,7 +53,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   boitier: PcCase,
   ventilateurs: Fan,
   watercooling: Droplets,
-  'refroidissement-a-air': Snowflake,
+  'refroidissement-cpu': Snowflake,
   ecrans: Monitor,
   claviers: Keyboard,
   souris: Mouse,
@@ -104,7 +104,7 @@ const TILE_HINTS: Record<string, string> = {
   boitier: 'Verre trempé · RGB',
   ventilateurs: '120 · 140 mm · RGB',
   watercooling: 'AIO · custom',
-  'refroidissement-a-air': 'Ventirads · ventilateurs CPU',
+  'refroidissement-cpu': 'Ventirads · ventilateurs CPU',
 }
 
 const TILE_GRID = 'grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5'

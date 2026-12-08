@@ -100,10 +100,3 @@ describe('unknown paths', () => {
     expect(await screen.findByRole('heading', { name: "Cette page n'existe pas" })).toBeInTheDocument()
   })
 })
-
-describe('renamed categories', () => {
-  it('keeps the old air-cooling URL working', () => {
-    // The slug is the public URL, so renaming it needs a redirect.
-    expect(landsOn('/categorie/refroidissement-cpu')).toBe('/categorie/refroidissement-a-air')
-  })
-})

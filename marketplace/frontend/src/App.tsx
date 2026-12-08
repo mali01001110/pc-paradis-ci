@@ -102,10 +102,6 @@ export default function App() {
         <Route path="/products/:categorySlug/:productSlug" element={<LegacyProductRedirect />} />
         <Route path="/shop/:slug" element={<LegacyShopRedirect />} />
         <Route path="/sellers" element={<Navigate to={routes.sellers} replace />} />
-        <Route
-          path="/categorie/refroidissement-cpu"
-          element={<Navigate to={routes.category('refroidissement-a-air')} replace />}
-        />
 
         <Route path="/auth/register" element={<Load><RegisterPage /></Load>} />
         <Route path="/auth/login" element={<Load><LoginPage /></Load>} />
